@@ -1,0 +1,251 @@
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'motion/react';
+import {
+  ASSETS,
+  DEFAULT_CLIENT_SITE_SETTINGS,
+  HERO_SHOWCASES,
+  ShowcasePreview,
+} from '../data/portfolioData';
+import type { SiteSettingsRecord } from '../db/repository';
+import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
+import { ShowcaseCardVisual } from './MockupVisuals';
+import { ResponsiveImage } from './ResponsiveImage';
+
+interface HeroSectionProps {
+  settings?: SiteSettingsRecord;
+  onSelectShowcase: (item: ShowcasePreview) => void;
+}
+
+export function HeroSection({
+  settings = DEFAULT_CLIENT_SITE_SETTINGS,
+  onSelectShowcase,
+}: HeroSectionProps) {
+  const heroRef = useRef<HTMLElement | null>(null);
+  const stripRef = useRef<HTMLDivElement | null>(null);
+  const isDesktopMotion = useIsDesktopMotion();
+
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+
+  const { scrollYProgress: stripScroll } = useScroll({
+    target: stripRef,
+    offset: ['start end', 'end start'],
+  });
+
+  const cardY = useTransform(heroScroll, [0, 1], [0, 32]);
+  const cardRotate = useTransform(heroScroll, [0, 1], [2.5, -1.5]);
+  const stripX = useTransform(stripScroll, [0, 1], [22, -32]);
+
+  const socialItems = [
+    { name: 'Dribbble', url: settings.dribbbleUrl },
+    { name: 'Behance', url: settings.behanceUrl },
+    { name: 'LinkedIn', url: settings.linkedinUrl },
+  ];
+
+  return (
+    <section
+      ref={heroRef}
+      id="top"
+      className="relative pt-10 sm:pt-16 pb-12 overflow-x-clip bg-[#0B0C0F]"
+    >
+      {/* Subtle architectural orange radial aura behind right portrait card (desktop only) */}
+      <div
+        aria-hidden="true"
+        className="hidden sm:block pointer-events-none absolute top-6 right-[8%] h-[420px] w-[420px] rounded-full opacity-[0.12] blur-3xl"
+        style={{
+          background: 'radial-gradient(circle, #FF7A1A 0%, transparent 70%)',
+        }}
+      />
+
+      <div className="relative z-10 mx-auto max-w-[1160px] px-5 sm:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+          {/* Left Hero Copy: zero vertical shift for crisp LCP & 0 CLS */}
+          <div className="lg:col-span-6">
+            <p className="text-lg sm:text-[22px] font-normal tracking-[-0.015em] text-[#9CA2AF]">
+              {settings.heroGreeting}
+            </p>
+            <h1 className="mt-3 font-display text-[44px] sm:text-[60px] lg:text-[68px] font-medium leading-[1.06] tracking-[-0.038em] text-white">
+              <motion.span
+                className="mr-1.5 inline-block origin-[70%_70%]"
+                animate={isDesktopMotion ? { rotate: [0, 14, -8, 12, 0] } : undefined}
+                transition={{ duration: 1.4, delay: 0.3, ease: 'easeInOut' }}
+                whileHover={
+                  isDesktopMotion
+                    ? { rotate: [0, 18, -10, 14, 0], transition: { duration: 0.7 } }
+                    : undefined
+                }
+                aria-hidden="true"
+              >
+                👋
+              </motion.span>
+              {settings.heroHeadline}
+            </h1>
+            <p className="mt-6 max-w-[510px] text-[15px] sm:text-[16px] font-normal leading-[1.68] text-[#9CA2AF]">
+              {settings.heroSummary}
+            </p>
+          </div>
+
+          {/* Right Tilted Lanyard-Style Portrait Card + Glossy Dark-Tuned Sticker Tags */}
+          <div className="lg:col-span-6 flex justify-center lg:justify-end">
+            <motion.div
+              style={isDesktopMotion ? { y: cardY } : undefined}
+              className="relative mx-auto w-full max-w-[360px] py-6 sm:px-4"
+            >
+              {/* 1. UX Design — Top Left Sky-Blue Glass Sticker */}
+              <motion.div
+                animate={isDesktopMotion ? { y: [0, -5, 0] } : undefined}
+                transition={
+                  isDesktopMotion
+                    ? { y: { repeat: Infinity, duration: 4.5, ease: 'easeInOut' } }
+                    : undefined
+                }
+                whileHover={isDesktopMotion ? { scale: 1.07, rotate: -6 } : undefined}
+                className="absolute -left-2 sm:-left-10 top-6 z-30 -rotate-[4deg] inline-flex items-center gap-2 rounded-xl border border-[#38BDF8]/40 bg-[#142030]/95 backdrop-blur-md px-4 py-2 text-sm sm:text-base font-medium tracking-[-0.02em] text-[#7DD3FC] shadow-[0_14px_30px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]"
+              >
+                <span className="h-2 w-2 rounded-full bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]" aria-hidden="true" />
+                <span>UX Design</span>
+              </motion.div>
+
+              {/* 2. Icons — Right Upper Signal-Orange Sticker */}
+              <motion.div
+                animate={isDesktopMotion ? { y: [0, 4, 0] } : undefined}
+                transition={
+                  isDesktopMotion
+                    ? { y: { repeat: Infinity, duration: 5.2, ease: 'easeInOut', delay: 0.4 } }
+                    : undefined
+                }
+                whileHover={isDesktopMotion ? { scale: 1.07, rotate: -2 } : undefined}
+                className="hidden sm:inline-flex absolute -right-12 top-24 z-10 -rotate-[7deg] items-center gap-2 rounded-xl border border-[#FF7A1A]/50 bg-[#2A190E]/95 backdrop-blur-md px-4 py-2 text-base font-medium tracking-[-0.02em] text-[#FF9B54] shadow-[0_14px_30px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]"
+              >
+                <span className="h-2 w-2 rounded-full bg-[#FF7A1A] shadow-[0_0_8px_#FF7A1A]" aria-hidden="true" />
+                <span>Icons</span>
+              </motion.div>
+
+              {/* 3. Branding — Right Mid Amber Sticker */}
+              <motion.div
+                animate={isDesktopMotion ? { y: [0, -4, 0] } : undefined}
+                transition={
+                  isDesktopMotion
+                    ? { y: { repeat: Infinity, duration: 4.8, ease: 'easeInOut', delay: 0.8 } }
+                    : undefined
+                }
+                whileHover={isDesktopMotion ? { scale: 1.07, rotate: 1 } : undefined}
+                className="hidden sm:inline-flex absolute -right-16 top-44 z-10 -rotate-[3deg] items-center gap-2 rounded-xl border border-[#FBBF24]/45 bg-[#292110]/95 backdrop-blur-md px-4 py-2 text-base font-medium tracking-[-0.02em] text-[#FDE047] shadow-[0_14px_30px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]"
+              >
+                <span className="h-2 w-2 rounded-full bg-[#FBBF24] shadow-[0_0_8px_#FBBF24]" aria-hidden="true" />
+                <span>Branding</span>
+              </motion.div>
+
+              {/* 4. Web Design — Bottom Right Violet Sticker */}
+              <motion.div
+                animate={isDesktopMotion ? { y: [0, 5, 0] } : undefined}
+                transition={
+                  isDesktopMotion
+                    ? { y: { repeat: Infinity, duration: 5.5, ease: 'easeInOut', delay: 0.2 } }
+                    : undefined
+                }
+                whileHover={isDesktopMotion ? { scale: 1.07, rotate: 11 } : undefined}
+                className="absolute -right-2 sm:-right-12 bottom-10 z-30 rotate-[7deg] inline-flex items-center gap-2 rounded-xl border border-[#C084FC]/45 bg-[#221633]/95 backdrop-blur-md px-4 py-2 text-sm sm:text-base font-medium tracking-[-0.02em] text-[#D8B4FE] shadow-[0_14px_30px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]"
+              >
+                <span className="h-2 w-2 rounded-full bg-[#C084FC] shadow-[0_0_8px_#C084FC]" aria-hidden="true" />
+                <span>Web Design</span>
+              </motion.div>
+
+              {/* Tilted Obsidian Lanyard Card with Top-Right Punch Hole */}
+              <motion.div
+                style={isDesktopMotion ? { rotate: cardRotate } : undefined}
+                whileHover={isDesktopMotion ? { rotate: 0, scale: 1.015 } : undefined}
+                className="relative z-20 rotate-[2deg] lg:rotate-0 rounded-[28px] border border-white/[0.09] bg-[#14161B] p-3.5 shadow-[0_28px_75px_rgba(0,0,0,0.65)]"
+              >
+                {/* Lanyard circular hole cutout top-right */}
+                <span
+                  aria-hidden="true"
+                  className="absolute right-5 top-5 z-20 h-3.5 w-3.5 rounded-full bg-[#0B0C0F] border border-white/[0.08] shadow-[inset_0_1px_2px_rgba(0,0,0,0.6)]"
+                />
+
+                <div className="aspect-square overflow-hidden rounded-[20px] bg-[#1B1E25]">
+                  <ResponsiveImage
+                    src={ASSETS.johnPortrait}
+                    alt="Shripal Panchiwala - Product Designer from India"
+                    width={1024}
+                    height={1024}
+                    priority
+                    sizes="(max-width: 640px) 320px, 360px"
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+                <div className="flex items-center justify-center gap-2.5 pt-3.5 pb-1 text-sm font-normal tracking-[-0.01em] text-white/75">
+                  <span
+                    className="h-3.5 w-3.5 rounded-full bg-gradient-to-br from-[#6EE7B7] via-[#22C55E] to-[#15803D] shadow-[0_0_10px_rgba(34,197,94,0.6)] shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>Available for new projects</span>
+                </div>
+              </motion.div>
+            </motion.div>
+          </div>
+        </div>
+      </div>
+
+      {/* Horizontal Overlapping Showcase Strip with Scroll Parallax Drift (desktop only) */}
+      <div ref={stripRef} className="relative z-10 mt-14 sm:mt-16 overflow-hidden py-3">
+        <motion.div
+          style={isDesktopMotion ? { x: stripX } : undefined}
+          className="mx-auto max-w-[1380px] px-4 sm:px-6"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {HERO_SHOWCASES.map((item, idx) => (
+              <motion.button
+                key={item.id}
+                type="button"
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={MOBILE_SAFE_VIEWPORT}
+                transition={{
+                  duration: 0.38,
+                  delay: isDesktopMotion ? idx * 0.06 : 0,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                whileHover={isDesktopMotion ? { y: -8, scale: 1.015 } : undefined}
+                onClick={() => onSelectShowcase(item)}
+                className="group relative h-[250px] w-full text-left rounded-[26px] bg-[#14161B] p-2 border border-white/[0.08] shadow-[0_14px_35px_rgba(0,0,0,0.45)] transition-colors hover:border-[#FF7A1A]/45 hover:shadow-[0_22px_50px_rgba(0,0,0,0.65)] cursor-pointer"
+              >
+                <ShowcaseCardVisual item={item} />
+              </motion.button>
+            ))}
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Social Links Bar */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={MOBILE_SAFE_VIEWPORT}
+        transition={{ duration: 0.35 }}
+        className="relative z-10 mx-auto mt-10 max-w-[1160px] px-5 sm:px-8"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-white/[0.08] pb-8">
+          <span className="text-sm font-medium text-white/55">
+            Follow my work on:
+          </span>
+          <div className="flex flex-wrap items-center gap-6 sm:gap-8">
+            {socialItems.map((social) => (
+              <a
+                key={social.name}
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm font-semibold text-white underline decoration-[#FF7A1A]/50 underline-offset-4 transition-all hover:-translate-y-0.5 hover:text-[#FF7A1A] hover:decoration-[#FF7A1A]"
+              >
+                {social.name}
+              </a>
+            ))}
+          </div>
+        </div>
+      </motion.div>
+    </section>
+  );
+}

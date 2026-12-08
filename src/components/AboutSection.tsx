@@ -1,0 +1,160 @@
+import React, { useRef } from 'react';
+import { ArrowUpRight, Check, MapPin } from 'lucide-react';
+import { motion, useScroll, useTransform } from 'motion/react';
+import { ASSETS, DEFAULT_CLIENT_SITE_SETTINGS } from '../data/portfolioData';
+import type { SiteSettingsRecord } from '../db/repository';
+import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
+import { ResponsiveImage } from './ResponsiveImage';
+
+interface AboutSectionProps {
+  settings?: SiteSettingsRecord;
+  onOpenContact: () => void;
+  onOpenAboutModal: () => void;
+}
+
+export function AboutSection({
+  settings = DEFAULT_CLIENT_SITE_SETTINGS,
+  onOpenContact,
+  onOpenAboutModal,
+}: AboutSectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const isDesktopMotion = useIsDesktopMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+
+  const photoRotate = useTransform(scrollYProgress, [0, 0.5, 1], [-5, -2.5, 0.5]);
+  const photoY = useTransform(scrollYProgress, [0, 1], [20, -20]);
+
+  const highlights = [
+    'Graphic design',
+    'Brand Design',
+    'Webflow development',
+    'Ux Research',
+  ];
+
+  return (
+    <section ref={sectionRef} id="about" className="relative py-16 sm:py-24 overflow-x-clip bg-[#0B0C0F]">
+      <div
+        aria-hidden="true"
+        className="hidden sm:block pointer-events-none absolute top-1/2 left-[6%] -translate-y-1/2 h-[340px] w-[340px] rounded-full opacity-[0.07] blur-3xl"
+        style={{
+          background: 'radial-gradient(circle, #FF7A1A 0%, transparent 70%)',
+        }}
+      />
+
+      <div className="relative z-10 mx-auto max-w-[1160px] px-5 sm:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          {/* Left Tilted Obsidian Lanyard Workspace Photo */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={MOBILE_SAFE_VIEWPORT}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-5 flex justify-center"
+          >
+            <motion.div
+              style={isDesktopMotion ? { rotate: photoRotate, y: photoY } : undefined}
+              whileHover={isDesktopMotion ? { rotate: 0, scale: 1.015 } : undefined}
+              transition={{ type: 'spring', stiffness: 220, damping: 22 }}
+              className="relative w-full max-w-[430px] -rotate-[2deg] lg:rotate-0 rounded-[28px] border border-white/[0.09] bg-[#14161B] p-3.5 shadow-[0_28px_70px_rgba(0,0,0,0.6)]"
+            >
+              {/* Lanyard circular hole top-right */}
+              <span
+                aria-hidden="true"
+                className="absolute right-6 top-6 z-20 h-3.5 w-3.5 rounded-full bg-[#0B0C0F] border border-white/[0.08] shadow-[inset_0_1px_2px_rgba(0,0,0,0.6)]"
+              />
+              <div className="aspect-[4/4.3] overflow-hidden rounded-[20px] bg-[#1B1E25]">
+                <ResponsiveImage
+                  src={ASSETS.deskWorkspace}
+                  alt={`${settings.fullName} working at studio desk in ${settings.location}`}
+                  width={1024}
+                  height={1024}
+                  sizes="(max-width: 640px) 90vw, 430px"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            </motion.div>
+          </motion.div>
+
+          {/* Right Bio Copy */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={MOBILE_SAFE_VIEWPORT}
+            transition={{ duration: 0.45, delay: isDesktopMotion ? 0.08 : 0, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-7"
+          >
+            <h2 className="font-display text-2xl sm:text-[32px] font-medium leading-[1.32] tracking-[-0.025em] text-white">
+              {settings.aboutHeadline}{' '}
+              <motion.span
+                whileHover={isDesktopMotion ? { rotate: -4, scale: 1.08 } : undefined}
+                transition={{ type: 'spring', stiffness: 280, damping: 16 }}
+                className="ml-1 inline-flex rotate-[3deg] items-center gap-1 rounded-xl border border-white/[0.12] bg-[#1B1E25] px-2.5 py-1 align-middle font-display text-sm sm:text-base font-bold text-white shadow-[0_8px_22px_rgba(0,0,0,0.45)]"
+              >
+                <MapPin className="h-3.5 w-3.5 fill-[#FF7A1A] text-[#FF7A1A]" />
+                <span>India</span>
+              </motion.span>
+            </h2>
+
+            <p className="mt-5 text-[15px] sm:text-base leading-[1.7] text-[#9CA2AF]">
+              My skills are diverse and work together so I can approach product challenges
+              from multiple angles, ensuring strategic clarity alongside crisp execution.
+              My core strengths correspond to:
+            </p>
+
+            <ul className="mt-6 space-y-3.5">
+              {highlights.map((item, idx) => (
+                <motion.li
+                  key={item}
+                  initial={{ opacity: 0 }}
+                  whileInView={{ opacity: 1 }}
+                  viewport={MOBILE_SAFE_VIEWPORT}
+                  transition={{ duration: 0.35, delay: isDesktopMotion ? 0.08 + idx * 0.05 : 0 }}
+                  className="flex items-center gap-3.5 text-[15px] sm:text-base font-medium text-white/80"
+                >
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FF7A1A]/15 border border-[#FF7A1A]/45 text-[#FF7A1A] shadow-xs">
+                    <Check className="h-3.5 w-3.5 stroke-[2.6]" />
+                  </span>
+                  <span className="text-white/95 font-semibold">{item}</span>
+                </motion.li>
+              ))}
+            </ul>
+
+            <p className="mt-6 text-[15px] sm:text-base leading-[1.7] text-[#9CA2AF]">
+              Specializing in creating SaaS products for mobile and desktop platforms, my
+              goal is to deliver innovative solutions that are not only functional and
+              intuitive, but effortless to adopt.
+            </p>
+
+            <div className="mt-8 border-t border-white/[0.08] pt-7 flex flex-wrap items-center gap-6">
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={onOpenContact}
+                className="inline-flex items-center gap-2.5 rounded-full bg-[#FF7A1A] py-2 pl-6 pr-2 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_30px_rgba(255,122,26,0.28)] transition-colors hover:bg-[#FF8C38] cursor-pointer"
+              >
+                <span>Let&apos;s talk</span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] text-[#FF7A1A]">
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
+              </motion.button>
+
+              <button
+                type="button"
+                onClick={onOpenAboutModal}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-white transition-colors hover:text-[#FF7A1A] cursor-pointer"
+              >
+                <ArrowUpRight className="h-4 w-4 text-[#FF7A1A]" />
+                <span>More about me</span>
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,597 @@
+import crypto from 'node:crypto';
+import { asc, count, desc, eq } from 'drizzle-orm';
+import { db } from './index.ts';
+import {
+  auditLogs,
+  blogPosts,
+  enquiries,
+  newsletterSubscribers,
+  projects,
+  siteSettings,
+} from './schema.ts';
+import {
+  BLOG_POSTS,
+  CONTACT_INFO,
+  PROJECTS,
+  SOCIAL_LINKS,
+} from '../data/portfolioData.ts';
+import type { BlogPost, ProjectItem } from '../data/portfolioData.ts';
+
+export interface SiteSettingsRecord {
+  id?: number;
+  brandName: string;
+  fullName: string;
+  roleTitle: string;
+  heroGreeting: string;
+  heroHeadline: string;
+  heroSummary: string;
+  aboutHeadline: string;
+  aboutStory: string;
+  email: string;
+  phone: string;
+  location: string;
+  dribbbleUrl: string;
+  behanceUrl: string;
+  linkedinUrl: string;
+  seoTitle: string;
+  seoDescription: string;
+  seoKeywords: string;
+  gaMeasurementId: string;
+  gtmId: string;
+  gscVerification: string;
+}
+
+export const DEFAULT_SITE_SETTINGS: SiteSettingsRecord = {
+  brandName: 'Shri Design',
+  fullName: CONTACT_INFO.fullName,
+  roleTitle: CONTACT_INFO.roleTitle,
+  heroGreeting: "Hi, I'm Shripal Panchiwala",
+  heroHeadline: 'Product Designer from India',
+  heroSummary:
+    'Independent product designer and UX Research specialist crafting intuitive digital products, brand systems, and crisp Webflow flagships from Ahmedabad, India.',
+  aboutHeadline:
+    "Hello! I'm a passionate Product Designer, with over 3 years of experience, based in Ahmedabad",
+  aboutStory:
+    'Based in Ahmedabad, India, I lead design initiatives spanning UX research, brand identity, and Webflow execution—helping ambitious teams ship refined digital products under Shri Design.',
+  email: CONTACT_INFO.email,
+  phone: CONTACT_INFO.phone,
+  location: CONTACT_INFO.location,
+  dribbbleUrl: SOCIAL_LINKS[0].url,
+  behanceUrl: SOCIAL_LINKS[1].url,
+  linkedinUrl: SOCIAL_LINKS[2].url,
+  seoTitle: 'Shripal Panchiwala — Official Profile & Product Design Portfolio | Shri Design',
+  seoDescription:
+    'Official website and portfolio of Shripal Panchiwala, Product Designer & UX Research specialist in Ahmedabad, India. Explore case studies, brand design, Webflow builds, and direct enquiry.',
+  seoKeywords:
+    'Shripal Panchiwala, Shripal Panchiwala Official Website, Shripal Panchiwala Profile, Shripal Panchiwala Biography, Shripal Panchiwala Contact, Shripal Panchiwala Portfolio, Product Designer India',
+  gaMeasurementId: process.env.VITE_GA_MEASUREMENT_ID || '',
+  gtmId: process.env.VITE_GTM_ID || '',
+  gscVerification: process.env.VITE_GSC_VERIFICATION || '',
+};
+
+let seedPromise: Promise<void> | null = null;
+
+function safeJsonParse<T>(raw: string, fallback: T): T {
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+export function hashClientIp(ip: string): string {
+  return crypto
+    .createHash('sha256')
+    .update(`${ip}:${process.env.IP_HASH_SALT || 'shri-design-salt'}`)
+    .digest('hex')
+    .slice(0, 16);
+}
+
+export async function ensureInitialSeedData(): Promise<void> {
+  if (!seedPromise) {
+    seedPromise = (async () => {
+      try {
+        const [{ value: settingsCount }] = await db
+          .select({ value: count() })
+          .from(siteSettings);
+        if (Number(settingsCount) === 0) {
+          await db.insert(siteSettings).values({
+            brandName: DEFAULT_SITE_SETTINGS.brandName,
+            fullName: DEFAULT_SITE_SETTINGS.fullName,
+            roleTitle: DEFAULT_SITE_SETTINGS.roleTitle,
+            heroGreeting: DEFAULT_SITE_SETTINGS.heroGreeting,
+            heroHeadline: DEFAULT_SITE_SETTINGS.heroHeadline,
+            heroSummary: DEFAULT_SITE_SETTINGS.heroSummary,
+            aboutHeadline: DEFAULT_SITE_SETTINGS.aboutHeadline,
+            aboutStory: DEFAULT_SITE_SETTINGS.aboutStory,
+            email: DEFAULT_SITE_SETTINGS.email,
+            phone: DEFAULT_SITE_SETTINGS.phone,
+            location: DEFAULT_SITE_SETTINGS.location,
+            dribbbleUrl: DEFAULT_SITE_SETTINGS.dribbbleUrl,
+            behanceUrl: DEFAULT_SITE_SETTINGS.behanceUrl,
+            linkedinUrl: DEFAULT_SITE_SETTINGS.linkedinUrl,
+            seoTitle: DEFAULT_SITE_SETTINGS.seoTitle,
+            seoDescription: DEFAULT_SITE_SETTINGS.seoDescription,
+            seoKeywords: DEFAULT_SITE_SETTINGS.seoKeywords,
+            gaMeasurementId: DEFAULT_SITE_SETTINGS.gaMeasurementId,
+            gtmId: DEFAULT_SITE_SETTINGS.gtmId,
+            gscVerification: DEFAULT_SITE_SETTINGS.gscVerification,
+          });
+        }
+
+        const [{ value: projectCount }] = await db
+          .select({ value: count() })
+          .from(projects);
+        if (Number(projectCount) === 0) {
+          for (let i = 0; i < PROJECTS.length; i += 1) {
+            const p = PROJECTS[i];
+            await db
+              .insert(projects)
+              .values({
+                slug: p.id,
+                title: p.title,
+                quarter: p.quarter,
+                category: p.category,
+                summary: p.summary,
+                tagline: p.tagline,
+                headlineMockup: p.headlineMockup,
+                sublineMockup: p.sublineMockup,
+                backdropType: p.backdropType,
+                featured: p.featured,
+                icon: p.icon,
+                accentColor: p.accentColor,
+                fontName: p.fontName,
+                client: p.client,
+                role: p.role,
+                deliverablesJson: JSON.stringify(p.deliverables),
+                outcomesJson: JSON.stringify(p.outcomes),
+                challenge: p.challenge,
+                solution: p.solution,
+                overviewPointsJson: JSON.stringify(p.overviewPoints),
+                executionNotesJson: JSON.stringify(p.executionNotes),
+                resultsSummary: p.resultsSummary,
+                resultHighlightsJson: JSON.stringify(p.resultHighlights),
+                sortOrder: i,
+              })
+              .onConflictDoNothing({ target: projects.slug });
+          }
+        }
+
+        const [{ value: postCount }] = await db
+          .select({ value: count() })
+          .from(blogPosts);
+        if (Number(postCount) === 0) {
+          for (const post of BLOG_POSTS) {
+            await db
+              .insert(blogPosts)
+              .values({
+                slug: post.id,
+                title: post.title,
+                excerpt: post.excerpt,
+                category: post.category,
+                date: post.date,
+                readTime: post.readTime,
+                image: post.image,
+                secondaryImage: post.secondaryImage,
+                featured: post.featured,
+                leadHeading: post.leadHeading,
+                paragraphsJson: JSON.stringify(post.paragraphs),
+                speedHeading: post.speedHeading,
+                speedIntro: post.speedIntro,
+                speedPointsJson: JSON.stringify(post.speedPoints),
+                speedOutro: post.speedOutro,
+                middleParagraph: post.middleParagraph,
+                featuresHeading: post.featuresHeading,
+                featuresParagraph: post.featuresParagraph,
+                pullQuote: post.pullQuote,
+                quoteFollowup: post.quoteFollowup,
+                wrapUpHeading: post.wrapUpHeading,
+                wrapUpParagraph: post.wrapUpParagraph,
+                takeawaysJson: JSON.stringify(post.takeaways),
+                seoTitle: `${post.title} | Shripal Panchiwala`,
+                seoDescription: post.excerpt,
+                published: true,
+              })
+              .onConflictDoNothing({ target: blogPosts.slug });
+          }
+        }
+      } catch (error) {
+        seedPromise = null;
+        throw error;
+      }
+    })();
+  }
+  return seedPromise;
+}
+
+function mapDbProject(row: typeof projects.$inferSelect): ProjectItem & { dbId: number } {
+  return {
+    dbId: row.id,
+    id: row.slug,
+    title: row.title,
+    quarter: row.quarter,
+    category: (row.category as ProjectItem['category']) || 'SaaS',
+    summary: row.summary,
+    tagline: row.tagline,
+    headlineMockup: row.headlineMockup,
+    sublineMockup: row.sublineMockup,
+    backdropType: (row.backdropType as ProjectItem['backdropType']) || 'invstor',
+    featured: row.featured,
+    icon: row.icon,
+    accentColor: row.accentColor,
+    fontName: row.fontName,
+    client: row.client,
+    role: row.role,
+    deliverables: safeJsonParse<string[]>(row.deliverablesJson, []),
+    outcomes: safeJsonParse<{ label: string; value: string }[]>(row.outcomesJson, []),
+    challenge: row.challenge,
+    solution: row.solution,
+    overviewPoints: safeJsonParse<string[]>(row.overviewPointsJson, []),
+    executionNotes: safeJsonParse<string[]>(row.executionNotesJson, []),
+    resultsSummary: row.resultsSummary,
+    resultHighlights: safeJsonParse<string[]>(row.resultHighlightsJson, []),
+  };
+}
+
+function mapDbBlogPost(
+  row: typeof blogPosts.$inferSelect
+): BlogPost & { dbId: number; published: boolean; seoTitle: string; seoDescription: string } {
+  return {
+    dbId: row.id,
+    id: row.slug,
+    title: row.title,
+    excerpt: row.excerpt,
+    category: (row.category as BlogPost['category']) || 'Articles',
+    date: row.date,
+    readTime: row.readTime,
+    image: row.image,
+    secondaryImage: row.secondaryImage,
+    featured: row.featured,
+    leadHeading: row.leadHeading,
+    paragraphs: safeJsonParse<string[]>(row.paragraphsJson, []),
+    speedHeading: row.speedHeading,
+    speedIntro: row.speedIntro,
+    speedPoints: safeJsonParse<string[]>(row.speedPointsJson, []),
+    speedOutro: row.speedOutro,
+    middleParagraph: row.middleParagraph,
+    featuresHeading: row.featuresHeading,
+    featuresParagraph: row.featuresParagraph,
+    pullQuote: row.pullQuote,
+    quoteFollowup: row.quoteFollowup,
+    wrapUpHeading: row.wrapUpHeading,
+    wrapUpParagraph: row.wrapUpParagraph,
+    takeaways: safeJsonParse<string[]>(row.takeawaysJson, []),
+    published: row.published,
+    seoTitle: row.seoTitle,
+    seoDescription: row.seoDescription,
+  };
+}
+
+export async function getPublicSiteBundle() {
+  try {
+    await ensureInitialSeedData();
+    const [settingsRows, projectRows, postRows] = await Promise.all([
+      db.select().from(siteSettings).orderBy(asc(siteSettings.id)).limit(1),
+      db.select().from(projects).orderBy(asc(projects.sortOrder), asc(projects.id)),
+      db
+        .select()
+        .from(blogPosts)
+        .where(eq(blogPosts.published, true))
+        .orderBy(desc(blogPosts.featured), asc(blogPosts.id)),
+    ]);
+
+    return {
+      settings: settingsRows[0] ?? DEFAULT_SITE_SETTINGS,
+      projects: projectRows.map(mapDbProject),
+      posts: postRows.map(mapDbBlogPost),
+    };
+  } catch (error) {
+    console.error('Failed to load public site bundle:', error);
+    throw new Error('Unable to load portfolio content.', { cause: error });
+  }
+}
+
+export async function createContactEnquiry(input: {
+  fullName: string;
+  email: string;
+  phone: string;
+  company: string;
+  service: string;
+  subject: string;
+  message: string;
+  consentAccepted: boolean;
+  ipHash: string;
+  userAgent: string;
+}) {
+  try {
+    const inserted = await db
+      .insert(enquiries)
+      .values({
+        fullName: input.fullName,
+        email: input.email,
+        phone: input.phone,
+        company: input.company,
+        service: input.service,
+        subject: input.subject,
+        message: input.message,
+        consentAccepted: input.consentAccepted,
+        status: 'new',
+        ipHash: input.ipHash,
+        userAgent: input.userAgent,
+      })
+      .returning();
+
+    return inserted[0];
+  } catch (error) {
+    console.error('Failed to store contact enquiry:', error);
+    throw new Error('Failed to submit enquiry. Please try again later.', {
+      cause: error,
+    });
+  }
+}
+
+export async function addNewsletterSubscriber(email: string) {
+  try {
+    const inserted = await db
+      .insert(newsletterSubscribers)
+      .values({ email: email.trim().toLowerCase() })
+      .onConflictDoNothing({ target: newsletterSubscribers.email })
+      .returning();
+
+    return { subscribed: true, created: inserted.length > 0 };
+  } catch (error) {
+    console.error('Failed to save newsletter subscriber:', error);
+    throw new Error('Unable to process newsletter subscription.', { cause: error });
+  }
+}
+
+export async function getAdminOverview() {
+  try {
+    await ensureInitialSeedData();
+    const [settingsRows, projectRows, postRows, enquiryRows, subscriberRows, logRows] =
+      await Promise.all([
+        db.select().from(siteSettings).orderBy(asc(siteSettings.id)).limit(1),
+        db.select().from(projects).orderBy(asc(projects.sortOrder), asc(projects.id)),
+        db.select().from(blogPosts).orderBy(desc(blogPosts.id)),
+        db.select().from(enquiries).orderBy(desc(enquiries.createdAt)),
+        db
+          .select()
+          .from(newsletterSubscribers)
+          .orderBy(desc(newsletterSubscribers.createdAt)),
+        db.select().from(auditLogs).orderBy(desc(auditLogs.createdAt)).limit(40),
+      ]);
+
+    return {
+      settings: settingsRows[0] ?? DEFAULT_SITE_SETTINGS,
+      projects: projectRows.map(mapDbProject),
+      posts: postRows.map(mapDbBlogPost),
+      enquiries: enquiryRows,
+      subscribers: subscriberRows,
+      auditLogs: logRows,
+    };
+  } catch (error) {
+    console.error('Failed to fetch admin dashboard data:', error);
+    throw new Error('Unable to load admin workspace data.', { cause: error });
+  }
+}
+
+export async function updateSiteSettingsRecord(data: Partial<SiteSettingsRecord>) {
+  try {
+    await ensureInitialSeedData();
+    const existing = await db.select().from(siteSettings).limit(1);
+    if (existing.length === 0) {
+      const created = await db
+        .insert(siteSettings)
+        .values({ ...DEFAULT_SITE_SETTINGS, ...data })
+        .returning();
+      return created[0];
+    }
+
+    const updated = await db
+      .update(siteSettings)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(siteSettings.id, existing[0].id))
+      .returning();
+    return updated[0];
+  } catch (error) {
+    console.error('Failed to update site settings:', error);
+    throw new Error('Failed to save site settings.', { cause: error });
+  }
+}
+
+export async function createProjectRecord(input: {
+  title: string;
+  quarter: string;
+  category: 'Fintech' | 'SaaS' | 'Agency' | 'Mobile';
+  summary: string;
+  tagline: string;
+  client: string;
+  role: string;
+  icon?: string;
+  accentColor?: string;
+  featured?: boolean;
+}) {
+  try {
+    const slugBase = input.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    const slug = `${slugBase || 'project'}-${Date.now().toString(36).slice(-4)}`;
+
+    const created = await db
+      .insert(projects)
+      .values({
+        slug,
+        title: input.title,
+        quarter: input.quarter,
+        category: input.category,
+        summary: input.summary,
+        tagline: input.tagline,
+        headlineMockup: input.title,
+        sublineMockup: input.summary,
+        backdropType: 'invstor',
+        featured: Boolean(input.featured),
+        icon: input.icon || '✨',
+        accentColor: input.accentColor || '#FF9D66',
+        fontName: 'Onest Display',
+        client: input.client,
+        role: input.role,
+        deliverablesJson: JSON.stringify([
+          'UX Research',
+          'Brand & UI Design',
+          'Design System',
+        ]),
+        outcomesJson: JSON.stringify([
+          { label: 'Adoption Lift', value: '+42%' },
+          { label: 'Core Vitals', value: '99 / 100' },
+          { label: 'Timeline', value: '4 Weeks' },
+        ]),
+        challenge: input.summary,
+        solution:
+          'Structured information architecture, modular Figma components, and high-trust visual craft tailored to user outcomes.',
+        overviewPointsJson: JSON.stringify([
+          'Mapped end-to-end user journeys and primary task friction points.',
+          'Created responsive design system tokens ready for engineering handoff.',
+        ]),
+        executionNotesJson: JSON.stringify([
+          'Paired editorial typography with crisp interactive states across mobile and desktop.',
+        ]),
+        resultsSummary:
+          'Delivered a clean, conversion-ready product experience backed by user validation.',
+        resultHighlightsJson: JSON.stringify([
+          'Clean modular architecture ready for iterative scaling.',
+        ]),
+        sortOrder: 99,
+      })
+      .returning();
+
+    return mapDbProject(created[0]);
+  } catch (error) {
+    console.error('Failed to create project:', error);
+    throw new Error('Failed to create portfolio project.', { cause: error });
+  }
+}
+
+export async function deleteProjectRecord(dbId: number) {
+  try {
+    const deleted = await db
+      .delete(projects)
+      .where(eq(projects.id, dbId))
+      .returning();
+    return deleted[0] ?? null;
+  } catch (error) {
+    console.error('Failed to delete project:', error);
+    throw new Error('Failed to remove portfolio project.', { cause: error });
+  }
+}
+
+export async function createBlogPostRecord(input: {
+  title: string;
+  excerpt: string;
+  category: 'Articles' | 'Resources' | 'News';
+  readTime: string;
+  image: string;
+  bodyParagraph: string;
+  pullQuote: string;
+  seoTitle?: string;
+  seoDescription?: string;
+}) {
+  try {
+    const slugBase = input.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    const slug = `${slugBase || 'article'}-${Date.now().toString(36).slice(-4)}`;
+    const today = new Date().toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+
+    const created = await db
+      .insert(blogPosts)
+      .values({
+        slug,
+        title: input.title,
+        excerpt: input.excerpt,
+        category: input.category,
+        date: today,
+        readTime: input.readTime || '5 min read',
+        image: input.image || '/src/assets/images/blog_design_tool_studio_1796320182393.jpg',
+        secondaryImage: '/src/assets/images/blog_font_pairing_notebook_1796320184060.jpg',
+        featured: false,
+        leadHeading: input.title,
+        paragraphsJson: JSON.stringify([input.excerpt, input.bodyParagraph]),
+        speedHeading: 'Practical design workflow insights',
+        speedIntro: input.bodyParagraph,
+        speedPointsJson: JSON.stringify([
+          'Validate core user goals before committing high-fidelity polish.',
+          'Keep typography, spacing, and tokens consistent across screens.',
+        ]),
+        speedOutro:
+          'Consistent fundamentals compound over every sprint and product launch.',
+        middleParagraph: input.bodyParagraph,
+        featuresHeading: 'Key takeaways for product teams',
+        featuresParagraph: input.excerpt,
+        pullQuote: input.pullQuote || `"${input.excerpt}"`,
+        quoteFollowup:
+          'Intentional design systems reduce rework and improve product clarity.',
+        wrapUpHeading: 'Wrapping up',
+        wrapUpParagraph: input.excerpt,
+        takeawaysJson: JSON.stringify([
+          'Anchor decisions in real user research.',
+          'Maintain clean semantic tokens and accessible contrast.',
+        ]),
+        seoTitle: input.seoTitle || `${input.title} | Shripal Panchiwala`,
+        seoDescription: input.seoDescription || input.excerpt,
+        published: true,
+      })
+      .returning();
+
+    return mapDbBlogPost(created[0]);
+  } catch (error) {
+    console.error('Failed to publish blog article:', error);
+    throw new Error('Failed to publish blog article.', { cause: error });
+  }
+}
+
+export async function toggleBlogPublishedRecord(dbId: number, published: boolean) {
+  try {
+    const updated = await db
+      .update(blogPosts)
+      .set({ published })
+      .where(eq(blogPosts.id, dbId))
+      .returning();
+    return updated[0] ?? null;
+  } catch (error) {
+    console.error('Failed to update article status:', error);
+    throw new Error('Failed to update blog post visibility.', { cause: error });
+  }
+}
+
+export async function updateEnquiryStatusRecord(id: number, status: string) {
+  try {
+    const updated = await db
+      .update(enquiries)
+      .set({ status })
+      .where(eq(enquiries.id, id))
+      .returning();
+    return updated[0] ?? null;
+  } catch (error) {
+    console.error('Failed to update enquiry status:', error);
+    throw new Error('Failed to update enquiry status.', { cause: error });
+  }
+}
+
+export async function deleteEnquiryRecord(id: number) {
+  try {
+    const deleted = await db
+      .delete(enquiries)
+      .where(eq(enquiries.id, id))
+      .returning();
+    return deleted[0] ?? null;
+  } catch (error) {
+    console.error('Failed to delete enquiry:', error);
+    throw new Error('Failed to remove enquiry record.', { cause: error });
+  }
+}
