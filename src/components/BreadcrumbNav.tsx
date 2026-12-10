@@ -39,7 +39,7 @@ export function BreadcrumbNav({
                 <button
                   type="button"
                   onClick={item.onClick}
-                  className="transition-colors hover:text-[#FF7A1A] cursor-pointer"
+                  className="transition-colors hover:text-[#7DE917] cursor-pointer"
                 >
                   {item.label}
                 </button>

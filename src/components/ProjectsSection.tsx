@@ -57,7 +57,7 @@ function ProjectCard({
       viewport={MOBILE_SAFE_VIEWPORT}
       transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
       onClick={() => onSelectProject(project)}
-      className={`group ${stickyClass} lg:sticky grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch rounded-[32px] border border-white/[0.08] bg-[#14161B] p-6 sm:p-8 lg:p-10 shadow-[0_24px_65px_rgba(0,0,0,0.5)] transition-all duration-300 hover:border-[#FF7A1A]/45 hover:bg-[#171920] hover:shadow-[0_28px_75px_rgba(0,0,0,0.7)] cursor-pointer`}
+      className={`group ${stickyClass} lg:sticky grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch rounded-[32px] border border-white/[0.08] bg-[#14161B] p-6 sm:p-8 lg:p-10 shadow-[0_24px_65px_rgba(0,0,0,0.5)] transition-all duration-300 hover:border-[#7DE917]/45 hover:bg-[#171920] hover:shadow-[0_28px_75px_rgba(0,0,0,0.7)] cursor-pointer`}
     >
       {/* Left column: Top title+quarter, Bottom description+CTA */}
       <div className="lg:col-span-5 flex flex-col justify-between py-2 sm:py-3">
@@ -76,8 +76,8 @@ function ProjectCard({
           </p>
 
           <div className="mt-6">
-            <span className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-white transition-all duration-200 group-hover:translate-x-1 group-hover:text-[#FF7A1A]">
-              <ArrowUpRight className="h-4 w-4 text-[#FF7A1A]" />
+            <span className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-white transition-all duration-200 group-hover:translate-x-1 group-hover:text-[#7DE917]">
+              <ArrowUpRight className="h-4 w-4 text-[#7DE917]" />
               <span>View project</span>
             </span>
           </div>
@@ -117,15 +117,15 @@ export function ProjectsSection({
           className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 mb-10 sm:mb-12"
         >
           <h2 className="font-display text-3xl sm:text-[42px] font-bold tracking-[-0.025em] text-white">
-            My projects<span className="text-[#FF7A1A]">.</span>
+            My projects<span className="text-[#7DE917]">.</span>
           </h2>
           <button
             type="button"
             onClick={onBrowseAllProjects}
-            className="inline-flex w-fit items-center gap-2.5 rounded-full border border-white/[0.12] bg-[#14161B] py-2 pl-6 pr-2 text-sm font-semibold text-white shadow-sm transition-all hover:border-[#FF7A1A]/50 hover:scale-[1.02] cursor-pointer"
+            className="inline-flex w-fit items-center gap-2.5 rounded-full border border-white/[0.12] bg-[#14161B] py-2 pl-6 pr-2 text-sm font-semibold text-white shadow-sm transition-all hover:border-[#7DE917]/50 hover:scale-[1.02] cursor-pointer"
           >
             <span>Browse all projects</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FF7A1A] text-[#0B0C0F]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#7DE917] text-[#0B0C0F]">
               <ArrowUpRight className="h-4 w-4" />
             </span>
           </button>

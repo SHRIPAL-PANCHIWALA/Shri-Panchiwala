@@ -88,7 +88,7 @@ export function AdminDashboardPage({
     client: '',
     role: 'Product Designer',
     summary: '',
-    accentColor: '#FF7A1A',
+    accentColor: '#7DE917',
   });
 
   // New blog article state
@@ -251,7 +251,7 @@ export function AdminDashboardPage({
         client: '',
         role: 'Product Designer',
         summary: '',
-        accentColor: '#FF7A1A',
+        accentColor: '#7DE917',
       });
       await onRefreshPublicData();
       notifySaved('New portfolio project published to database.');
@@ -354,7 +354,7 @@ export function AdminDashboardPage({
     return (
       <div className="mx-auto max-w-[540px] px-5 py-16 sm:py-24">
         <div className="rounded-[28px] border border-white/[0.08] bg-[#14161B] p-8 sm:p-10 text-center shadow-[0_24px_65px_rgba(0,0,0,0.45)]">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#FF7A1A]/25 bg-[#1B1E25] text-[#FF7A1A]">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#7DE917]/25 bg-[#1B1E25] text-[#7DE917]">
             <Shield className="h-6 w-6" />
           </div>
           <h1 className="mt-5 font-display text-2xl sm:text-3xl font-medium tracking-tight text-white">
@@ -375,7 +375,7 @@ export function AdminDashboardPage({
             <button
               type="button"
               onClick={handleGoogleSignIn}
-              className="mt-7 inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[#FF7A1A] px-6 py-3.5 text-sm font-semibold text-[#0B0C0F] transition-all hover:bg-[#FF8C38] hover:scale-[1.01] cursor-pointer"
+              className="mt-7 inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[#7DE917] px-6 py-3.5 text-sm font-semibold text-[#0B0C0F] transition-all hover:bg-[#93F334] hover:scale-[1.01] cursor-pointer"
             >
               <span>Owner Sign-In with Google</span>
             </button>
@@ -383,7 +383,7 @@ export function AdminDashboardPage({
             <button
               type="button"
               onClick={handleSignOut}
-              className="mt-6 inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-[#1B1E25] px-5 py-2.5 text-xs font-semibold text-white hover:border-[#FF7A1A]/50 cursor-pointer"
+              className="mt-6 inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-[#1B1E25] px-5 py-2.5 text-xs font-semibold text-white hover:border-[#7DE917]/50 cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>Sign out</span>
@@ -393,7 +393,7 @@ export function AdminDashboardPage({
           <button
             type="button"
             onClick={onNavigateHome}
-            className="mt-5 block w-full text-xs font-semibold text-[#9CA2AF] hover:text-[#FF7A1A] cursor-pointer"
+            className="mt-5 block w-full text-xs font-semibold text-[#9CA2AF] hover:text-[#7DE917] cursor-pointer"
           >
             ← Return to public portfolio
           </button>
@@ -406,7 +406,7 @@ export function AdminDashboardPage({
     <div className="mx-auto max-w-[1160px] px-5 sm:px-8 pt-10 pb-24 text-white">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.08] pb-6">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF7A1A]/30 bg-[#FF7A1A]/10 px-3 py-1 text-[11px] font-semibold text-[#FF7A1A]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#7DE917]/30 bg-[#7DE917]/10 px-3 py-1 text-[11px] font-semibold text-[#7DE917]">
             <Shield className="h-3 w-3" />
             Admin Authenticated ({firebaseUser.email})
           </span>
@@ -420,7 +420,7 @@ export function AdminDashboardPage({
             type="button"
             onClick={loadDashboard}
             disabled={loadingData}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-[#14161B] px-4 py-2 text-xs font-semibold text-white hover:border-[#FF7A1A]/50 hover:bg-[#1B1E25] cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-[#14161B] px-4 py-2 text-xs font-semibold text-white hover:border-[#7DE917]/50 hover:bg-[#1B1E25] cursor-pointer"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loadingData ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -428,7 +428,7 @@ export function AdminDashboardPage({
           <button
             type="button"
             onClick={handleSignOut}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#FF7A1A] px-4 py-2 text-xs font-semibold text-[#0B0C0F] hover:bg-[#FF8C38] cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#7DE917] px-4 py-2 text-xs font-semibold text-[#0B0C0F] hover:bg-[#93F334] cursor-pointer"
           >
             <LogOut className="h-3.5 w-3.5" />
             <span>Sign out</span>
@@ -468,8 +468,8 @@ export function AdminDashboardPage({
               onClick={() => setActiveTab(tab.id)}
               className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                 active
-                  ? 'bg-[#FF7A1A] text-[#0B0C0F]'
-                  : 'border border-white/[0.08] bg-[#14161B] text-white/65 hover:border-[#FF7A1A]/40 hover:text-white'
+                  ? 'bg-[#7DE917] text-[#0B0C0F]'
+                  : 'border border-white/[0.08] bg-[#14161B] text-white/65 hover:border-[#7DE917]/40 hover:text-white'
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -513,7 +513,7 @@ export function AdminDashboardPage({
                         value={item.status}
                         onChange={(e) => handleEnquiryStatus(item.id, e.target.value)}
                         aria-label="Enquiry status"
-                        className="rounded-full border border-white/[0.1] bg-[#1B1E25] px-3 py-1 text-xs font-semibold text-white focus:border-[#FF7A1A] focus:outline-none"
+                        className="rounded-full border border-white/[0.1] bg-[#1B1E25] px-3 py-1 text-xs font-semibold text-white focus:border-[#7DE917] focus:outline-none"
                       >
                         <option value="new" className="bg-[#14161B]">New</option>
                         <option value="reviewed" className="bg-[#14161B]">Reviewed</option>
@@ -586,7 +586,7 @@ export function AdminDashboardPage({
                 onChange={(e) =>
                   setSettingsForm({ ...settingsForm, heroGreeting: e.target.value })
                 }
-                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
               />
             </div>
             <div>
@@ -599,7 +599,7 @@ export function AdminDashboardPage({
                 onChange={(e) =>
                   setSettingsForm({ ...settingsForm, heroHeadline: e.target.value })
                 }
-                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
               />
             </div>
           </div>
@@ -614,7 +614,7 @@ export function AdminDashboardPage({
               onChange={(e) =>
                 setSettingsForm({ ...settingsForm, heroSummary: e.target.value })
               }
-              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
             />
           </div>
 
@@ -628,7 +628,7 @@ export function AdminDashboardPage({
               onChange={(e) =>
                 setSettingsForm({ ...settingsForm, aboutHeadline: e.target.value })
               }
-              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
             />
           </div>
 
@@ -642,7 +642,7 @@ export function AdminDashboardPage({
               onChange={(e) =>
                 setSettingsForm({ ...settingsForm, aboutStory: e.target.value })
               }
-              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
             />
           </div>
 
@@ -657,7 +657,7 @@ export function AdminDashboardPage({
                 onChange={(e) =>
                   setSettingsForm({ ...settingsForm, email: e.target.value })
                 }
-                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
               />
             </div>
             <div>
@@ -670,7 +670,7 @@ export function AdminDashboardPage({
                 onChange={(e) =>
                   setSettingsForm({ ...settingsForm, phone: e.target.value })
                 }
-                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
               />
             </div>
             <div>
@@ -683,14 +683,14 @@ export function AdminDashboardPage({
                 onChange={(e) =>
                   setSettingsForm({ ...settingsForm, location: e.target.value })
                 }
-                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
               />
             </div>
           </div>
 
           <button
             type="submit"
-            className="rounded-full bg-[#FF7A1A] px-6 py-2.5 text-sm font-semibold text-[#0B0C0F] transition-colors hover:bg-[#FF8C38] cursor-pointer"
+            className="rounded-full bg-[#7DE917] px-6 py-2.5 text-sm font-semibold text-[#0B0C0F] transition-colors hover:bg-[#93F334] cursor-pointer"
           >
             Save Website Content
           </button>
@@ -713,7 +713,7 @@ export function AdminDashboardPage({
               placeholder="Project title (e.g. FinFlow X)"
               value={newProject.title}
               onChange={(e) => setNewProject({ ...newProject, title: e.target.value })}
-              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
             />
             <div className="grid grid-cols-2 gap-3">
               <select
@@ -724,7 +724,7 @@ export function AdminDashboardPage({
                     category: e.target.value as 'Fintech' | 'SaaS' | 'Agency' | 'Mobile',
                   })
                 }
-                className="rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2.5 text-sm text-white focus:border-[#FF7A1A] focus:outline-none"
+                className="rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
               >
                 <option value="SaaS" className="bg-[#14161B]">SaaS</option>
                 <option value="Fintech" className="bg-[#14161B]">Fintech</option>
@@ -737,7 +737,7 @@ export function AdminDashboardPage({
                 placeholder="Quarter (e.g. Q1 2026)"
                 value={newProject.quarter}
                 onChange={(e) => setNewProject({ ...newProject, quarter: e.target.value })}
-                className="rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+                className="rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
               />
             </div>
             <input
@@ -746,7 +746,7 @@ export function AdminDashboardPage({
               placeholder="Tagline (e.g. SaaS Analytics Platform)"
               value={newProject.tagline}
               onChange={(e) => setNewProject({ ...newProject, tagline: e.target.value })}
-              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
             />
             <input
               type="text"
@@ -754,7 +754,7 @@ export function AdminDashboardPage({
               placeholder="Client name"
               value={newProject.client}
               onChange={(e) => setNewProject({ ...newProject, client: e.target.value })}
-              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
             />
             <textarea
               rows={3}
@@ -762,11 +762,11 @@ export function AdminDashboardPage({
               placeholder="Concise project summary..."
               value={newProject.summary}
               onChange={(e) => setNewProject({ ...newProject, summary: e.target.value })}
-              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
             />
             <button
               type="submit"
-              className="w-full rounded-full bg-[#FF7A1A] py-2.5 text-sm font-semibold text-[#0B0C0F] transition-colors hover:bg-[#FF8C38] cursor-pointer"
+              className="w-full rounded-full bg-[#7DE917] py-2.5 text-sm font-semibold text-[#0B0C0F] transition-colors hover:bg-[#93F334] cursor-pointer"
             >
               Publish Project
             </button>
@@ -817,7 +817,7 @@ export function AdminDashboardPage({
               placeholder="Article headline"
               value={newPost.title}
               onChange={(e) => setNewPost({ ...newPost, title: e.target.value })}
-              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
             />
             <div className="grid grid-cols-2 gap-3">
               <select
@@ -828,7 +828,7 @@ export function AdminDashboardPage({
                     category: e.target.value as 'Articles' | 'Resources' | 'News',
                   })
                 }
-                className="rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2.5 text-sm text-white focus:border-[#FF7A1A] focus:outline-none"
+                className="rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
               >
                 <option value="Articles" className="bg-[#14161B]">Articles</option>
                 <option value="Resources" className="bg-[#14161B]">Resources</option>
@@ -840,14 +840,14 @@ export function AdminDashboardPage({
                 placeholder="Read time (e.g. 6 min read)"
                 value={newPost.readTime}
                 onChange={(e) => setNewPost({ ...newPost, readTime: e.target.value })}
-                className="rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+                className="rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
               />
             </div>
 
             <div className="rounded-xl border border-dashed border-white/[0.18] bg-[#1B1E25] p-3.5">
               <label className="flex items-center justify-between gap-3 text-xs font-medium text-white/85 cursor-pointer">
                 <span className="inline-flex items-center gap-2">
-                  <Upload className="h-4 w-4 text-[#FF7A1A]" />
+                  <Upload className="h-4 w-4 text-[#7DE917]" />
                   {uploadingImage
                     ? 'Validating & storing image...'
                     : 'Upload approved PNG/JPG/WEBP cover (max 2MB)'}
@@ -870,7 +870,7 @@ export function AdminDashboardPage({
               placeholder="Short summary / excerpt..."
               value={newPost.excerpt}
               onChange={(e) => setNewPost({ ...newPost, excerpt: e.target.value })}
-              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
             />
             <textarea
               rows={4}
@@ -878,7 +878,7 @@ export function AdminDashboardPage({
               placeholder="Main editorial body..."
               value={newPost.bodyParagraph}
               onChange={(e) => setNewPost({ ...newPost, bodyParagraph: e.target.value })}
-              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
             />
             <input
               type="text"
@@ -886,11 +886,11 @@ export function AdminDashboardPage({
               placeholder="Featured pull quote"
               value={newPost.pullQuote}
               onChange={(e) => setNewPost({ ...newPost, pullQuote: e.target.value })}
-              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
             />
             <button
               type="submit"
-              className="w-full rounded-full bg-[#FF7A1A] py-2.5 text-sm font-semibold text-[#0B0C0F] transition-colors hover:bg-[#FF8C38] cursor-pointer"
+              className="w-full rounded-full bg-[#7DE917] py-2.5 text-sm font-semibold text-[#0B0C0F] transition-colors hover:bg-[#93F334] cursor-pointer"
             >
               Publish Article
             </button>
@@ -942,7 +942,7 @@ export function AdminDashboardPage({
                 href="/sitemap.xml"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-white/85 hover:text-[#FF7A1A]"
+                className="inline-flex items-center gap-1 text-white/85 hover:text-[#7DE917]"
               >
                 <span>Inspect sitemap.xml</span>
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -951,7 +951,7 @@ export function AdminDashboardPage({
                 href="/robots.txt"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-white/85 hover:text-[#FF7A1A]"
+                className="inline-flex items-center gap-1 text-white/85 hover:text-[#7DE917]"
               >
                 <span>Inspect robots.txt</span>
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -969,7 +969,7 @@ export function AdminDashboardPage({
               onChange={(e) =>
                 setSettingsForm({ ...settingsForm, seoTitle: e.target.value })
               }
-              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
             />
           </div>
 
@@ -983,7 +983,7 @@ export function AdminDashboardPage({
               onChange={(e) =>
                 setSettingsForm({ ...settingsForm, seoDescription: e.target.value })
               }
-              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
             />
           </div>
 
@@ -997,7 +997,7 @@ export function AdminDashboardPage({
               onChange={(e) =>
                 setSettingsForm({ ...settingsForm, seoKeywords: e.target.value })
               }
-              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
             />
           </div>
 
@@ -1013,7 +1013,7 @@ export function AdminDashboardPage({
                 onChange={(e) =>
                   setSettingsForm({ ...settingsForm, gscVerification: e.target.value })
                 }
-                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
               />
             </div>
             <div>
@@ -1027,7 +1027,7 @@ export function AdminDashboardPage({
                 onChange={(e) =>
                   setSettingsForm({ ...settingsForm, gaMeasurementId: e.target.value })
                 }
-                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
               />
             </div>
             <div>
@@ -1041,14 +1041,14 @@ export function AdminDashboardPage({
                 onChange={(e) =>
                   setSettingsForm({ ...settingsForm, gtmId: e.target.value })
                 }
-                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#FF7A1A] focus:outline-none"
+                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
               />
             </div>
           </div>
 
           <button
             type="submit"
-            className="rounded-full bg-[#FF7A1A] px-6 py-2.5 text-sm font-semibold text-[#0B0C0F] transition-colors hover:bg-[#FF8C38] cursor-pointer"
+            className="rounded-full bg-[#7DE917] px-6 py-2.5 text-sm font-semibold text-[#0B0C0F] transition-colors hover:bg-[#93F334] cursor-pointer"
           >
             Update SEO Configuration
           </button>

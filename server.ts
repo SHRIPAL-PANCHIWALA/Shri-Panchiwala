@@ -797,7 +797,7 @@ ${urls
       app.use('/uploads', express.static(UPLOAD_DIR));
     }
     const disableHmr = process.env.DISABLE_HMR === 'true';
-    const vite = await createViteServer({
+    const vitePromise = createViteServer({
       server: {
         middlewareMode: true,
         hmr: !disableHmr,
@@ -805,7 +805,20 @@ ${urls
       },
       appType: 'spa',
     });
-    app.use(vite.middlewares);
+
+    vitePromise.catch((err) => {
+      console.error('Failed to initialize Vite middleware:', err);
+      process.exit(1);
+    });
+
+    app.use(async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const vite = await vitePromise;
+        vite.middlewares(req, res, next);
+      } catch (err) {
+        next(err);
+      }
+    });
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
     if (fs.existsSync(UPLOAD_DIR)) {
@@ -822,4 +835,7 @@ ${urls
   });
 }
 
-startServer();
+startServer().catch((err) => {
+  console.error('Server startup failed:', err);
+  process.exit(1);
+});

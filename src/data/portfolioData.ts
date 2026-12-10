@@ -525,6 +525,178 @@ export const PROJECTS: ProjectItem[] = [
   },
 ];
 
+export interface CoreServiceSpec {
+  id: 'product-design' | 'ux-ui-design' | 'graphic-brand-design' | 'nocode-development';
+  number: string;
+  title: string;
+  titleTop: string;
+  titleBottom: string;
+  description: string;
+  timeline: string;
+  idealFor: string;
+  icon: 'product' | 'uxui' | 'brand' | 'nocode';
+  deliverables: ServiceDetail[];
+}
+
+export const CORE_SERVICES: CoreServiceSpec[] = [
+  {
+    id: 'product-design',
+    number: '01',
+    title: 'Product Design',
+    titleTop: 'Product',
+    titleBottom: 'Design',
+    description:
+      'End-to-end product thinking, from the first uncertain brief to a shipped interface people can use without a manual.',
+    timeline: '4 – 8 weeks',
+    idealFor: 'SaaS teams, 0-to-1 founders & product rebuilds',
+    icon: 'product',
+    deliverables: [
+      {
+        name: 'Product strategy',
+        summary: 'Product framing, prioritization, and roadmap alignment around clear customer and business outcomes.',
+        timeline: '1 – 2 weeks',
+      },
+      {
+        name: 'User experience',
+        summary: 'Friction-free end-to-end journeys that remove guesswork from complex multi-step software tasks.',
+        timeline: '2 – 4 weeks',
+      },
+      {
+        name: 'Interface design',
+        summary: 'Crisp, accessible desktop and mobile screens built with disciplined visual hierarchy and typography.',
+        timeline: '2 – 5 weeks',
+      },
+      {
+        name: 'Product workflows',
+        summary: 'Edge cases, empty states, permissions, and onboarding paths mapped cleanly before code begins.',
+        timeline: '1 – 3 weeks',
+      },
+      {
+        name: 'Prototyping',
+        summary: 'Interactive Figma prototypes stakeholders and customers can click through and validate early.',
+        timeline: '1 – 2 weeks',
+      },
+    ],
+  },
+  {
+    id: 'ux-ui-design',
+    number: '02',
+    title: 'UX/UI Design',
+    titleTop: 'UX/UI',
+    titleBottom: 'Design',
+    description:
+      'Research-led interface work: understanding how people actually behave, then designing the shortest honest path.',
+    timeline: '3 – 6 weeks',
+    idealFor: 'Growing apps seeking higher activation & retention',
+    icon: 'uxui',
+    deliverables: [
+      {
+        name: 'UX research',
+        summary: 'Moderated user interviews, usability teardowns, and behavioral synthesis grounded in real sessions.',
+        timeline: '1 – 2 weeks',
+      },
+      {
+        name: 'Wireframing',
+        summary: 'Fast structural layouts that validate information architecture before visual polish.',
+        timeline: '1 – 2 weeks',
+      },
+      {
+        name: 'User flows',
+        summary: 'Task-by-task screen mapping covering happy paths, error recovery, and decision branches.',
+        timeline: '1 week',
+      },
+      {
+        name: 'Interface systems',
+        summary: 'Scalable Figma variables, reusable components, and state libraries engineered for team speed.',
+        timeline: '2 – 4 weeks',
+      },
+      {
+        name: 'Usability improvements',
+        summary: 'Targeted UX audits that simplify clunky flows and lift conversion without a full rewrite.',
+        timeline: '1 – 2 weeks',
+      },
+    ],
+  },
+  {
+    id: 'graphic-brand-design',
+    number: '03',
+    title: 'Graphic & Brand Design',
+    titleTop: 'Graphic &',
+    titleBottom: 'Brand Design',
+    description:
+      'Identity, editorial layout and digital assets with the restraint of print and the flexibility of a system.',
+    timeline: '2 – 5 weeks',
+    idealFor: 'Startups launching, rebranding & raising capital',
+    icon: 'brand',
+    deliverables: [
+      {
+        name: 'Brand identity',
+        summary: 'Distinctive wordmarks, symbols, color systems, and typographic guidelines built to stand apart.',
+        timeline: '3 – 5 weeks',
+      },
+      {
+        name: 'Visual communication',
+        summary: 'Clear editorial layouts, investor pitch decks, and storytelling visuals that explain value fast.',
+        timeline: '1 – 3 weeks',
+      },
+      {
+        name: 'Digital assets',
+        summary: 'Social launch kits, product illustrations, and cohesive web graphics ready for immediate shipping.',
+        timeline: '1 – 2 weeks',
+      },
+      {
+        name: 'Marketing design',
+        summary: 'Campaign landing visuals, ad creative systems, and high-craft promotional collateral.',
+        timeline: '1 – 3 weeks',
+      },
+      {
+        name: 'Creative direction',
+        summary: 'Unified visual oversight across product UI, photography, motion, and launch storytelling.',
+        timeline: '2 – 4 weeks',
+      },
+    ],
+  },
+  {
+    id: 'nocode-development',
+    number: '04',
+    title: 'No-Code Development',
+    titleTop: 'No-Code',
+    titleBottom: 'Development',
+    description:
+      'Design that ships. Responsive, fast, accessible websites built and handed over without an engineering queue.',
+    timeline: '2 – 5 weeks',
+    idealFor: 'Marketing teams wanting fast, self-editable launches',
+    icon: 'nocode',
+    deliverables: [
+      {
+        name: 'Website design',
+        summary: 'Custom marketing flagships engineered for clarity, strong storytelling, and high conversion.',
+        timeline: '2 – 4 weeks',
+      },
+      {
+        name: 'Framer development',
+        summary: 'Interactive, motion-rich Framer sites built cleanly with CMS collections and fast load speeds.',
+        timeline: '2 – 4 weeks',
+      },
+      {
+        name: 'Responsive websites',
+        summary: 'Pixel-tested layouts calibrated across phones, tablets, laptops, and wide desktop displays.',
+        timeline: '2 – 3 weeks',
+      },
+      {
+        name: 'Landing pages',
+        summary: 'Focused campaign and product launch pages structured to turn qualified traffic into leads.',
+        timeline: '1 – 2 weeks',
+      },
+      {
+        name: 'Design-to-development handoff',
+        summary: 'Clean class architecture, CMS training, SEO setup, and documentation for effortless ownership.',
+        timeline: '1 week',
+      },
+    ],
+  },
+];
+
 export const SERVICE_CATEGORIES: ServiceCategory[] = [
   {
     id: 'design',

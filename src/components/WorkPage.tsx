@@ -52,7 +52,7 @@ function WorkProjectCard({
       }}
       whileHover={isDesktopMotion ? { y: -6 } : undefined}
       onClick={() => onSelectProject(project)}
-      className="group flex flex-col justify-between rounded-[28px] border border-white/[0.08] bg-[#14161B] p-5 sm:p-6 shadow-[0_14px_40px_rgba(0,0,0,0.45)] transition-all duration-300 hover:border-[#FF7A1A]/45 hover:bg-[#171920] hover:shadow-[0_24px_60px_rgba(0,0,0,0.65)] cursor-pointer"
+      className="group flex flex-col justify-between rounded-[28px] border border-white/[0.08] bg-[#14161B] p-5 sm:p-6 shadow-[0_14px_40px_rgba(0,0,0,0.45)] transition-all duration-300 hover:border-[#7DE917]/45 hover:bg-[#171920] hover:shadow-[0_24px_60px_rgba(0,0,0,0.65)] cursor-pointer"
     >
       <div>
         <WorkCardBannerVisual
@@ -60,7 +60,7 @@ function WorkProjectCard({
           deviceY={isDesktopMotion ? deviceY : undefined}
         />
 
-        <h2 className="mt-5 font-display text-2xl font-medium tracking-[-0.02em] text-white transition-colors group-hover:text-[#FF7A1A]">
+        <h2 className="mt-5 font-display text-2xl font-medium tracking-[-0.02em] text-white transition-colors group-hover:text-[#7DE917]">
           {project.title}
         </h2>
 
@@ -71,8 +71,8 @@ function WorkProjectCard({
 
       <div className="mt-6 flex items-center justify-between pt-2 text-xs font-medium">
         <span className="text-white/45 tabular-nums">{project.quarter}</span>
-        <span className="inline-flex items-center gap-1.5 font-semibold text-white transition-all duration-200 group-hover:translate-x-1 group-hover:text-[#FF7A1A]">
-          <ArrowUpRight className="h-3.5 w-3.5 text-[#FF7A1A]" />
+        <span className="inline-flex items-center gap-1.5 font-semibold text-white transition-all duration-200 group-hover:translate-x-1 group-hover:text-[#7DE917]">
+          <ArrowUpRight className="h-3.5 w-3.5 text-[#7DE917]" />
           <span>View project</span>
         </span>
       </div>
@@ -110,7 +110,7 @@ export function WorkPage({
         {/* Header Row */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
           <h1 className="font-display text-[44px] sm:text-[58px] lg:text-[64px] font-medium leading-[1.06] tracking-[-0.036em] text-white">
-            My recent work<span className="text-[#FF7A1A]">.</span>
+            My recent work<span className="text-[#7DE917]">.</span>
           </h1>
 
           <motion.button
@@ -118,10 +118,10 @@ export function WorkPage({
             whileHover={isDesktopMotion ? { scale: 1.03 } : undefined}
             whileTap={{ scale: 0.97 }}
             onClick={onOpenAbout}
-            className="inline-flex w-fit items-center gap-2.5 rounded-full border border-white/[0.12] bg-[#14161B] py-1.5 pl-6 pr-1.5 text-sm font-medium text-white shadow-[0_14px_32px_rgba(0,0,0,0.45)] transition-colors hover:border-[#FF7A1A]/50 cursor-pointer shrink-0"
+            className="inline-flex w-fit items-center gap-2.5 rounded-full border border-white/[0.12] bg-[#14161B] py-1.5 pl-6 pr-1.5 text-sm font-medium text-white shadow-[0_14px_32px_rgba(0,0,0,0.45)] transition-colors hover:border-[#7DE917]/50 cursor-pointer shrink-0"
           >
             <span>More about me</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FF7A1A] text-[#0B0C0F]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#7DE917] text-[#0B0C0F]">
               <ArrowUpRight className="h-4 w-4" />
             </span>
           </motion.button>
@@ -144,7 +144,7 @@ export function WorkPage({
                   onClick={() => setActiveCategory(category)}
                   className={`relative rounded-full px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-[#FF7A1A] text-[#0B0C0F] shadow-xs'
+                      ? 'bg-[#7DE917] text-[#0B0C0F] shadow-xs'
                       : 'border border-white/[0.08] bg-[#14161B] text-white/65 hover:border-white/20 hover:text-white'
                   }`}
                 >
@@ -183,7 +183,7 @@ export function WorkPage({
             aria-hidden="true"
             className="hidden sm:block pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-64 w-64 rounded-full opacity-[0.14] blur-3xl"
             style={{
-              background: 'radial-gradient(circle, #FF7A1A 0%, transparent 70%)',
+              background: 'radial-gradient(circle, #7DE917 0%, transparent 70%)',
             }}
           />
 
@@ -197,7 +197,7 @@ export function WorkPage({
           </motion.div>
 
           <h2 className="relative z-10 mt-4 font-display text-3xl sm:text-[42px] font-medium tracking-[-0.025em] text-white">
-            Let&apos;s work together<span className="text-[#FF7A1A]">!</span>
+            Let&apos;s work together<span className="text-[#7DE917]">!</span>
           </h2>
 
           <p className="relative z-10 mx-auto mt-3 max-w-[440px] text-sm sm:text-[15px] leading-[1.65] text-[#9CA2AF]">
@@ -211,10 +211,10 @@ export function WorkPage({
               whileHover={isDesktopMotion ? { scale: 1.04 } : undefined}
               whileTap={{ scale: 0.97 }}
               onClick={() => onOpenContact()}
-              className="inline-flex items-center gap-2.5 rounded-full bg-[#FF7A1A] py-1.5 pl-6 pr-1.5 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_32px_rgba(255,122,26,0.3)] transition-colors hover:bg-[#FF8C38] cursor-pointer"
+              className="inline-flex items-center gap-2.5 rounded-full bg-[#7DE917] py-1.5 pl-6 pr-1.5 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_32px_rgba(125,233,23,0.3)] transition-colors hover:bg-[#93F334] cursor-pointer"
             >
               <span>Contact me</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] text-[#FF7A1A]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] text-[#7DE917]">
                 <ArrowUpRight className="h-4 w-4" />
               </span>
             </motion.button>

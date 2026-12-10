@@ -1,17 +1,16 @@
 import React, { useState } from 'react';
 import {
+  ArrowRight,
   ArrowUpRight,
-  BarChart2,
-  ClipboardCheck,
-  Code2,
   Layers,
-  Lightbulb,
+  Palette,
   PenTool,
+  SquareCode,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import {
-  ALL_SERVICE_CATEGORIES,
-  ExtendedServiceCategory,
+  CORE_SERVICES,
+  CoreServiceSpec,
   ServiceDetail,
 } from '../data/portfolioData';
 import { BreadcrumbNav } from './BreadcrumbNav';
@@ -22,13 +21,12 @@ interface ServicesPageProps {
   onNavigateHome?: () => void;
 }
 
-function ServiceGlyph({ id }: { id: ExtendedServiceCategory['id'] }) {
-  if (id === 'design') return <PenTool className="h-5 w-5 text-white" />;
-  if (id === 'development') return <Code2 className="h-5 w-5 text-[#6652E6]" />;
-  if (id === 'research') return <BarChart2 className="h-5 w-5 text-white" />;
-  if (id === 'animation') return <Layers className="h-5 w-5 text-white" />;
-  if (id === 'creative') return <Lightbulb className="h-5 w-5 text-white" />;
-  return <ClipboardCheck className="h-5 w-5 text-[#6652E6]" />;
+function CoreServiceGlyph({ icon }: { icon: CoreServiceSpec['icon'] }) {
+  const cls = 'h-5 w-5 text-[#7DE917] transition-colors duration-300 group-hover/card:text-[#0B0C0F]';
+  if (icon === 'product') return <Layers className={cls} strokeWidth={2.1} />;
+  if (icon === 'uxui') return <PenTool className={cls} strokeWidth={2.1} />;
+  if (icon === 'brand') return <Palette className={cls} strokeWidth={2.1} />;
+  return <SquareCode className={cls} strokeWidth={2.1} />;
 }
 
 export function ServicesPage({ onOpenContact, onNavigateHome }: ServicesPageProps) {
@@ -39,8 +37,8 @@ export function ServicesPage({ onOpenContact, onNavigateHome }: ServicesPageProp
   const isDesktopMotion = useIsDesktopMotion();
 
   return (
-    <div className="pt-12 sm:pt-16 pb-20 sm:pb-28 overflow-x-clip bg-[#0B0C0F]">
-      <div className="mx-auto max-w-[980px] px-5 sm:px-8">
+    <div className="pt-10 sm:pt-16 pb-20 sm:pb-28 overflow-x-clip bg-[#0B0C0F]">
+      <div className="mx-auto max-w-[1100px] px-5 sm:px-8">
         <BreadcrumbNav
           centered
           items={[
@@ -48,97 +46,134 @@ export function ServicesPage({ onOpenContact, onNavigateHome }: ServicesPageProp
             { label: 'Services' },
           ]}
         />
+
         {/* Centered Title */}
         <div className="text-center">
-          <h1 className="font-display text-[48px] sm:text-[60px] lg:text-[68px] font-medium leading-[1.06] tracking-[-0.036em] text-white">
-            My services<span className="text-[#FF7A1A]">.</span>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7DE917]">
+            Capabilities &amp; Craft
+          </p>
+          <h1 className="mt-3 font-display text-[40px] sm:text-[58px] lg:text-[68px] font-medium leading-[1.06] tracking-[-0.036em] text-white">
+            My services<span className="text-[#7DE917]">.</span>
           </h1>
+          <p className="mx-auto mt-4 max-w-[560px] text-sm sm:text-[15px] leading-[1.7] text-[#9CA2AF]">
+            Tap any capability below to inspect timelines, deliverables, and how each engagement ships.
+          </p>
         </div>
 
-        {/* 6-Card Grid */}
-        <div className="mt-12 sm:mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {ALL_SERVICE_CATEGORIES.map((category, idx) => (
+        {/* Responsive 4 Core Services Grid (1-col mobile, 2-col tablet/desktop) */}
+        <div className="mt-10 sm:mt-14 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+          {CORE_SERVICES.map((category, idx) => (
             <motion.article
               key={category.id}
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={MOBILE_SAFE_VIEWPORT}
-              whileHover={isDesktopMotion ? { y: -6 } : undefined}
-              transition={{ duration: 0.42, delay: Math.min(idx, 2) * 0.05, ease: [0.22, 1, 0.36, 1] }}
-              className="group/card flex flex-col overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#14161B] shadow-[0_16px_42px_rgba(0,0,0,0.45)] transition-colors hover:border-[#FF7A1A]/50 hover:bg-[#171920]"
+              whileHover={isDesktopMotion ? { y: -4 } : undefined}
+              transition={{ duration: 0.42, delay: Math.min(idx, 3) * 0.05, ease: [0.22, 1, 0.36, 1] }}
+              className="group/card flex flex-col overflow-hidden rounded-[24px] sm:rounded-[28px] border border-white/[0.08] bg-[#14161B] shadow-[0_16px_42px_rgba(0,0,0,0.45)] transition-colors hover:border-[#7DE917]/50 hover:bg-[#171920]"
             >
-              {/* Dark recessed top tab strip */}
-              <div className="h-7 w-full bg-[#1B1E25] border-b border-white/[0.06]" />
+              {/* Recessed top bar */}
+              <div className="flex items-center justify-between px-6 sm:px-8 py-3 bg-[#1B1E25] border-b border-white/[0.06]">
+                <span className="font-mono text-xs font-semibold text-[#7DE917] tabular-nums">
+                  {category.number}
+                </span>
+                <span className="text-[11px] font-medium text-white/55">
+                  {category.timeline}
+                </span>
+              </div>
 
-              <div className="flex flex-1 flex-col justify-between p-7 sm:p-8">
-                {/* Category Heading + Glossy 3D Square Icon */}
-                <div className="flex items-start justify-between gap-4">
-                  <h2 className="font-display text-2xl sm:text-[26px] font-medium leading-tight tracking-[-0.02em] text-white">
-                    {category.title}
-                  </h2>
+              <div className="flex flex-1 flex-col justify-between p-6 sm:p-8">
+                <div>
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <h2 className="font-display text-2xl sm:text-[28px] font-medium leading-tight tracking-[-0.025em] text-white">
+                        {category.title}
+                      </h2>
+                      <p className="mt-2.5 text-sm leading-[1.65] text-[#9CA2AF]">
+                        {category.description}
+                      </p>
+                    </div>
 
-                  <span
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border shadow-[0_8px_20px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.4)] transition-transform duration-300 group-hover/card:rotate-6 group-hover/card:scale-110"
-                    style={{
-                      background: category.gradient,
-                      borderColor: category.border,
-                    }}
-                  >
-                    <ServiceGlyph id={category.id} />
-                  </span>
-                </div>
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/[0.09] bg-[#1C1F26] transition-all duration-300 group-hover/card:border-[#7DE917] group-hover/card:bg-[#7DE917] group-hover/card:scale-105">
+                      <CoreServiceGlyph icon={category.icon} />
+                    </span>
+                  </div>
 
-                {/* Hairline-divided 4 Service Rows */}
-                <div className="mt-14 divide-y divide-white/[0.07] border-t border-white/[0.07]">
-                  {category.items.map((item) => {
-                    const isActive =
-                      selectedDetail?.category === category.title &&
-                      selectedDetail?.item.name === item.name;
-                    return (
-                      <div key={item.name}>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setSelectedDetail(
-                              isActive ? null : { category: category.title, item }
-                            )
-                          }
-                          aria-expanded={isActive}
-                          className="group flex w-full items-center justify-between py-3.5 text-left text-[15px] font-normal text-white/65 transition-all hover:translate-x-1 hover:text-[#FF7A1A] cursor-pointer"
-                        >
-                          <span className={isActive ? 'font-medium text-white' : ''}>
-                            {item.name}
-                          </span>
-                          <ArrowUpRight className="h-3.5 w-3.5 text-[#FF7A1A] opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0" />
-                        </button>
+                  {/* Interactive Deliverable Rows */}
+                  <div className="mt-7 divide-y divide-white/[0.07] border-t border-white/[0.07]">
+                    {category.deliverables.map((item) => {
+                      const isActive =
+                        selectedDetail?.category === category.title &&
+                        selectedDetail?.item.name === item.name;
+                      return (
+                        <div key={item.name}>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSelectedDetail(
+                                isActive ? null : { category: category.title, item }
+                              )
+                            }
+                            aria-expanded={isActive}
+                            className="group flex w-full items-center justify-between gap-3 py-3.5 text-left text-[14.5px] sm:text-[15px] font-normal text-white/75 transition-all hover:translate-x-1 hover:text-[#7DE917] cursor-pointer"
+                          >
+                            <span className="flex items-center gap-2.5">
+                              <span
+                                aria-hidden="true"
+                                className={`h-1.5 w-1.5 shrink-0 rounded-full transition-colors ${
+                                  isActive ? 'bg-[#7DE917]' : 'bg-[#7DE917]/60 group-hover:bg-[#7DE917]'
+                                }`}
+                              />
+                              <span className={isActive ? 'font-medium text-white' : ''}>
+                                {item.name}
+                              </span>
+                            </span>
+                            <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#7DE917] opacity-60 sm:opacity-0 sm:-translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0" />
+                          </button>
 
-                        <div
-                          className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
-                            isActive ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-                          }`}
-                        >
-                          <div className="overflow-hidden">
-                            <div className="pb-4 pt-1 text-xs leading-relaxed text-[#9CA2AF]">
-                              <p>{item.summary}</p>
-                              <div className="mt-2.5 flex items-center justify-between">
-                                <span className="font-medium text-white/85">
-                                  Timeline: {item.timeline}
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() => onOpenContact(item.name)}
-                                  className="inline-flex items-center gap-1 font-semibold text-[#FF7A1A] hover:text-[#FF9547] hover:underline cursor-pointer"
-                                >
-                                  <span>Book</span>
-                                  <ArrowUpRight className="h-3 w-3" />
-                                </button>
+                          <div
+                            className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+                              isActive ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                            }`}
+                          >
+                            <div className="overflow-hidden">
+                              <div className="pb-4 pt-1 pl-4 text-xs leading-relaxed text-[#9CA2AF]">
+                                <p>{item.summary}</p>
+                                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                                  <span className="font-medium text-white/85">
+                                    Timeline: {item.timeline}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => onOpenContact(item.name)}
+                                    className="inline-flex items-center gap-1 font-semibold text-[#7DE917] hover:text-[#A1F54C] hover:underline cursor-pointer"
+                                  >
+                                    <span>Book {item.name.toLowerCase()}</span>
+                                    <ArrowUpRight className="h-3 w-3" />
+                                  </button>
+                                </div>
                               </div>
                             </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Card Footer CTA */}
+                <div className="mt-6 pt-5 border-t border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <span className="text-xs text-white/50">
+                    {category.idealFor}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onOpenContact(category.title)}
+                    className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-[#7DE917]/40 bg-[#7DE917]/10 px-4 py-2 text-xs font-semibold text-[#7DE917] transition-colors hover:bg-[#7DE917] hover:text-[#0B0C0F] cursor-pointer shrink-0"
+                  >
+                    <span>Explore {category.title}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               </div>
             </motion.article>
@@ -151,13 +186,13 @@ export function ServicesPage({ onOpenContact, onNavigateHome }: ServicesPageProp
           whileInView={{ opacity: 1, y: 0 }}
           viewport={MOBILE_SAFE_VIEWPORT}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="relative overflow-hidden mt-8 rounded-[32px] border border-white/[0.09] bg-[#14161B] px-6 py-12 sm:px-12 sm:py-16 text-center shadow-[0_24px_65px_rgba(0,0,0,0.55)]"
+          className="relative overflow-hidden mt-8 rounded-[28px] sm:rounded-[32px] border border-white/[0.09] bg-[#14161B] px-6 py-12 sm:px-12 sm:py-16 text-center shadow-[0_24px_65px_rgba(0,0,0,0.55)]"
         >
           <div
             aria-hidden="true"
             className="hidden sm:block pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 h-60 w-60 rounded-full opacity-[0.14] blur-3xl"
             style={{
-              background: 'radial-gradient(circle, #FF7A1A 0%, transparent 70%)',
+              background: 'radial-gradient(circle, #7DE917 0%, transparent 70%)',
             }}
           />
 
@@ -170,7 +205,7 @@ export function ServicesPage({ onOpenContact, onNavigateHome }: ServicesPageProp
             🤝🏼
           </motion.div>
           <h2 className="relative z-10 mt-3 font-display text-3xl sm:text-[44px] font-medium tracking-[-0.03em] text-white">
-            Let&apos;s work together<span className="text-[#FF7A1A]">!</span>
+            Let&apos;s work together<span className="text-[#7DE917]">!</span>
           </h2>
           <p className="relative z-10 mx-auto mt-3.5 max-w-[460px] text-sm sm:text-[15px] leading-[1.7] text-[#9CA2AF]">
             Have a specific project scope, redesign sprint, or product roadmap in mind?
@@ -182,10 +217,10 @@ export function ServicesPage({ onOpenContact, onNavigateHome }: ServicesPageProp
               whileHover={isDesktopMotion ? { scale: 1.03 } : undefined}
               whileTap={{ scale: 0.98 }}
               onClick={() => onOpenContact()}
-              className="inline-flex items-center gap-3 rounded-full bg-[#FF7A1A] py-1.5 pl-6 pr-1.5 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_32px_rgba(255,122,26,0.3)] transition-colors hover:bg-[#FF8C38] cursor-pointer"
+              className="inline-flex w-full sm:w-auto items-center justify-center gap-3 rounded-full bg-[#7DE917] py-2 pl-6 pr-2 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_32px_rgba(125,233,23,0.3)] transition-colors hover:bg-[#93F334] cursor-pointer"
             >
               <span>Contact me</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] text-[#FF7A1A]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] text-[#7DE917]">
                 <ArrowUpRight className="h-4 w-4" />
               </span>
             </motion.button>

@@ -41,7 +41,7 @@ export function AboutSection({
         aria-hidden="true"
         className="hidden sm:block pointer-events-none absolute top-1/2 left-[6%] -translate-y-1/2 h-[340px] w-[340px] rounded-full opacity-[0.07] blur-3xl"
         style={{
-          background: 'radial-gradient(circle, #FF7A1A 0%, transparent 70%)',
+          background: 'radial-gradient(circle, #7DE917 0%, transparent 70%)',
         }}
       />
 
@@ -94,7 +94,7 @@ export function AboutSection({
                 transition={{ type: 'spring', stiffness: 280, damping: 16 }}
                 className="ml-1 inline-flex rotate-[3deg] items-center gap-1 rounded-xl border border-white/[0.12] bg-[#1B1E25] px-2.5 py-1 align-middle font-display text-sm sm:text-base font-bold text-white shadow-[0_8px_22px_rgba(0,0,0,0.45)]"
               >
-                <MapPin className="h-3.5 w-3.5 fill-[#FF7A1A] text-[#FF7A1A]" />
+                <MapPin className="h-3.5 w-3.5 fill-[#7DE917] text-[#7DE917]" />
                 <span>India</span>
               </motion.span>
             </h2>
@@ -115,7 +115,7 @@ export function AboutSection({
                   transition={{ duration: 0.35, delay: isDesktopMotion ? 0.08 + idx * 0.05 : 0 }}
                   className="flex items-center gap-3.5 text-[15px] sm:text-base font-medium text-white/80"
                 >
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FF7A1A]/15 border border-[#FF7A1A]/45 text-[#FF7A1A] shadow-xs">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#7DE917]/15 border border-[#7DE917]/45 text-[#7DE917] shadow-xs">
                     <Check className="h-3.5 w-3.5 stroke-[2.6]" />
                   </span>
                   <span className="text-white/95 font-semibold">{item}</span>
@@ -135,10 +135,10 @@ export function AboutSection({
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={onOpenContact}
-                className="inline-flex items-center gap-2.5 rounded-full bg-[#FF7A1A] py-2 pl-6 pr-2 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_30px_rgba(255,122,26,0.28)] transition-colors hover:bg-[#FF8C38] cursor-pointer"
+                className="inline-flex items-center gap-2.5 rounded-full bg-[#7DE917] py-2 pl-6 pr-2 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_30px_rgba(125,233,23,0.28)] transition-colors hover:bg-[#93F334] cursor-pointer"
               >
                 <span>Let&apos;s talk</span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] text-[#FF7A1A]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] text-[#7DE917]">
                   <ArrowUpRight className="h-4 w-4" />
                 </span>
               </motion.button>
@@ -146,9 +146,9 @@ export function AboutSection({
               <button
                 type="button"
                 onClick={onOpenAboutModal}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-white transition-colors hover:text-[#FF7A1A] cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-white transition-colors hover:text-[#7DE917] cursor-pointer"
               >
-                <ArrowUpRight className="h-4 w-4 text-[#FF7A1A]" />
+                <ArrowUpRight className="h-4 w-4 text-[#7DE917]" />
                 <span>More about me</span>
               </button>
             </div>

@@ -49,7 +49,7 @@ export function TestimonialsAndCta({ onOpenContact }: TestimonialsAndCtaProps) {
               className="lg:col-span-5"
             >
               <h2 className="font-display text-3xl sm:text-[42px] font-bold leading-[1.15] tracking-[-0.025em] text-white">
-                What my clients say about me<span className="text-[#FF7A1A]">.</span>
+                What my clients say about me<span className="text-[#7DE917]">.</span>
               </h2>
               <div className="mt-8 flex items-center gap-3">
                 <motion.button
@@ -58,7 +58,7 @@ export function TestimonialsAndCta({ onOpenContact }: TestimonialsAndCtaProps) {
                   whileTap={{ scale: 0.94 }}
                   onClick={handlePrev}
                   aria-label="Previous testimonial"
-                  className="flex h-12 w-12 items-center justify-center rounded-full border border-white/[0.12] bg-[#14161B] text-white shadow-xs transition-colors hover:border-[#FF7A1A] hover:bg-[#FF7A1A] hover:text-[#0B0C0F] cursor-pointer"
+                  className="flex h-12 w-12 items-center justify-center rounded-full border border-white/[0.12] bg-[#14161B] text-white shadow-xs transition-colors hover:border-[#7DE917] hover:bg-[#7DE917] hover:text-[#0B0C0F] cursor-pointer"
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </motion.button>
@@ -68,7 +68,7 @@ export function TestimonialsAndCta({ onOpenContact }: TestimonialsAndCtaProps) {
                   whileTap={{ scale: 0.94 }}
                   onClick={handleNext}
                   aria-label="Next testimonial"
-                  className="flex h-12 w-12 items-center justify-center rounded-full border border-white/[0.12] bg-[#14161B] text-white shadow-xs transition-colors hover:border-[#FF7A1A] hover:bg-[#FF7A1A] hover:text-[#0B0C0F] cursor-pointer"
+                  className="flex h-12 w-12 items-center justify-center rounded-full border border-white/[0.12] bg-[#14161B] text-white shadow-xs transition-colors hover:border-[#7DE917] hover:bg-[#7DE917] hover:text-[#0B0C0F] cursor-pointer"
                 >
                   <ArrowRight className="h-4 w-4" />
                 </motion.button>
@@ -138,7 +138,7 @@ export function TestimonialsAndCta({ onOpenContact }: TestimonialsAndCtaProps) {
               aria-hidden="true"
               className="hidden sm:block pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full opacity-[0.16] blur-3xl"
               style={{
-                background: 'radial-gradient(circle, #FF7A1A 0%, transparent 70%)',
+                background: 'radial-gradient(circle, #7DE917 0%, transparent 70%)',
               }}
             />
 
@@ -179,10 +179,10 @@ export function TestimonialsAndCta({ onOpenContact }: TestimonialsAndCtaProps) {
                   >
                     <div className="flex items-center justify-between text-[10px] text-white/70">
                       <span>Bnkify Treasury</span>
-                      <span className="text-[#FF7A1A] font-semibold">$46,226</span>
+                      <span className="text-[#7DE917] font-semibold">$46,226</span>
                     </div>
                     <div className="mt-2 h-2 w-full rounded-full bg-white/10 overflow-hidden">
-                      <div className="h-full w-2/3 rounded-full bg-[#FF7A1A]" />
+                      <div className="h-full w-2/3 rounded-full bg-[#7DE917]" />
                     </div>
                   </motion.div>
                 </div>
@@ -203,7 +203,7 @@ export function TestimonialsAndCta({ onOpenContact }: TestimonialsAndCtaProps) {
                   👀
                 </motion.div>
                 <h2 className="font-display text-3xl sm:text-[42px] font-bold tracking-[-0.025em] text-white">
-                  Let&apos;s work together<span className="text-[#FF7A1A]">!</span>
+                  Let&apos;s work together<span className="text-[#7DE917]">!</span>
                 </h2>
                 <p className="mt-4 max-w-[440px] text-[15px] leading-[1.7] text-[#9CA2AF]">
                   Have a product launch, redesign, or Webflow flagship coming up? Tell me
@@ -215,10 +215,10 @@ export function TestimonialsAndCta({ onOpenContact }: TestimonialsAndCtaProps) {
                     whileHover={isDesktopMotion ? { scale: 1.03 } : undefined}
                     whileTap={{ scale: 0.98 }}
                     onClick={onOpenContact}
-                    className="inline-flex items-center gap-2.5 rounded-full bg-[#FF7A1A] py-2 pl-6 pr-2 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_32px_rgba(255,122,26,0.3)] transition-colors hover:bg-[#FF8C38] cursor-pointer"
+                    className="inline-flex items-center gap-2.5 rounded-full bg-[#7DE917] py-2 pl-6 pr-2 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_32px_rgba(125,233,23,0.3)] transition-colors hover:bg-[#93F334] cursor-pointer"
                   >
                     <span>Let&apos;s talk</span>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] text-[#FF7A1A]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] text-[#7DE917]">
                       <ArrowUpRight className="h-4 w-4" />
                     </span>
                   </motion.button>

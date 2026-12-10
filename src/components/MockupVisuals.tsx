@@ -1086,7 +1086,7 @@ function getDetailBackdropStyle(backdropType: ProjectItem['backdropType']) {
     case 'pulseflow':
       return 'radial-gradient(120% 95% at 15% 15%, #10B981 0%, #065F46 48%, #0F172A 100%)';
     default:
-      return 'radial-gradient(120% 95% at 15% 15%, #FF7A1A 0%, #9A3412 48%, #0B0C0F 100%)';
+      return 'radial-gradient(120% 95% at 15% 15%, #7DE917 0%, #2C5E08 48%, #0B0C0F 100%)';
   }
 }
 

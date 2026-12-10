@@ -11,6 +11,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 
 import {
+  CORE_SERVICES,
   DEFAULT_CLIENT_SITE_SETTINGS,
   SOCIAL_LINKS,
 } from '../data/portfolioData';
@@ -24,32 +25,14 @@ interface ContactPageProps {
   onNavigateHome?: () => void;
 }
 
-const SERVICE_OPTIONS = [
-  'Web design',
-  'Graphic design',
-  'Brand design',
-  'App design',
-  'HTML / CSS / Webflow',
-  'Webflow development',
-  'Custom development',
-  'APIs and integrations',
-  'Market research',
-  'Brand evolution',
-  'Competitors analysis',
-  'AI consultation',
-  '2D animation',
-  '3D animation',
-  'Motion graphics',
-  'Explainer videos',
-  'Visual storytelling',
-  'Brand identity',
-  'Content strategy',
-  'Art direction',
-  'Task coordination',
-  'Resource allocation',
-  'Timeline management',
-  'Risk management',
-];
+const SERVICE_OPTIONS = Array.from(
+  new Set([
+    ...CORE_SERVICES.flatMap((s) => [s.title, ...s.deliverables.map((d) => d.name)]),
+    'Webflow development',
+    'Custom development',
+    'AI consultation',
+  ])
+);
 
 const FAQ_ITEMS = [
   {
@@ -269,14 +252,14 @@ export function ContactPage({
                   transition={{ duration: 0.35 }}
                   className="py-12 text-center"
                 >
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#FF7A1A]/40 bg-[#FF7A1A]/15 text-[#FF7A1A]">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#7DE917]/40 bg-[#7DE917]/15 text-[#7DE917]">
                     <CheckCircle2 className="h-7 w-7" />
                   </div>
                   <h2 className="mt-5 font-display text-2xl font-medium tracking-tight text-white">
                     Message received, {name}!
                   </h2>
                   {enquiryRefId && (
-                    <div className="mt-2 inline-block rounded-full border border-white/[0.1] bg-[#1B1E25] px-3 py-1 text-xs font-semibold text-[#FF7A1A] tabular-nums">
+                    <div className="mt-2 inline-block rounded-full border border-white/[0.1] bg-[#1B1E25] px-3 py-1 text-xs font-semibold text-[#7DE917] tabular-nums">
                       Reference #INQ-{enquiryRefId}
                     </div>
                   )}
@@ -292,7 +275,7 @@ export function ContactPage({
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#FF7A1A] px-6 py-2.5 text-sm font-semibold text-[#0B0C0F] transition-colors hover:bg-[#FF8C38] cursor-pointer"
+                    className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#7DE917] px-6 py-2.5 text-sm font-semibold text-[#0B0C0F] transition-colors hover:bg-[#93F334] cursor-pointer"
                   >
                     Send another message
                   </button>
@@ -334,7 +317,7 @@ export function ContactPage({
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Your full name"
-                        className="w-full rounded-full border border-white/[0.1] bg-[#1B1E25] px-5 py-3 text-sm text-white placeholder:text-white/35 outline-none transition-all focus:border-[#FF7A1A] focus:ring-2 focus:ring-[#FF7A1A]/20"
+                        className="w-full rounded-full border border-white/[0.1] bg-[#1B1E25] px-5 py-3 text-sm text-white placeholder:text-white/35 outline-none transition-all focus:border-[#7DE917] focus:ring-2 focus:ring-[#7DE917]/20"
                       />
                     </div>
                     <div>
@@ -351,7 +334,7 @@ export function ContactPage({
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="example@youremail.com"
-                        className="w-full rounded-full border border-white/[0.1] bg-[#1B1E25] px-5 py-3 text-sm text-white placeholder:text-white/35 outline-none transition-all focus:border-[#FF7A1A] focus:ring-2 focus:ring-[#FF7A1A]/20"
+                        className="w-full rounded-full border border-white/[0.1] bg-[#1B1E25] px-5 py-3 text-sm text-white placeholder:text-white/35 outline-none transition-all focus:border-[#7DE917] focus:ring-2 focus:ring-[#7DE917]/20"
                       />
                     </div>
                   </div>
@@ -370,7 +353,7 @@ export function ContactPage({
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+91 98765 43210"
-                        className="w-full rounded-full border border-white/[0.1] bg-[#1B1E25] px-5 py-3 text-sm text-white placeholder:text-white/35 outline-none transition-all focus:border-[#FF7A1A] focus:ring-2 focus:ring-[#FF7A1A]/20"
+                        className="w-full rounded-full border border-white/[0.1] bg-[#1B1E25] px-5 py-3 text-sm text-white placeholder:text-white/35 outline-none transition-all focus:border-[#7DE917] focus:ring-2 focus:ring-[#7DE917]/20"
                       />
                     </div>
                     <div>
@@ -386,7 +369,7 @@ export function ContactPage({
                         value={company}
                         onChange={(e) => setCompany(e.target.value)}
                         placeholder="ex. Studio or Startup"
-                        className="w-full rounded-full border border-white/[0.1] bg-[#1B1E25] px-5 py-3 text-sm text-white placeholder:text-white/35 outline-none transition-all focus:border-[#FF7A1A] focus:ring-2 focus:ring-[#FF7A1A]/20"
+                        className="w-full rounded-full border border-white/[0.1] bg-[#1B1E25] px-5 py-3 text-sm text-white placeholder:text-white/35 outline-none transition-all focus:border-[#7DE917] focus:ring-2 focus:ring-[#7DE917]/20"
                       />
                     </div>
                   </div>
@@ -404,7 +387,7 @@ export function ContactPage({
                           id="contact-service"
                           value={service}
                           onChange={(e) => setService(e.target.value)}
-                          className={`w-full appearance-none rounded-full border border-white/[0.1] bg-[#1B1E25] px-5 py-3 pr-11 text-sm outline-none transition-all focus:border-[#FF7A1A] focus:ring-2 focus:ring-[#FF7A1A]/20 cursor-pointer ${
+                          className={`w-full appearance-none rounded-full border border-white/[0.1] bg-[#1B1E25] px-5 py-3 pr-11 text-sm outline-none transition-all focus:border-[#7DE917] focus:ring-2 focus:ring-[#7DE917]/20 cursor-pointer ${
                             service ? 'text-white' : 'text-white/40'
                           }`}
                         >
@@ -440,7 +423,7 @@ export function ContactPage({
                         value={subject}
                         onChange={(e) => setSubject(e.target.value)}
                         placeholder="Product redesign or sprint enquiry"
-                        className="w-full rounded-full border border-white/[0.1] bg-[#1B1E25] px-5 py-3 text-sm text-white placeholder:text-white/35 outline-none transition-all focus:border-[#FF7A1A] focus:ring-2 focus:ring-[#FF7A1A]/20"
+                        className="w-full rounded-full border border-white/[0.1] bg-[#1B1E25] px-5 py-3 text-sm text-white placeholder:text-white/35 outline-none transition-all focus:border-[#7DE917] focus:ring-2 focus:ring-[#7DE917]/20"
                       />
                     </div>
                   </div>
@@ -460,7 +443,7 @@ export function ContactPage({
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder="Tell me about your product goals, timeline, and scope..."
-                      className="w-full rounded-[22px] border border-white/[0.1] bg-[#1B1E25] px-5 py-4 text-sm text-white placeholder:text-white/35 outline-none transition-all focus:border-[#FF7A1A] focus:ring-2 focus:ring-[#FF7A1A]/20"
+                      className="w-full rounded-[22px] border border-white/[0.1] bg-[#1B1E25] px-5 py-4 text-sm text-white placeholder:text-white/35 outline-none transition-all focus:border-[#7DE917] focus:ring-2 focus:ring-[#7DE917]/20"
                     />
                   </div>
 
@@ -471,7 +454,7 @@ export function ContactPage({
                         htmlFor="contact-challenge"
                         className="inline-flex items-center gap-2 text-xs font-semibold text-white"
                       >
-                        <ShieldCheck className="h-4 w-4 text-[#FF7A1A]" />
+                        <ShieldCheck className="h-4 w-4 text-[#7DE917]" />
                         <span>
                           Quick verification: What is {challengePair[0]} +{' '}
                           {challengePair[1]}?
@@ -485,7 +468,7 @@ export function ContactPage({
                         value={challengeInput}
                         onChange={(e) => setChallengeInput(e.target.value)}
                         placeholder="Answer"
-                        className="w-24 rounded-full border border-white/[0.12] bg-[#14161B] px-3.5 py-1.5 text-center text-xs font-semibold text-white outline-none focus:border-[#FF7A1A]"
+                        className="w-24 rounded-full border border-white/[0.12] bg-[#14161B] px-3.5 py-1.5 text-center text-xs font-semibold text-white outline-none focus:border-[#7DE917]"
                       />
                     </div>
 
@@ -494,7 +477,7 @@ export function ContactPage({
                         type="checkbox"
                         checked={consentAccepted}
                         onChange={(e) => setConsentAccepted(e.target.checked)}
-                        className="mt-0.5 h-4 w-4 rounded border-white/25 accent-[#FF7A1A]"
+                        className="mt-0.5 h-4 w-4 rounded border-white/25 accent-[#7DE917]"
                       />
                       <span>
                         I consent to {settings.brandName} storing my enquiry securely so{' '}
@@ -513,10 +496,10 @@ export function ContactPage({
                       disabled={submitting}
                       whileHover={isDesktopMotion && !submitting ? { scale: 1.02 } : undefined}
                       whileTap={{ scale: submitting ? 1 : 0.98 }}
-                      className="inline-flex items-center gap-3 rounded-full bg-[#FF7A1A] py-1.5 pl-6 pr-1.5 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_32px_rgba(255,122,26,0.3)] transition-colors hover:bg-[#FF8C38] disabled:opacity-60 cursor-pointer"
+                      className="inline-flex items-center gap-3 rounded-full bg-[#7DE917] py-1.5 pl-6 pr-1.5 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_32px_rgba(125,233,23,0.3)] transition-colors hover:bg-[#93F334] disabled:opacity-60 cursor-pointer"
                     >
                       <span>{submitting ? 'Sending...' : 'Send message'}</span>
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] text-[#FF7A1A]">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] text-[#7DE917]">
                         {submitting ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
                         ) : (
@@ -544,7 +527,7 @@ export function ContactPage({
                     whileHover={isDesktopMotion ? { y: -3, scale: 1.06 } : undefined}
                     whileTap={{ scale: 0.95 }}
                     aria-label={btn.name}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.1] bg-[#14161B] text-white shadow-xs transition-colors hover:border-[#FF7A1A] hover:bg-[#FF7A1A] hover:text-[#0B0C0F]"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.1] bg-[#14161B] text-white shadow-xs transition-colors hover:border-[#7DE917] hover:bg-[#7DE917] hover:text-[#0B0C0F]"
                   >
                     {btn.icon}
                   </motion.a>
@@ -557,11 +540,11 @@ export function ContactPage({
               <button
                 type="button"
                 onClick={handleCopyEmail}
-                className="mt-1.5 inline-flex items-center gap-2 text-left text-sm sm:text-[15px] font-medium text-white hover:text-[#FF7A1A] transition-colors cursor-pointer"
+                className="mt-1.5 inline-flex items-center gap-2 text-left text-sm sm:text-[15px] font-medium text-white hover:text-[#7DE917] transition-colors cursor-pointer"
               >
                 <span>{settings.email}</span>
                 {copiedEmail && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#FF7A1A]/15 border border-[#FF7A1A]/40 px-2 py-0.5 text-[11px] font-semibold text-[#FF7A1A]">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#7DE917]/15 border border-[#7DE917]/40 px-2 py-0.5 text-[11px] font-semibold text-[#7DE917]">
                     <Check className="h-3 w-3" />
                     Copied
                   </span>
@@ -573,7 +556,7 @@ export function ContactPage({
               <div className="text-xs font-medium text-white/45">Give me a call</div>
               <a
                 href={`tel:${settings.phone}`}
-                className="mt-1.5 inline-block text-sm sm:text-[15px] font-medium text-white hover:text-[#FF7A1A] transition-colors tabular-nums"
+                className="mt-1.5 inline-block text-sm sm:text-[15px] font-medium text-white hover:text-[#7DE917] transition-colors tabular-nums"
               >
                 {settings.phone}
               </a>
@@ -599,7 +582,7 @@ export function ContactPage({
               className="lg:col-span-4"
             >
               <h2 className="font-display text-4xl sm:text-[46px] font-medium tracking-[-0.03em] text-white">
-                FAQs<span className="text-[#FF7A1A]">.</span>
+                FAQs<span className="text-[#7DE917]">.</span>
               </h2>
               <p className="mt-3 text-sm sm:text-[15px] leading-[1.68] text-[#9CA2AF]">
                 Answers to common questions around collaborations, design sprints, and studio
@@ -618,7 +601,7 @@ export function ContactPage({
                     viewport={MOBILE_SAFE_VIEWPORT}
                     transition={{ duration: 0.4, delay: idx * 0.04 }}
                     className={`rounded-[20px] border bg-[#14161B] shadow-[0_12px_32px_rgba(0,0,0,0.4)] transition-colors ${
-                      isOpen ? 'border-[#FF7A1A]/45' : 'border-white/[0.08] hover:border-white/[0.16]'
+                      isOpen ? 'border-[#7DE917]/45' : 'border-white/[0.08] hover:border-white/[0.16]'
                     }`}
                   >
                     <button
@@ -631,7 +614,7 @@ export function ContactPage({
                         {faq.question}
                       </span>
                       <span
-                        className={`shrink-0 text-[#FF7A1A] transition-transform duration-200 ${
+                        className={`shrink-0 text-[#7DE917] transition-transform duration-200 ${
                           isOpen ? 'rotate-45' : 'rotate-0'
                         }`}
                       >

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronDown, Folder, X } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { SOCIAL_LINKS } from '../data/portfolioData';
 
@@ -79,14 +79,16 @@ export function Navbar({
           <button
             type="button"
             onClick={() => handleNavClick('top')}
-            className="flex items-center gap-2.5 rounded-xl pl-0.5 pr-2 py-1 text-left transition-opacity hover:opacity-90 whitespace-nowrap shrink-0 cursor-pointer"
+            aria-label="Go to home"
+            className="flex items-center rounded-xl p-1 transition-opacity hover:opacity-90 shrink-0 cursor-pointer"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-[10px] border border-white/[0.1] bg-[#1B1E25] shadow-xs">
-              <Folder className="h-4 w-4 fill-[#FF7A1A] text-[#FF7A1A]" />
-            </span>
-            <span className="font-display text-[17px] font-semibold tracking-[-0.02em] text-white">
-              Shri Design
-            </span>
+            <img
+              src="/assets/aistudio/image_59957de9.png"
+              alt="Brand Logo"
+              width={512}
+              height={475}
+              className="h-8 sm:h-9 w-auto object-contain"
+            />
           </button>
 
           <div className="flex items-center gap-3 shrink-0">
@@ -96,7 +98,7 @@ export function Navbar({
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-expanded={menuOpen}
               aria-label="Toggle navigation menu"
-              className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#FF7A1A] text-[#0B0C0F] shadow-[0_6px_18px_rgba(255,122,26,0.3)] transition-all hover:bg-[#FF8C38] hover:scale-[1.04] active:scale-[0.97] cursor-pointer"
+              className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#7DE917] text-[#0B0C0F] shadow-[0_6px_18px_rgba(125,233,23,0.3)] transition-all hover:bg-[#93F334] hover:scale-[1.04] active:scale-[0.97] cursor-pointer"
             >
               {menuOpen ? (
                 <X className="h-4 w-4" strokeWidth={2.5} />
@@ -148,9 +150,9 @@ export function Navbar({
                     setMenuOpen(false);
                     onOpenContact();
                   }}
-                  className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-white transition-colors hover:text-[#FF7A1A] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-white transition-colors hover:text-[#7DE917] cursor-pointer"
                 >
-                  <ArrowUpRight className="h-4 w-4 text-[#FF7A1A]" />
+                  <ArrowUpRight className="h-4 w-4 text-[#7DE917]" />
                   <span>Contact</span>
                 </button>
                 <button
@@ -159,9 +161,9 @@ export function Navbar({
                     setMenuOpen(false);
                     onOpenServices();
                   }}
-                  className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-white transition-colors hover:text-[#FF7A1A] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-white transition-colors hover:text-[#7DE917] cursor-pointer"
                 >
-                  <ArrowUpRight className="h-4 w-4 text-[#FF7A1A]" />
+                  <ArrowUpRight className="h-4 w-4 text-[#7DE917]" />
                   <span>Services</span>
                 </button>
               </div>
@@ -193,7 +195,7 @@ export function Navbar({
                           key={link.label}
                           type="button"
                           onClick={link.action}
-                          className="text-left text-[15px] font-medium text-white/80 transition-transform duration-150 hover:translate-x-1 hover:text-[#FF7A1A] cursor-pointer"
+                          className="text-left text-[15px] font-medium text-white/80 transition-transform duration-150 hover:translate-x-1 hover:text-[#7DE917] cursor-pointer"
                         >
                           {link.label}
                         </button>
@@ -214,7 +216,7 @@ export function Navbar({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => setMenuOpen(false)}
-                      className="text-xs font-semibold text-white underline decoration-white/30 underline-offset-4 transition-colors hover:text-[#FF7A1A] hover:decoration-[#FF7A1A]"
+                      className="text-xs font-semibold text-white underline decoration-white/30 underline-offset-4 transition-colors hover:text-[#7DE917] hover:decoration-[#7DE917]"
                     >
                       {social.name}
                     </a>

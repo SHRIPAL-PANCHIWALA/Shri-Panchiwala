@@ -156,7 +156,7 @@ function AnimatedCounter({ target, suffix = '+' }: { target: number; suffix?: st
 
 function BrandGlyph({ name }: { name: string }) {
   return (
-    <div className="flex items-center justify-center gap-2 text-white/55 transition-colors hover:text-[#FF7A1A]">
+    <div className="flex items-center justify-center gap-2 text-white/55 transition-colors hover:text-[#7DE917]">
       <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         {name === 'Company' && <circle cx="12" cy="12" r="8" />}
         {name === 'Agency' && <rect x="4" y="4" width="16" height="16" rx="4" />}
@@ -185,14 +185,14 @@ function BrandGlyph({ name }: { name: string }) {
 function PracticeMark({ type }: { type: 'studio' | 'brand' | 'research' }) {
   if (type === 'studio') {
     return (
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.1] bg-[#1B1E25] text-[#FF7A1A] shadow-xs transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.1] bg-[#1B1E25] text-[#7DE917] shadow-xs transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
         <Layers className="h-5 w-5" />
       </span>
     );
   }
   if (type === 'brand') {
     return (
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#FF7A1A]/30 bg-[#FF7A1A]/15 text-[#FF7A1A] shadow-xs transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#7DE917]/30 bg-[#7DE917]/15 text-[#7DE917] shadow-xs transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
         <PenTool className="h-5 w-5" />
       </span>
     );
@@ -304,7 +304,7 @@ export function AboutPage({
             <motion.div
               whileHover={isDesktopMotion ? { y: -8, scale: 1.025, rotate: 1.5 } : undefined}
               transition={{ type: 'spring', stiffness: 230, damping: 20 }}
-              className="group relative mx-auto w-full max-w-[390px] overflow-hidden rounded-[28px] border border-white/[0.09] bg-[#14161B] p-3.5 shadow-[0_28px_70px_rgba(0,0,0,0.65)] transition-colors duration-500 hover:border-[#FF7A1A]/45"
+              className="group relative mx-auto w-full max-w-[390px] overflow-hidden rounded-[28px] border border-white/[0.09] bg-[#14161B] p-3.5 shadow-[0_28px_70px_rgba(0,0,0,0.65)] transition-colors duration-500 hover:border-[#7DE917]/45"
             >
               <span
                 aria-hidden="true"
@@ -363,10 +363,10 @@ export function AboutPage({
                 whileHover={isDesktopMotion ? { scale: 1.04, y: -2 } : undefined}
                 whileTap={{ scale: 0.96 }}
                 onClick={onOpenAllProjects}
-                className="group inline-flex items-center gap-2.5 rounded-full bg-[#FF7A1A] py-1.5 pl-6 pr-1.5 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_30px_rgba(255,122,26,0.3)] transition-colors hover:bg-[#FF8C38] cursor-pointer"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-[#7DE917] py-1.5 pl-6 pr-1.5 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_30px_rgba(125,233,23,0.3)] transition-colors hover:bg-[#93F334] cursor-pointer"
               >
                 <span>View my work</span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] text-[#FF7A1A] transition-transform duration-300 group-hover:rotate-45">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] text-[#7DE917] transition-transform duration-300 group-hover:rotate-45">
                   <ArrowUpRight className="h-4 w-4" />
                 </span>
               </motion.button>
@@ -376,9 +376,9 @@ export function AboutPage({
                 whileHover={isDesktopMotion ? { x: 5 } : undefined}
                 whileTap={{ scale: 0.97 }}
                 onClick={() => onOpenContact()}
-                className="group inline-flex items-center gap-1.5 text-sm font-semibold text-white transition-colors hover:text-[#FF7A1A] cursor-pointer"
+                className="group inline-flex items-center gap-1.5 text-sm font-semibold text-white transition-colors hover:text-[#7DE917] cursor-pointer"
               >
-                <ArrowUpRight className="h-4 w-4 text-[#FF7A1A] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight className="h-4 w-4 text-[#7DE917] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 <span>Contact me</span>
               </motion.button>
             </div>
@@ -424,7 +424,7 @@ export function AboutPage({
               className="lg:col-span-6"
             >
               <h2 className="font-display text-3xl sm:text-[38px] font-medium tracking-[-0.025em] text-white">
-                About me<span className="text-[#FF7A1A]">.</span>
+                About me<span className="text-[#7DE917]">.</span>
               </h2>
               <p className="mt-4 max-w-[460px] text-[15px] leading-[1.7] text-[#9CA2AF]">
                 Hello! I&apos;m a passionate Product Designer, with over 3 years of
@@ -436,9 +436,9 @@ export function AboutPage({
                 type="button"
                 whileHover={isDesktopMotion ? { x: 5 } : undefined}
                 onClick={onOpenAllProjects}
-                className="group mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:text-[#FF7A1A] transition-colors cursor-pointer"
+                className="group mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:text-[#7DE917] transition-colors cursor-pointer"
               >
-                <ArrowUpRight className="h-4 w-4 text-[#FF7A1A] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight className="h-4 w-4 text-[#7DE917] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 <span>View my work</span>
               </motion.button>
             </motion.div>
@@ -454,7 +454,7 @@ export function AboutPage({
                 style={isDesktopMotion ? { rotate: badgeRotate, y: badgeY } : undefined}
                 whileHover={isDesktopMotion ? { rotate: 0, scale: 1.04, y: -8 } : undefined}
                 transition={{ type: 'spring', stiffness: 220, damping: 18 }}
-                className="group relative w-full max-w-[320px] aspect-square rounded-[28px] border border-white/[0.08] bg-[#14161B] p-6 shadow-[0_24px_60px_rgba(0,0,0,0.55)] transition-colors duration-300 hover:border-[#FF7A1A]/50 flex items-center justify-center"
+                className="group relative w-full max-w-[320px] aspect-square rounded-[28px] border border-white/[0.08] bg-[#14161B] p-6 shadow-[0_24px_60px_rgba(0,0,0,0.55)] transition-colors duration-300 hover:border-[#7DE917]/50 flex items-center justify-center"
               >
                 <span
                   aria-hidden="true"
@@ -520,7 +520,7 @@ export function AboutPage({
                 style={isDesktopMotion ? { rotate: workspaceRotate, y: workspaceY } : undefined}
                 whileHover={isDesktopMotion ? { rotate: 0, scale: 1.03, y: -6 } : undefined}
                 transition={{ type: 'spring', stiffness: 220, damping: 18 }}
-                className="group relative w-full max-w-[320px] rounded-[28px] border border-white/[0.08] bg-[#14161B] p-3 shadow-[0_24px_60px_rgba(0,0,0,0.55)] transition-colors duration-300 hover:border-[#FF7A1A]/45"
+                className="group relative w-full max-w-[320px] rounded-[28px] border border-white/[0.08] bg-[#14161B] p-3 shadow-[0_24px_60px_rgba(0,0,0,0.55)] transition-colors duration-300 hover:border-[#7DE917]/45"
               >
                 <span
                   aria-hidden="true"
@@ -537,7 +537,7 @@ export function AboutPage({
                   />
                   <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between rounded-xl border border-white/10 bg-[#0B0C0F]/90 px-3 py-2 text-[11px] font-medium text-white opacity-0 translate-y-2 backdrop-blur-md transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0">
                     <span>Ahmedabad, India</span>
-                    <span className="text-[#FF7A1A]">Shri Design</span>
+                    <span className="text-[#7DE917]">Shri Design</span>
                   </div>
                 </div>
               </motion.div>
@@ -551,7 +551,7 @@ export function AboutPage({
               className="lg:col-span-6"
             >
               <h2 className="font-display text-3xl sm:text-[38px] font-medium tracking-[-0.025em] text-white">
-                My story<span className="text-[#FF7A1A]">.</span>
+                My story<span className="text-[#7DE917]">.</span>
               </h2>
               <p className="mt-4 text-[15px] leading-[1.7] text-[#9CA2AF]">
                 {settings.aboutStory}
@@ -560,7 +560,7 @@ export function AboutPage({
               <div className="mt-8 grid grid-cols-2 gap-5 max-w-[380px]">
                 <motion.div
                   whileHover={isDesktopMotion ? { y: -4, scale: 1.02 } : undefined}
-                  className="rounded-2xl border border-white/[0.08] bg-[#14161B] p-4 shadow-2xs transition-colors hover:border-[#FF7A1A]/50"
+                  className="rounded-2xl border border-white/[0.08] bg-[#14161B] p-4 shadow-2xs transition-colors hover:border-[#7DE917]/50"
                 >
                   <AnimatedCounter target={activeProjects.length} suffix="+" />
                   <div className="mt-1 text-xs font-medium text-white/50">
@@ -569,7 +569,7 @@ export function AboutPage({
                 </motion.div>
                 <motion.div
                   whileHover={isDesktopMotion ? { y: -4, scale: 1.02 } : undefined}
-                  className="rounded-2xl border border-white/[0.08] bg-[#14161B] p-4 shadow-2xs transition-colors hover:border-[#FF7A1A]/50"
+                  className="rounded-2xl border border-white/[0.08] bg-[#14161B] p-4 shadow-2xs transition-colors hover:border-[#7DE917]/50"
                 >
                   <AnimatedCounter target={3} suffix="+" />
                   <div className="mt-1 text-xs font-medium text-white/50">
@@ -610,7 +610,7 @@ export function AboutPage({
                 onClick={() => setSkillOffset((prev) => Math.max(0, prev - 1))}
                 disabled={skillOffset === 0}
                 aria-label="Previous skills"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/[0.12] bg-[#14161B] text-white shadow-2xs transition-colors hover:border-[#FF7A1A] hover:bg-[#FF7A1A] hover:text-[#0B0C0F] disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/[0.12] bg-[#14161B] text-white shadow-2xs transition-colors hover:border-[#7DE917] hover:bg-[#7DE917] hover:text-[#0B0C0F] disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
               >
                 <ArrowLeft className="h-4 w-4" />
               </motion.button>
@@ -623,7 +623,7 @@ export function AboutPage({
                 }
                 disabled={skillOffset === maxSkillOffset}
                 aria-label="Next skills"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/[0.12] bg-[#14161B] text-white shadow-2xs transition-colors hover:border-[#FF7A1A] hover:bg-[#FF7A1A] hover:text-[#0B0C0F] disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/[0.12] bg-[#14161B] text-white shadow-2xs transition-colors hover:border-[#7DE917] hover:bg-[#7DE917] hover:text-[#0B0C0F] disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
               >
                 <ArrowRight className="h-4 w-4" />
               </motion.button>
@@ -649,13 +649,13 @@ export function AboutPage({
                     viewport={MOBILE_SAFE_VIEWPORT}
                     transition={{ duration: 0.4, delay: Math.min(idx, 3) * 0.05 }}
                     whileHover={isDesktopMotion ? { y: -8, scale: 1.02 } : undefined}
-                    className="group relative w-[82%] sm:w-[46%] lg:w-[31.8%] shrink-0 snap-start overflow-hidden rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 shadow-[0_14px_38px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:border-[#FF7A1A]/50 hover:bg-[#171920]"
+                    className="group relative w-[82%] sm:w-[46%] lg:w-[31.8%] shrink-0 snap-start overflow-hidden rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 shadow-[0_14px_38px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:border-[#7DE917]/50 hover:bg-[#171920]"
                   >
                     <div className="flex items-start justify-between">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/[0.08] bg-[#1B1E25] text-[#FF7A1A] transition-all duration-300 group-hover:scale-110 group-hover:rotate-6 group-hover:border-[#FF7A1A] group-hover:bg-[#FF7A1A] group-hover:text-[#0B0C0F]">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/[0.08] bg-[#1B1E25] text-[#7DE917] transition-all duration-300 group-hover:scale-110 group-hover:rotate-6 group-hover:border-[#7DE917] group-hover:bg-[#7DE917] group-hover:text-[#0B0C0F]">
                         <Icon className="h-4 w-4" />
                       </span>
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1B1E25] text-[#FF7A1A] opacity-0 -translate-x-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1B1E25] text-[#7DE917] opacity-0 -translate-x-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0">
                         <ArrowUpRight className="h-3.5 w-3.5" />
                       </span>
                     </div>
@@ -689,7 +689,7 @@ export function AboutPage({
             >
               🧠
             </motion.span>
-            My career<span className="text-[#FF7A1A]">.</span>
+            My career<span className="text-[#7DE917]">.</span>
           </motion.h2>
 
           {/* Practice Focus Block */}
@@ -721,7 +721,7 @@ export function AboutPage({
               <motion.div
                 aria-hidden="true"
                 style={{ scaleY: resumeLineScale }}
-                className="absolute left-1.5 top-4 bottom-4 w-[2px] origin-top rounded-full bg-gradient-to-b from-[#FF7A1A] via-[#FF9D5C] to-white/40"
+                className="absolute left-1.5 top-4 bottom-4 w-[2px] origin-top rounded-full bg-gradient-to-b from-[#7DE917] via-[#A8F65E] to-white/40"
               />
 
               {EXPERIENCE_TRACKS.map((item, idx) => (
@@ -732,12 +732,12 @@ export function AboutPage({
                   viewport={MOBILE_SAFE_VIEWPORT}
                   transition={{ duration: 0.42, delay: idx * 0.05, ease: [0.22, 1, 0.36, 1] }}
                   whileHover={isDesktopMotion ? { x: 6, y: -3 } : undefined}
-                  className="group relative rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 sm:p-7 shadow-[0_14px_38px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:border-[#FF7A1A]/50"
+                  className="group relative rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 sm:p-7 shadow-[0_14px_38px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:border-[#7DE917]/50"
                 >
                   {/* Timeline node dot */}
                   <span
                     aria-hidden="true"
-                    className="absolute -left-[25px] sm:-left-[33px] top-8 h-3 w-3 rounded-full border-2 border-[#0B0C0F] bg-white/30 shadow-xs transition-all duration-300 group-hover:scale-125 group-hover:bg-[#FF7A1A]"
+                    className="absolute -left-[25px] sm:-left-[33px] top-8 h-3 w-3 rounded-full border-2 border-[#0B0C0F] bg-white/30 shadow-xs transition-all duration-300 group-hover:scale-125 group-hover:bg-[#7DE917]"
                   />
 
                   <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/[0.07] pb-4">
@@ -752,7 +752,7 @@ export function AboutPage({
                         </div>
                       </div>
                     </div>
-                    <span className="rounded-full border border-white/[0.08] bg-[#1B1E25] px-3 py-1 text-[11px] font-medium text-white/65 tabular-nums transition-colors group-hover:border-[#FF7A1A]/40 group-hover:bg-[#FF7A1A]/15 group-hover:text-[#FF7A1A]">
+                    <span className="rounded-full border border-white/[0.08] bg-[#1B1E25] px-3 py-1 text-[11px] font-medium text-white/65 tabular-nums transition-colors group-hover:border-[#7DE917]/40 group-hover:bg-[#7DE917]/15 group-hover:text-[#7DE917]">
                       {item.period}
                     </span>
                   </div>
@@ -792,7 +792,7 @@ export function AboutPage({
               <motion.div
                 aria-hidden="true"
                 style={{ scaleY: eduLineScale }}
-                className="absolute left-1.5 top-4 bottom-4 w-[2px] origin-top rounded-full bg-gradient-to-b from-[#FF7A1A] to-white/40"
+                className="absolute left-1.5 top-4 bottom-4 w-[2px] origin-top rounded-full bg-gradient-to-b from-[#7DE917] to-white/40"
               />
 
               {CORE_CAPABILITIES.map((cap, idx) => (
@@ -803,11 +803,11 @@ export function AboutPage({
                   viewport={MOBILE_SAFE_VIEWPORT}
                   transition={{ duration: 0.4, delay: idx * 0.05, ease: [0.22, 1, 0.36, 1] }}
                   whileHover={isDesktopMotion ? { x: 6, y: -2 } : undefined}
-                  className="group relative flex flex-wrap items-center justify-between gap-4 rounded-[22px] border border-white/[0.08] bg-[#14161B] px-6 py-5 shadow-[0_12px_32px_rgba(0,0,0,0.4)] transition-colors duration-300 hover:border-[#FF7A1A]/50"
+                  className="group relative flex flex-wrap items-center justify-between gap-4 rounded-[22px] border border-white/[0.08] bg-[#14161B] px-6 py-5 shadow-[0_12px_32px_rgba(0,0,0,0.4)] transition-colors duration-300 hover:border-[#7DE917]/50"
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute -left-[25px] sm:-left-[33px] top-1/2 -translate-y-1/2 h-3 w-3 rounded-full border-2 border-[#0B0C0F] bg-white/30 shadow-xs transition-all duration-300 group-hover:scale-125 group-hover:bg-[#FF7A1A]"
+                    className="absolute -left-[25px] sm:-left-[33px] top-1/2 -translate-y-1/2 h-3 w-3 rounded-full border-2 border-[#0B0C0F] bg-white/30 shadow-xs transition-all duration-300 group-hover:scale-125 group-hover:bg-[#7DE917]"
                   />
 
                   <div>
@@ -818,7 +818,7 @@ export function AboutPage({
                       {cap.detail}
                     </div>
                   </div>
-                  <span className="rounded-full border border-white/[0.08] bg-[#1B1E25] px-3 py-1 text-[11px] font-medium text-white/65 tabular-nums transition-colors group-hover:border-[#FF7A1A]/40 group-hover:bg-[#FF7A1A]/15 group-hover:text-[#FF7A1A]">
+                  <span className="rounded-full border border-white/[0.08] bg-[#1B1E25] px-3 py-1 text-[11px] font-medium text-white/65 tabular-nums transition-colors group-hover:border-[#7DE917]/40 group-hover:bg-[#7DE917]/15 group-hover:text-[#7DE917]">
                     {cap.tag}
                   </span>
                 </motion.div>
@@ -844,7 +844,7 @@ export function AboutPage({
             >
               😄
             </motion.span>
-            Follow my work<span className="text-[#FF7A1A]">.</span>
+            Follow my work<span className="text-[#7DE917]">.</span>
           </motion.h2>
 
           <div className="mt-10 grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
@@ -961,7 +961,7 @@ export function AboutPage({
               >
                 <div className="flex items-center justify-between text-[10px] font-semibold text-white/75">
                   <span>Bnkify X</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition-opacity duration-300 group-hover:opacity-100 text-[#FF9D66]" />
+                  <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition-opacity duration-300 group-hover:opacity-100 text-[#7DE917]" />
                 </div>
                 <div className="rounded-xl bg-white p-3 text-[#141416] transition-transform duration-500 group-hover:-translate-y-2 group-hover:scale-[1.03]">
                   <div className="text-[8px] text-slate-400">My cards</div>
@@ -1015,7 +1015,7 @@ export function AboutPage({
                   href={social.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-semibold text-white underline decoration-[#FF7A1A]/50 underline-offset-4 transition-all hover:-translate-y-0.5 hover:text-[#FF7A1A] hover:decoration-[#FF7A1A]"
+                  className="text-xs font-semibold text-white underline decoration-[#7DE917]/50 underline-offset-4 transition-all hover:-translate-y-0.5 hover:text-[#7DE917] hover:decoration-[#7DE917]"
                 >
                   {social.name}
                 </a>

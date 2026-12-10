@@ -110,7 +110,7 @@ class RouteErrorBoundary extends Component<
                 this.setState({ hasError: false });
                 this.props.onResetHome();
               }}
-              className="mt-6 inline-flex items-center justify-center rounded-full bg-[#FF7A1A] px-6 py-2.5 text-sm font-semibold text-[#0B0C0F] hover:bg-[#FF8C38] cursor-pointer"
+              className="mt-6 inline-flex items-center justify-center rounded-full bg-[#7DE917] px-6 py-2.5 text-sm font-semibold text-[#0B0C0F] hover:bg-[#93F334] cursor-pointer"
             >
               Return to portfolio
             </button>
@@ -387,7 +387,7 @@ export default function App() {
 
         <motion.div
           style={{ scaleX }}
-          className="fixed top-0 left-0 right-0 z-50 h-[3px] origin-left bg-[#FF7A1A] will-change-transform"
+          className="fixed top-0 left-0 right-0 z-50 h-[3px] origin-left bg-[#7DE917] will-change-transform"
         />
         <Navbar
           onOpenContact={() => handleOpenContact()}
@@ -550,6 +550,7 @@ export default function App() {
           highlightedService={highlightedService}
           onClose={() => setServicesModalOpen(false)}
           onRequestQuote={(serviceName) => handleOpenContact(serviceName)}
+          onBrowseAllServices={handleOpenServicesPage}
         />
       )}
 

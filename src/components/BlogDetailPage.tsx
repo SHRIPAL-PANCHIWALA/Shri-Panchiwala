@@ -108,25 +108,25 @@ export function BlogDetailPage({
           <button
             type="button"
             onClick={onBackToBlog}
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-white/70 transition-colors hover:text-[#FF7A1A] cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-white/70 transition-colors hover:text-[#7DE917] cursor-pointer"
           >
-            <ArrowLeft className="h-3.5 w-3.5 text-[#FF7A1A]" />
+            <ArrowLeft className="h-3.5 w-3.5 text-[#7DE917]" />
             <span>Back to blog</span>
           </button>
 
           <button
             type="button"
             onClick={handleCopyArticleLink}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-[#14161B] px-3.5 py-1.5 text-xs font-medium text-white/80 transition-colors hover:border-[#FF7A1A]/50 hover:text-white cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-[#14161B] px-3.5 py-1.5 text-xs font-medium text-white/80 transition-colors hover:border-[#7DE917]/50 hover:text-white cursor-pointer"
           >
             {copiedLink ? (
               <>
-                <Check className="h-3.5 w-3.5 text-[#FF7A1A]" />
+                <Check className="h-3.5 w-3.5 text-[#7DE917]" />
                 <span>Link copied</span>
               </>
             ) : (
               <>
-                <Share2 className="h-3.5 w-3.5 text-[#FF7A1A]" />
+                <Share2 className="h-3.5 w-3.5 text-[#7DE917]" />
                 <span>Share</span>
               </>
             )}
@@ -135,7 +135,7 @@ export function BlogDetailPage({
 
         <div className="mt-6">
           <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-white/50">
-            <span className="rounded-full border border-[#FF7A1A]/40 bg-[#FF7A1A]/15 px-3.5 py-1 text-[11px] font-semibold text-[#FF7A1A]">
+            <span className="rounded-full border border-[#7DE917]/40 bg-[#7DE917]/15 px-3.5 py-1 text-[11px] font-semibold text-[#7DE917]">
               {post.category}
             </span>
             <span className="tabular-nums">{post.date}</span>
@@ -222,7 +222,7 @@ export function BlogDetailPage({
               >
                 <span
                   aria-hidden="true"
-                  className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF7A1A]"
+                  className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#7DE917]"
                 />
                 <span>{point}</span>
               </motion.li>
@@ -284,7 +284,7 @@ export function BlogDetailPage({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={MOBILE_SAFE_VIEWPORT}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="my-10 rounded-[24px] border border-[#FF7A1A]/30 bg-[#14161B] px-7 py-10 sm:px-12 sm:py-12 text-center text-white shadow-[0_22px_55px_rgba(0,0,0,0.5)]"
+          className="my-10 rounded-[24px] border border-[#7DE917]/30 bg-[#14161B] px-7 py-10 sm:px-12 sm:py-12 text-center text-white shadow-[0_22px_55px_rgba(0,0,0,0.5)]"
         >
           <p className="mx-auto max-w-[490px] font-display text-[17px] sm:text-[19px] font-normal leading-[1.58] tracking-[-0.01em] text-white/95">
             {post.pullQuote}
@@ -328,7 +328,7 @@ export function BlogDetailPage({
               >
                 <span
                   aria-hidden="true"
-                  className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF7A1A]"
+                  className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#7DE917]"
                 />
                 <span>{point}</span>
               </motion.li>
@@ -370,8 +370,8 @@ export function BlogDetailPage({
             </div>
 
             {newsletterSubscribed ? (
-              <div className="mt-6 rounded-2xl border border-[#FF7A1A]/30 bg-[#1B1E25] p-4 text-xs text-white">
-                <div className="mx-auto flex h-8 w-8 items-center justify-center rounded-full bg-[#FF7A1A] text-[#0B0C0F]">
+              <div className="mt-6 rounded-2xl border border-[#7DE917]/30 bg-[#1B1E25] p-4 text-xs text-white">
+                <div className="mx-auto flex h-8 w-8 items-center justify-center rounded-full bg-[#7DE917] text-[#0B0C0F]">
                   <Check className="h-4 w-4" />
                 </div>
                 <div className="mt-2 font-display font-semibold">
@@ -383,7 +383,7 @@ export function BlogDetailPage({
               </div>
             ) : (
               <form onSubmit={handleNewsletterSubmit} className="mt-7">
-                <div className="flex items-center justify-between gap-2 rounded-full border border-white/[0.1] bg-[#1B1E25] p-1.5 pl-4 shadow-sm focus-within:border-[#FF7A1A]">
+                <div className="flex items-center justify-between gap-2 rounded-full border border-white/[0.1] bg-[#1B1E25] p-1.5 pl-4 shadow-sm focus-within:border-[#7DE917]">
                   <input
                     type="email"
                     value={newsletterEmail}
@@ -399,16 +399,16 @@ export function BlogDetailPage({
                       isDesktopMotion && !newsletterSubmitting ? { scale: 1.03 } : undefined
                     }
                     whileTap={{ scale: newsletterSubmitting ? 1 : 0.97 }}
-                    className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#FF7A1A] py-1.5 pl-4 pr-1.5 text-xs font-semibold text-[#0B0C0F] disabled:opacity-60 cursor-pointer"
+                    className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#7DE917] py-1.5 pl-4 pr-1.5 text-xs font-semibold text-[#0B0C0F] disabled:opacity-60 cursor-pointer"
                   >
                     <span>{newsletterSubmitting ? 'Saving...' : 'Subscribe'}</span>
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0B0C0F] text-[#FF7A1A]">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0B0C0F] text-[#7DE917]">
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </span>
                   </motion.button>
                 </div>
                 {newsletterError && (
-                  <div className="mt-2 text-[11px] font-medium text-[#FF7A1A]">
+                  <div className="mt-2 text-[11px] font-medium text-[#7DE917]">
                     {newsletterError}
                   </div>
                 )}
@@ -437,7 +437,7 @@ export function BlogDetailPage({
             <h3 className="mt-3 font-display text-2xl sm:text-[26px] font-medium tracking-[-0.02em] text-white">
               {settings.fullName}
             </h3>
-            <span className="mt-1.5 inline-block rounded-full border border-white/[0.09] bg-[#1B1E25] px-3 py-0.5 text-[11px] font-medium text-[#FF7A1A]">
+            <span className="mt-1.5 inline-block rounded-full border border-white/[0.09] bg-[#1B1E25] px-3 py-0.5 text-[11px] font-medium text-[#7DE917]">
               Product Designer
             </span>
 
@@ -459,7 +459,7 @@ export function BlogDetailPage({
                   whileHover={isDesktopMotion ? { y: -2, scale: 1.08 } : undefined}
                   whileTap={{ scale: 0.94 }}
                   aria-label={`Follow ${settings.fullName} on ${social.name}`}
-                  className="flex h-8 w-8 items-center justify-center rounded-[9px] border border-white/[0.1] bg-[#1B1E25] text-[11px] font-bold text-white shadow-xs transition-colors hover:border-[#FF7A1A] hover:bg-[#FF7A1A] hover:text-[#0B0C0F]"
+                  className="flex h-8 w-8 items-center justify-center rounded-[9px] border border-white/[0.1] bg-[#1B1E25] text-[11px] font-bold text-white shadow-xs transition-colors hover:border-[#7DE917] hover:bg-[#7DE917] hover:text-[#0B0C0F]"
                 >
                   {social.short}
                 </motion.a>
@@ -474,15 +474,15 @@ export function BlogDetailPage({
         <div className="mx-auto max-w-[1040px] px-5 sm:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <h2 className="font-display text-3xl sm:text-[42px] font-medium tracking-[-0.028em] text-white">
-              Related articles<span className="text-[#FF7A1A]">.</span>
+              Related articles<span className="text-[#7DE917]">.</span>
             </h2>
 
             <button
               type="button"
               onClick={onBackToBlog}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-white transition-colors hover:text-[#FF7A1A] cursor-pointer w-fit"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-white transition-colors hover:text-[#7DE917] cursor-pointer w-fit"
             >
-              <ArrowUpRight className="h-4 w-4 text-[#FF7A1A]" />
+              <ArrowUpRight className="h-4 w-4 text-[#7DE917]" />
               <span>Browse all articles</span>
             </button>
           </div>
@@ -501,7 +501,7 @@ export function BlogDetailPage({
                 }}
                 whileHover={isDesktopMotion ? { y: -6 } : undefined}
                 onClick={() => onSelectPost(related)}
-                className="group flex flex-col justify-between rounded-[24px] border border-white/[0.08] bg-[#14161B] p-4 shadow-[0_14px_38px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:border-[#FF7A1A]/50 cursor-pointer"
+                className="group flex flex-col justify-between rounded-[24px] border border-white/[0.08] bg-[#14161B] p-4 shadow-[0_14px_38px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:border-[#7DE917]/50 cursor-pointer"
               >
                 <div>
                   <div className="h-[175px] overflow-hidden rounded-[16px] bg-[#1B1E25]">
@@ -515,7 +515,7 @@ export function BlogDetailPage({
                       className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-108"
                     />
                   </div>
-                  <h3 className="mt-4 font-display text-[17px] font-medium leading-[1.35] text-white transition-colors group-hover:text-[#FF7A1A]">
+                  <h3 className="mt-4 font-display text-[17px] font-medium leading-[1.35] text-white transition-colors group-hover:text-[#7DE917]">
                     {related.title}
                   </h3>
                 </div>

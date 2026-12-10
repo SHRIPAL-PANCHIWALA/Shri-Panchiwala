@@ -135,13 +135,13 @@ export function BlogPage({
               📝
             </motion.span>
             <span>
-              Our blog<span className="text-[#FF7A1A]">.</span>
+              Our blog<span className="text-[#7DE917]">.</span>
             </span>
           </h1>
 
           <form
             onSubmit={handleSearchSubmit}
-            className="flex w-full md:w-auto md:min-w-[360px] items-center justify-between gap-2 rounded-full border border-white/[0.1] bg-[#14161B] p-1.5 pl-5 shadow-[0_12px_32px_rgba(0,0,0,0.4)] transition-colors focus-within:border-[#FF7A1A]"
+            className="flex w-full md:w-auto md:min-w-[360px] items-center justify-between gap-2 rounded-full border border-white/[0.1] bg-[#14161B] p-1.5 pl-5 shadow-[0_12px_32px_rgba(0,0,0,0.4)] transition-colors focus-within:border-[#7DE917]"
           >
             <input
               type="text"
@@ -171,10 +171,10 @@ export function BlogPage({
               type="submit"
               whileHover={isDesktopMotion ? { scale: 1.03 } : undefined}
               whileTap={{ scale: 0.97 }}
-              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#FF7A1A] py-1.5 pl-5 pr-1.5 text-xs sm:text-sm font-semibold text-[#0B0C0F] shadow-sm transition-colors hover:bg-[#FF8C38] cursor-pointer"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#7DE917] py-1.5 pl-5 pr-1.5 text-xs sm:text-sm font-semibold text-[#0B0C0F] shadow-sm transition-colors hover:bg-[#93F334] cursor-pointer"
             >
               <span>Search</span>
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0B0C0F] text-[#FF7A1A]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0B0C0F] text-[#7DE917]">
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </span>
             </motion.button>
@@ -186,11 +186,11 @@ export function BlogPage({
           ref={featuredRef}
           whileHover={isDesktopMotion ? { y: -5 } : undefined}
           onClick={() => onSelectPost(featuredPost)}
-          className="group mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center rounded-[28px] border border-white/[0.08] bg-[#14161B] p-5 sm:p-8 shadow-[0_18px_50px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:border-[#FF7A1A]/50 hover:bg-[#171920] cursor-pointer"
+          className="group mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center rounded-[28px] border border-white/[0.08] bg-[#14161B] p-5 sm:p-8 shadow-[0_18px_50px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:border-[#7DE917]/50 hover:bg-[#171920] cursor-pointer"
         >
           <div className="lg:col-span-5 flex flex-col justify-between h-full py-1 sm:py-2">
             <div>
-              <h2 className="font-display text-2xl sm:text-[32px] font-medium leading-[1.2] tracking-[-0.022em] text-white transition-colors group-hover:text-[#FF7A1A]">
+              <h2 className="font-display text-2xl sm:text-[32px] font-medium leading-[1.2] tracking-[-0.022em] text-white transition-colors group-hover:text-[#7DE917]">
                 {featuredPost.title}
               </h2>
               <p className="mt-3.5 text-sm leading-[1.68] text-[#9CA2AF]">
@@ -199,7 +199,7 @@ export function BlogPage({
             </div>
 
             <div className="mt-8 lg:mt-14 flex items-center justify-between pt-2">
-              <span className="rounded-full bg-[#FF7A1A]/15 border border-[#FF7A1A]/40 px-3.5 py-1 text-[11px] font-semibold text-[#FF7A1A]">
+              <span className="rounded-full bg-[#7DE917]/15 border border-[#7DE917]/40 px-3.5 py-1 text-[11px] font-semibold text-[#7DE917]">
                 {featuredPost.category}
               </span>
               <span className="text-xs font-medium text-white/45 tabular-nums">
@@ -241,7 +241,7 @@ export function BlogPage({
               transition={{ duration: 0.45 }}
             >
               <h2 className="font-display text-3xl sm:text-[42px] font-medium tracking-[-0.028em] text-white">
-                Latest posts<span className="text-[#FF7A1A]">.</span>
+                Latest posts<span className="text-[#7DE917]">.</span>
               </h2>
               <p className="mt-2.5 text-sm leading-[1.65] text-[#9CA2AF]">
                 Practical essays on interface craft, typography systems, and sprint execution.
@@ -261,7 +261,7 @@ export function BlogPage({
                       }}
                       className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                         isActive
-                          ? 'bg-[#FF7A1A] text-[#0B0C0F] shadow-2xs'
+                          ? 'bg-[#7DE917] text-[#0B0C0F] shadow-2xs'
                           : 'border border-white/[0.08] bg-[#14161B] text-white/65 hover:border-white/20 hover:text-white'
                       }`}
                     >
@@ -299,8 +299,8 @@ export function BlogPage({
               </p>
 
               {newsletterSubscribed ? (
-                <div className="mt-6 rounded-2xl border border-[#FF7A1A]/30 bg-[#1B1E25] p-4 text-xs text-white">
-                  <div className="mx-auto flex h-8 w-8 items-center justify-center rounded-full bg-[#FF7A1A] text-[#0B0C0F]">
+                <div className="mt-6 rounded-2xl border border-[#7DE917]/30 bg-[#1B1E25] p-4 text-xs text-white">
+                  <div className="mx-auto flex h-8 w-8 items-center justify-center rounded-full bg-[#7DE917] text-[#0B0C0F]">
                     <Check className="h-4 w-4" />
                   </div>
                   <div className="mt-2 font-display font-semibold">
@@ -318,11 +318,11 @@ export function BlogPage({
                     onChange={(e) => setNewsletterEmail(e.target.value)}
                     placeholder="Enter your email"
                     aria-label="Enter your email for newsletter"
-                    className="w-full rounded-full border border-white/[0.1] bg-[#1B1E25] px-5 py-3 text-center text-xs font-medium text-white placeholder:text-white/40 focus:border-[#FF7A1A] focus:outline-none focus:ring-2 focus:ring-[#FF7A1A]/25"
+                    className="w-full rounded-full border border-white/[0.1] bg-[#1B1E25] px-5 py-3 text-center text-xs font-medium text-white placeholder:text-white/40 focus:border-[#7DE917] focus:outline-none focus:ring-2 focus:ring-[#7DE917]/25"
                   />
 
                   {newsletterError && (
-                    <div className="text-[11px] font-medium text-[#FF7A1A]">
+                    <div className="text-[11px] font-medium text-[#7DE917]">
                       {newsletterError}
                     </div>
                   )}
@@ -334,12 +334,12 @@ export function BlogPage({
                       isDesktopMotion && !newsletterSubmitting ? { scale: 1.02 } : undefined
                     }
                     whileTap={{ scale: newsletterSubmitting ? 1 : 0.98 }}
-                    className="flex w-full items-center justify-between rounded-full bg-[#FF7A1A] py-1.5 pl-6 pr-1.5 text-xs font-semibold text-[#0B0C0F] transition-colors hover:bg-[#FF8C38] disabled:opacity-60 cursor-pointer"
+                    className="flex w-full items-center justify-between rounded-full bg-[#7DE917] py-1.5 pl-6 pr-1.5 text-xs font-semibold text-[#0B0C0F] transition-colors hover:bg-[#93F334] disabled:opacity-60 cursor-pointer"
                   >
                     <span>
                       {newsletterSubmitting ? 'Subscribing...' : 'Subscribe'}
                     </span>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] text-[#FF7A1A]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] text-[#7DE917]">
                       <ArrowUpRight className="h-4 w-4" />
                     </span>
                   </motion.button>
@@ -365,7 +365,7 @@ export function BlogPage({
                     setSelectedCategory('All');
                     setCurrentPage(1);
                   }}
-                  className="mt-5 rounded-full bg-[#FF7A1A] px-5 py-2 text-xs font-semibold text-[#0B0C0F] cursor-pointer"
+                  className="mt-5 rounded-full bg-[#7DE917] px-5 py-2 text-xs font-semibold text-[#0B0C0F] cursor-pointer"
                 >
                   Reset filters
                 </button>
@@ -384,7 +384,7 @@ export function BlogPage({
                     }}
                     whileHover={isDesktopMotion ? { y: -6 } : undefined}
                     onClick={() => onSelectPost(post)}
-                    className="group flex flex-col justify-between rounded-[24px] border border-white/[0.08] bg-[#14161B] p-4 shadow-[0_14px_38px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:border-[#FF7A1A]/50 hover:bg-[#171920] cursor-pointer"
+                    className="group flex flex-col justify-between rounded-[24px] border border-white/[0.08] bg-[#14161B] p-4 shadow-[0_14px_38px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:border-[#7DE917]/50 hover:bg-[#171920] cursor-pointer"
                   >
                     <div>
                       <div className="h-[175px] overflow-hidden rounded-[16px] bg-[#1B1E25]">
@@ -399,7 +399,7 @@ export function BlogPage({
                         />
                       </div>
 
-                      <h3 className="mt-4 font-display text-[17px] font-medium leading-[1.35] text-white transition-colors group-hover:text-[#FF7A1A]">
+                      <h3 className="mt-4 font-display text-[17px] font-medium leading-[1.35] text-white transition-colors group-hover:text-[#7DE917]">
                         {post.title}
                       </h3>
                     </div>
@@ -433,7 +433,7 @@ export function BlogPage({
                       });
                     }}
                     aria-label="Previous posts page"
-                    className="flex h-11 w-11 items-center justify-center rounded-full border border-white/[0.12] bg-[#14161B] text-white shadow-2xs transition-colors hover:border-[#FF7A1A] hover:bg-[#FF7A1A] hover:text-[#0B0C0F] cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center rounded-full border border-white/[0.12] bg-[#14161B] text-white shadow-2xs transition-colors hover:border-[#7DE917] hover:bg-[#7DE917] hover:text-[#0B0C0F] cursor-pointer"
                   >
                     <ArrowLeft className="h-4 w-4" />
                   </motion.button>
@@ -452,7 +452,7 @@ export function BlogPage({
                       });
                     }}
                     aria-label="Next posts page"
-                    className="flex h-11 w-11 items-center justify-center rounded-full border border-white/[0.12] bg-[#14161B] text-white shadow-2xs transition-colors hover:border-[#FF7A1A] hover:bg-[#FF7A1A] hover:text-[#0B0C0F] cursor-pointer"
+                    className="flex h-11 w-11 items-center justify-center rounded-full border border-white/[0.12] bg-[#14161B] text-white shadow-2xs transition-colors hover:border-[#7DE917] hover:bg-[#7DE917] hover:text-[#0B0C0F] cursor-pointer"
                   >
                     <ArrowRight className="h-4 w-4" />
                   </motion.button>

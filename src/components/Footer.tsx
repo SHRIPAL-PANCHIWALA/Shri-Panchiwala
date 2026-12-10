@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Check, Folder } from 'lucide-react';
+import { ArrowUpRight, Check } from 'lucide-react';
 import { motion } from 'motion/react';
-import { ASSETS, DEFAULT_CLIENT_SITE_SETTINGS } from '../data/portfolioData';
+import { DEFAULT_CLIENT_SITE_SETTINGS } from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
 import { MOBILE_SAFE_VIEWPORT } from '../lib/useMotionTier';
-import { ResponsiveImage } from './ResponsiveImage';
 
 interface FooterProps {
   settings?: SiteSettingsRecord;
@@ -64,17 +63,17 @@ export function Footer({
               >
                 ✌️
               </motion.span>
-              Let&apos;s work together<span className="text-[#FF7A1A]">!</span>
+              Let&apos;s work together<span className="text-[#7DE917]">!</span>
             </h2>
             <button
               type="button"
               onClick={handleCopyEmail}
               title="Click to copy email address"
-              className="mt-4 inline-flex flex-wrap items-center gap-3 text-left font-display text-lg sm:text-[22px] font-medium tracking-tight text-white underline decoration-white/35 underline-offset-[6px] transition-colors hover:text-[#FF7A1A] hover:decoration-[#FF7A1A] cursor-pointer"
+              className="mt-4 inline-flex flex-wrap items-center gap-3 text-left font-display text-lg sm:text-[22px] font-medium tracking-tight text-white underline decoration-white/35 underline-offset-[6px] transition-colors hover:text-[#7DE917] hover:decoration-[#7DE917] cursor-pointer"
             >
               <span>{settings.email}</span>
               {copiedEmail && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#FF7A1A]/15 px-3 py-1 text-xs font-medium text-[#FF7A1A] no-underline">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#7DE917]/15 px-3 py-1 text-xs font-medium text-[#7DE917] no-underline">
                   <Check className="h-3.5 w-3.5" />
                   Copied
                 </span>
@@ -87,10 +86,10 @@ export function Footer({
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.98 }}
             onClick={onOpenContact}
-            className="inline-flex w-fit items-center gap-3 rounded-full border border-white/10 bg-[#14161B] py-1.5 pl-6 pr-1.5 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-colors hover:border-[#FF7A1A]/50 cursor-pointer"
+            className="inline-flex w-fit items-center gap-3 rounded-full border border-white/10 bg-[#14161B] py-1.5 pl-6 pr-1.5 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-colors hover:border-[#7DE917]/50 cursor-pointer"
           >
             <span>Let&apos;s talk</span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FF7A1A] text-[#0B0C0F]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#7DE917] text-[#0B0C0F]">
               <ArrowUpRight className="h-4 w-4" />
             </span>
           </motion.button>
@@ -104,24 +103,9 @@ export function Footer({
           transition={{ duration: 0.4 }}
           className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 py-14 sm:py-16"
         >
-          {/* Left Bio & Contact Column with Avatar */}
+          {/* Left Bio & Contact Column */}
           <div className="lg:col-span-5 lg:pr-8">
-            <div className="relative w-fit">
-              <ResponsiveImage
-                src={ASSETS.johnPortrait}
-                alt={`${settings.fullName} portrait`}
-                width={48}
-                height={48}
-                sizes="48px"
-                className="h-12 w-12 rounded-full object-cover border border-white/20"
-              />
-              <span
-                aria-hidden="true"
-                className="absolute -right-0.5 bottom-0 h-3.5 w-3.5 rounded-full border-2 border-[#08090B] bg-[#22C55E]"
-              />
-            </div>
-
-            <h3 className="mt-4 font-display text-lg font-bold text-white">More about me</h3>
+            <h3 className="font-display text-lg font-bold text-white">More about me</h3>
             <p className="mt-2.5 max-w-[360px] text-sm leading-[1.7] text-white/60">
               Independent product designer and Ux Research specialist crafting clean
               interfaces, scalable component systems, and digital toolkits from India.
@@ -138,7 +122,7 @@ export function Footer({
                 <div className="text-xs font-medium text-white/50">Give me a call</div>
                 <a
                   href={`tel:${settings.phone}`}
-                  className="mt-1.5 inline-block font-medium text-white/90 transition-colors hover:text-[#FF7A1A] tabular-nums"
+                  className="mt-1.5 inline-block font-medium text-white/90 transition-colors hover:text-[#7DE917] tabular-nums"
                 >
                   {settings.phone}
                 </a>
@@ -152,7 +136,7 @@ export function Footer({
                   href={social.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm font-medium text-white underline decoration-white/30 underline-offset-4 transition-colors hover:text-[#FF7A1A] hover:decoration-[#FF7A1A]"
+                  className="text-sm font-medium text-white underline decoration-white/30 underline-offset-4 transition-colors hover:text-[#7DE917] hover:decoration-[#7DE917]"
                 >
                   {social.name}
                 </a>
@@ -172,56 +156,56 @@ export function Footer({
               <button
                 type="button"
                 onClick={() => onNavigate('top')}
-                className="text-left hover:text-[#FF7A1A] transition-colors cursor-pointer"
+                className="text-left hover:text-[#7DE917] transition-colors cursor-pointer"
               >
                 Home
               </button>
               <button
                 type="button"
                 onClick={onOpenContact}
-                className="text-left hover:text-[#FF7A1A] transition-colors cursor-pointer"
+                className="text-left hover:text-[#7DE917] transition-colors cursor-pointer"
               >
                 Contact
               </button>
               <button
                 type="button"
                 onClick={onOpenAbout}
-                className="text-left hover:text-[#FF7A1A] transition-colors cursor-pointer"
+                className="text-left hover:text-[#7DE917] transition-colors cursor-pointer"
               >
                 About
               </button>
               <button
                 type="button"
                 onClick={onOpenProjects}
-                className="text-left hover:text-[#FF7A1A] transition-colors cursor-pointer"
+                className="text-left hover:text-[#7DE917] transition-colors cursor-pointer"
               >
                 Portfolio
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('projects')}
-                className="text-left hover:text-[#FF7A1A] transition-colors cursor-pointer"
+                className="text-left hover:text-[#7DE917] transition-colors cursor-pointer"
               >
                 Featured Work
               </button>
               <button
                 type="button"
                 onClick={onOpenServices}
-                className="text-left hover:text-[#FF7A1A] transition-colors cursor-pointer"
+                className="text-left hover:text-[#7DE917] transition-colors cursor-pointer"
               >
                 Services
               </button>
               <button
                 type="button"
                 onClick={onOpenBlog}
-                className="text-left hover:text-[#FF7A1A] transition-colors cursor-pointer"
+                className="text-left hover:text-[#7DE917] transition-colors cursor-pointer"
               >
                 Blog
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('testimonials')}
-                className="text-left hover:text-[#FF7A1A] transition-colors cursor-pointer"
+                className="text-left hover:text-[#7DE917] transition-colors cursor-pointer"
               >
                 Testimonials
               </button>
@@ -234,14 +218,14 @@ export function Footer({
               <button
                 type="button"
                 onClick={() => onOpenUtility('Design Style Guide')}
-                className="text-left hover:text-[#FF7A1A] transition-colors cursor-pointer"
+                className="text-left hover:text-[#7DE917] transition-colors cursor-pointer"
               >
                 Style guide
               </button>
               <button
                 type="button"
                 onClick={() => onOpenUtility('Release Changelog')}
-                className="text-left hover:text-[#FF7A1A] transition-colors cursor-pointer"
+                className="text-left hover:text-[#7DE917] transition-colors cursor-pointer"
               >
                 Changelog
               </button>
@@ -254,16 +238,20 @@ export function Footer({
           <button
             type="button"
             onClick={() => onNavigate('top')}
-            className="inline-flex items-center gap-2.5 text-left font-display text-sm font-bold text-white hover:opacity-85 cursor-pointer"
+            aria-label="Go to home"
+            className="inline-flex w-fit items-center rounded-xl p-0.5 hover:opacity-85 transition-opacity cursor-pointer"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#14161B] border border-white/10">
-              <Folder className="h-3.5 w-3.5 fill-[#FF7A1A] text-[#FF7A1A]" />
-            </span>
-            <span>{settings.brandName}</span>
+            <img
+              src="/assets/aistudio/image_59957de9.png"
+              alt="Brand Logo"
+              width={512}
+              height={475}
+              className="h-8 w-auto object-contain"
+            />
           </button>
 
           <div>
-            Copyright © {new Date().getFullYear()} {settings.brandName} | {settings.roleTitle}
+            Copyright © {new Date().getFullYear()} {settings.fullName} | {settings.roleTitle}
           </div>
         </div>
       </div>

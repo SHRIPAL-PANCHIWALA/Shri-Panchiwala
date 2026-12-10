@@ -55,7 +55,7 @@ export function HeroSection({
         aria-hidden="true"
         className="hidden sm:block pointer-events-none absolute top-6 right-[8%] h-[420px] w-[420px] rounded-full opacity-[0.12] blur-3xl"
         style={{
-          background: 'radial-gradient(circle, #FF7A1A 0%, transparent 70%)',
+          background: 'radial-gradient(circle, #7DE917 0%, transparent 70%)',
         }}
       />
 
@@ -108,7 +108,7 @@ export function HeroSection({
                 <span>UX Design</span>
               </motion.div>
 
-              {/* 2. Icons — Right Upper Signal-Orange Sticker */}
+              {/* 2. Icons — Right Upper Signal-Lime Sticker */}
               <motion.div
                 animate={isDesktopMotion ? { y: [0, 4, 0] } : undefined}
                 transition={
@@ -117,9 +117,9 @@ export function HeroSection({
                     : undefined
                 }
                 whileHover={isDesktopMotion ? { scale: 1.07, rotate: -2 } : undefined}
-                className="hidden sm:inline-flex absolute -right-12 top-24 z-10 -rotate-[7deg] items-center gap-2 rounded-xl border border-[#FF7A1A]/50 bg-[#2A190E]/95 backdrop-blur-md px-4 py-2 text-base font-medium tracking-[-0.02em] text-[#FF9B54] shadow-[0_14px_30px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]"
+                className="hidden sm:inline-flex absolute -right-12 top-24 z-10 -rotate-[7deg] items-center gap-2 rounded-xl border border-[#7DE917]/50 bg-[#14260A]/95 backdrop-blur-md px-4 py-2 text-base font-medium tracking-[-0.02em] text-[#A8F65E] shadow-[0_14px_30px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]"
               >
-                <span className="h-2 w-2 rounded-full bg-[#FF7A1A] shadow-[0_0_8px_#FF7A1A]" aria-hidden="true" />
+                <span className="h-2 w-2 rounded-full bg-[#7DE917] shadow-[0_0_8px_#7DE917]" aria-hidden="true" />
                 <span>Icons</span>
               </motion.div>
 
@@ -210,7 +210,7 @@ export function HeroSection({
                 }}
                 whileHover={isDesktopMotion ? { y: -8, scale: 1.015 } : undefined}
                 onClick={() => onSelectShowcase(item)}
-                className="group relative h-[250px] w-full text-left rounded-[26px] bg-[#14161B] p-2 border border-white/[0.08] shadow-[0_14px_35px_rgba(0,0,0,0.45)] transition-colors hover:border-[#FF7A1A]/45 hover:shadow-[0_22px_50px_rgba(0,0,0,0.65)] cursor-pointer"
+                className="group relative h-[250px] w-full text-left rounded-[26px] bg-[#14161B] p-2 border border-white/[0.08] shadow-[0_14px_35px_rgba(0,0,0,0.45)] transition-colors hover:border-[#7DE917]/45 hover:shadow-[0_22px_50px_rgba(0,0,0,0.65)] cursor-pointer"
               >
                 <ShowcaseCardVisual item={item} />
               </motion.button>
@@ -238,7 +238,7 @@ export function HeroSection({
                 href={social.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm font-semibold text-white underline decoration-[#FF7A1A]/50 underline-offset-4 transition-all hover:-translate-y-0.5 hover:text-[#FF7A1A] hover:decoration-[#FF7A1A]"
+                className="text-sm font-semibold text-white underline decoration-[#7DE917]/50 underline-offset-4 transition-all hover:-translate-y-0.5 hover:text-[#7DE917] hover:decoration-[#7DE917]"
               >
                 {social.name}
               </a>

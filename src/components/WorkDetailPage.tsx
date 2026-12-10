@@ -88,8 +88,8 @@ function getProjectPalette(project: ProjectItem): SwatchSpec[] {
       ];
     default:
       return [
-        { name: 'Signal Orange', hex: '#FF7A1A', role: 'Primary brand & CTAs', lightText: false },
-        { name: 'Warm Ember', hex: '#FF9B54', role: 'Interactive highlights', lightText: false },
+        { name: 'Signal Lime', hex: '#7DE917', role: 'Primary brand & CTAs', lightText: false },
+        { name: 'Luminous Lime', hex: '#A8F65E', role: 'Interactive highlights', lightText: false },
         { name: 'Obsidian Surface', hex: '#14161B', role: 'Card & panel layer', lightText: true },
         { name: 'Midnight Ground', hex: '#0B0C0F', role: 'Primary canvas', lightText: true },
       ];
@@ -157,7 +157,7 @@ export function WorkDetailPage({
           whileHover={isDesktopMotion ? { x: -3 } : undefined}
           whileTap={{ scale: 0.97 }}
           onClick={onOpenAllWork}
-          className="inline-flex items-center gap-2 rounded-full border border-white/[0.14] bg-[#14161B] px-4 py-1.5 text-xs font-semibold tracking-wide uppercase text-white transition-colors hover:border-[#FF7A1A] hover:bg-[#FF7A1A] hover:text-[#0B0C0F] cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-full border border-white/[0.14] bg-[#14161B] px-4 py-1.5 text-xs font-semibold tracking-wide uppercase text-white transition-colors hover:border-[#7DE917] hover:bg-[#7DE917] hover:text-[#0B0C0F] cursor-pointer"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>All projects</span>
@@ -205,10 +205,10 @@ export function WorkDetailPage({
             <button
               type="button"
               onClick={() => onOpenContact(`${project.title}-style Project`)}
-              className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-[#FF7A1A] transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-[#7DE917] transition-colors cursor-pointer whitespace-nowrap"
             >
               <span>Request similar build</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-[#FF7A1A]" />
+              <ArrowUpRight className="h-3.5 w-3.5 text-[#7DE917]" />
             </button>
           </div>
         </header>
@@ -231,7 +231,7 @@ export function WorkDetailPage({
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
             <div className="lg:col-span-4">
-              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF7A1A]">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7DE917]">
                 The brief
               </h2>
             </div>
@@ -315,7 +315,7 @@ export function WorkDetailPage({
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
             <div className="lg:col-span-4">
-              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF7A1A]">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7DE917]">
                 Approach
               </h2>
             </div>
@@ -364,7 +364,7 @@ export function WorkDetailPage({
                   transition={{ duration: 0.35, delay: idx * 0.05 }}
                   whileHover={isDesktopMotion ? { y: -4 } : undefined}
                   aria-label={`Copy ${swatch.name} hex color ${swatch.hex}`}
-                  className="group text-left rounded-2xl border border-white/[0.08] bg-[#14161B] overflow-hidden shadow-[0_10px_28px_rgba(0,0,0,0.4)] transition-colors hover:border-[#FF7A1A]/50 cursor-pointer"
+                  className="group text-left rounded-2xl border border-white/[0.08] bg-[#14161B] overflow-hidden shadow-[0_10px_28px_rgba(0,0,0,0.4)] transition-colors hover:border-[#7DE917]/50 cursor-pointer"
                 >
                   <div
                     className="h-24 sm:h-28 w-full relative flex items-end justify-end p-3"
@@ -417,7 +417,7 @@ export function WorkDetailPage({
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
             <div className="lg:col-span-4">
-              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF7A1A]">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7DE917]">
                 Details
               </h2>
             </div>
@@ -446,7 +446,7 @@ export function WorkDetailPage({
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FF7A1A]">
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7DE917]">
                     Typography
                   </div>
                   <div className="mt-1.5 font-display text-2xl font-semibold text-white">
@@ -480,7 +480,7 @@ export function WorkDetailPage({
               <ol className="my-4 divide-y divide-white/[0.06]">
                 {project.overviewPoints.map((point, idx) => (
                   <li key={point} className="py-2.5 flex items-start gap-3 text-xs sm:text-[13px] leading-relaxed text-[#9CA2AF]">
-                    <span className="font-display font-bold text-[#FF7A1A] tabular-nums shrink-0">
+                    <span className="font-display font-bold text-[#7DE917] tabular-nums shrink-0">
                       0{idx + 1}
                     </span>
                     <span>{point}</span>
@@ -512,7 +512,7 @@ export function WorkDetailPage({
                     key={item}
                     className="rounded-2xl border border-white/[0.07] bg-[#1B1E25] p-4 flex flex-col justify-between min-h-[82px]"
                   >
-                    <span className="text-[11px] font-mono text-[#FF7A1A] tabular-nums">
+                    <span className="text-[11px] font-mono text-[#7DE917] tabular-nums">
                       0{idx + 1}
                     </span>
                     <span className="font-display text-sm font-semibold text-white">
@@ -550,7 +550,7 @@ export function WorkDetailPage({
                 </div>
                 <div className="rounded-xl border border-white/10 bg-[#0B0C0F] p-3 text-white shadow-xs">
                   <div className="text-[10px] text-white/55">Primary KPI</div>
-                  <div className="mt-2 font-display text-base font-bold text-[#FF7A1A] tabular-nums">
+                  <div className="mt-2 font-display text-base font-bold text-[#7DE917] tabular-nums">
                     {project.outcomes[0]?.value}
                   </div>
                 </div>
@@ -583,7 +583,7 @@ export function WorkDetailPage({
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
             <div className="lg:col-span-4">
-              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#FF7A1A]">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7DE917]">
                 Results
               </h2>
             </div>
@@ -596,7 +596,7 @@ export function WorkDetailPage({
                 {project.resultHighlights.map((highlight) => (
                   <li key={highlight} className="flex items-start gap-2.5">
                     <span
-                      className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF7A1A]"
+                      className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#7DE917]"
                       aria-hidden="true"
                     />
                     <span>{highlight}</span>
@@ -650,7 +650,7 @@ export function WorkDetailPage({
               transition={{ duration: 0.2 }}
               className="rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 flex flex-col justify-between min-h-[225px]"
             >
-              <div className="text-xs font-semibold text-[#FF7A1A]">
+              <div className="text-xs font-semibold text-[#7DE917]">
                 Ready to craft a similar outcome?
               </div>
               <div className="my-4">
@@ -667,10 +667,10 @@ export function WorkDetailPage({
                   whileHover={isDesktopMotion ? { scale: 1.03 } : undefined}
                   whileTap={{ scale: 0.97 }}
                   onClick={() => onOpenContact(`${project.title}-style Project`)}
-                  className="inline-flex items-center gap-2.5 rounded-full bg-[#FF7A1A] py-1.5 pl-5 pr-1.5 text-xs sm:text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_28px_rgba(255,122,26,0.28)] transition-colors hover:bg-[#FF8C38] cursor-pointer"
+                  className="inline-flex items-center gap-2.5 rounded-full bg-[#7DE917] py-1.5 pl-5 pr-1.5 text-xs sm:text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_28px_rgba(125,233,23,0.28)] transition-colors hover:bg-[#93F334] cursor-pointer"
                 >
                   <span>Request similar build</span>
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0B0C0F] text-[#FF7A1A]">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0B0C0F] text-[#7DE917]">
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </span>
                 </motion.button>
@@ -692,7 +692,7 @@ export function WorkDetailPage({
             whileHover={isDesktopMotion ? { x: -3 } : undefined}
             whileTap={{ scale: 0.97 }}
             onClick={onOpenAllWork}
-            className="inline-flex w-fit items-center gap-2 rounded-full border border-white/[0.14] bg-[#14161B] px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-white transition-colors hover:border-[#FF7A1A] hover:bg-[#FF7A1A] hover:text-[#0B0C0F] cursor-pointer"
+            className="inline-flex w-fit items-center gap-2 rounded-full border border-white/[0.14] bg-[#14161B] px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-white transition-colors hover:border-[#7DE917] hover:bg-[#7DE917] hover:text-[#0B0C0F] cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>All projects</span>
@@ -708,9 +708,9 @@ export function WorkDetailPage({
             <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/45">
               Next project
             </div>
-            <div className="mt-1 inline-flex items-center gap-2 font-display text-2xl sm:text-[28px] font-bold tracking-tight text-white transition-colors group-hover:text-[#FF7A1A]">
+            <div className="mt-1 inline-flex items-center gap-2 font-display text-2xl sm:text-[28px] font-bold tracking-tight text-white transition-colors group-hover:text-[#7DE917]">
               <span>{nextProject.title}</span>
-              <ArrowRight className="h-5 w-5 text-[#FF7A1A] transition-transform duration-200 group-hover:translate-x-1" />
+              <ArrowRight className="h-5 w-5 text-[#7DE917] transition-transform duration-200 group-hover:translate-x-1" />
             </div>
           </motion.button>
         </nav>
@@ -721,16 +721,16 @@ export function WorkDetailPage({
         <div className="mx-auto max-w-[1080px] px-5 sm:px-8">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <h2 className="font-display text-3xl sm:text-[40px] font-bold tracking-[-0.025em] text-white">
-              More case studies<span className="text-[#FF7A1A]">.</span>
+              More case studies<span className="text-[#7DE917]">.</span>
             </h2>
 
             <motion.button
               type="button"
               whileHover={isDesktopMotion ? { x: 4 } : undefined}
               onClick={onOpenAllWork}
-              className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-white hover:text-[#FF7A1A] transition-colors cursor-pointer"
+              className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-white hover:text-[#7DE917] transition-colors cursor-pointer"
             >
-              <ArrowUpRight className="h-4 w-4 text-[#FF7A1A]" />
+              <ArrowUpRight className="h-4 w-4 text-[#7DE917]" />
               <span>View all projects</span>
             </motion.button>
           </div>
@@ -745,7 +745,7 @@ export function WorkDetailPage({
                 transition={{ duration: 0.42, delay: idx * 0.06 }}
                 whileHover={isDesktopMotion ? { y: -5 } : undefined}
                 onClick={() => onSelectProject(sibling)}
-                className="group cursor-pointer rounded-[24px] border border-white/[0.08] bg-[#14161B] p-4 shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition-colors hover:border-[#FF7A1A]/45"
+                className="group cursor-pointer rounded-[24px] border border-white/[0.08] bg-[#14161B] p-4 shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition-colors hover:border-[#7DE917]/45"
               >
                 <LatestProjectThumbVisual project={sibling} />
 
@@ -753,7 +753,7 @@ export function WorkDetailPage({
                   <span>{sibling.category}</span>
                   <span className="tabular-nums">{sibling.quarter}</span>
                 </div>
-                <h3 className="mt-1 font-display text-xl font-semibold text-white group-hover:text-[#FF7A1A] transition-colors">
+                <h3 className="mt-1 font-display text-xl font-semibold text-white group-hover:text-[#7DE917] transition-colors">
                   {sibling.title}
                 </h3>
                 <p className="mt-1.5 line-clamp-2 text-xs sm:text-sm leading-relaxed text-[#9CA2AF]">
