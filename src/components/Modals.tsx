@@ -307,7 +307,7 @@ export function ServicesModal({
     CORE_SERVICES.find((s) => s.id === activeServiceId) ?? CORE_SERVICES[0];
 
   return (
-    <ModalShell onClose={onClose} maxWidth="max-w-[880px]">
+    <ModalShell onClose={onClose} maxWidth="max-w-[920px]">
       <div className="pr-11">
         <span className="inline-flex items-center gap-2 rounded-full border border-[#7DE917]/35 bg-[#7DE917]/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7DE917]">
           <span>Service {activeService.number}</span>
@@ -322,8 +322,8 @@ export function ServicesModal({
         </p>
       </div>
 
-      {/* Responsive 2x2 mobile / 4-col desktop service switcher */}
-      <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-2">
+      {/* Responsive service switcher (1-col narrow, 2x2 mobile/tablet, 4-col desktop) */}
+      <div className="mt-6 grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-2.5">
         {CORE_SERVICES.map((service) => {
           const isSelected = service.id === activeService.id;
           return (
@@ -344,7 +344,7 @@ export function ServicesModal({
               >
                 {service.number}
               </span>
-              <span className="mt-0.5 font-display text-xs sm:text-[13px] font-semibold leading-snug">
+              <span className="mt-0.5 font-display text-[12px] sm:text-[13px] font-semibold leading-snug whitespace-nowrap">
                 {service.title}
               </span>
             </button>

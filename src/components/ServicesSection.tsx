@@ -99,7 +99,8 @@ function DarkServiceCard({
       }}
       onMouseMove={handleMouseMove}
       onClick={() => onSelect(col)}
-      className="group relative overflow-hidden flex h-full flex-col justify-between rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 lg:p-5 xl:p-7 shadow-[0_18px_45px_rgba(0,0,0,0.35)] transition-colors duration-300 hover:border-[#7DE917]/50 hover:bg-[#181A20] cursor-pointer"
+      style={{ containerType: 'inline-size' }}
+      className="group relative overflow-hidden flex h-full flex-col justify-between rounded-[24px] border border-white/[0.08] bg-[#14161B] p-5 sm:p-6 lg:p-5 xl:p-6 shadow-[0_18px_45px_rgba(0,0,0,0.35)] transition-colors duration-300 hover:border-[#7DE917]/50 hover:bg-[#181A20] cursor-pointer"
     >
       {/* Interactive cursor spotlight layer (desktop only) */}
       {isDesktopMotion && (
@@ -126,10 +127,8 @@ function DarkServiceCard({
           </span>
         </div>
 
-        <h3 className="mt-6 sm:mt-7 font-display text-[25px] sm:text-[26px] lg:text-[22px] xl:text-[27px] font-medium leading-[1.08] tracking-[-0.03em] text-white">
-          {col.titleTop}
-          <br />
-          {col.titleBottom}
+        <h3 className="mt-6 sm:mt-7 font-display text-[clamp(14.5px,6cqi,21px)] font-medium leading-[1.2] tracking-[-0.025em] text-white whitespace-nowrap">
+          {col.title}
         </h3>
 
         <p className="mt-3.5 text-[13.5px] lg:text-[13px] xl:text-[13.5px] leading-[1.65] text-white/60 tracking-[0.005em]">
@@ -198,7 +197,7 @@ export function ServicesSection({
   return (
     <section id="services" className="pt-12 sm:pt-16 bg-[#0B0C0F]">
       {/* Featured On Strip */}
-      <div className="mx-auto max-w-[1220px] px-5 sm:px-8">
+      <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -235,7 +234,7 @@ export function ServicesSection({
           }}
         />
 
-        <div className="relative z-10 mx-auto max-w-[1220px] px-5 sm:px-8">
+        <div className="relative z-10 mx-auto max-w-[1320px] px-5 sm:px-8">
           {/* Top Split Header */}
           <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8 lg:gap-12">
             <motion.div

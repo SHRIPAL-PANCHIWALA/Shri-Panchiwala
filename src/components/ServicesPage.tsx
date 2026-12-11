@@ -86,7 +86,7 @@ export function ServicesPage({ onOpenContact, onNavigateHome }: ServicesPageProp
                 <div>
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <h2 className="font-display text-2xl sm:text-[28px] font-medium leading-tight tracking-[-0.025em] text-white">
+                      <h2 className="font-display text-[19px] sm:text-[24px] lg:text-[26px] font-medium leading-tight tracking-[-0.025em] text-white whitespace-nowrap">
                         {category.title}
                       </h2>
                       <p className="mt-2.5 text-sm leading-[1.65] text-[#9CA2AF]">
