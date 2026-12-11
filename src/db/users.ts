@@ -14,7 +14,9 @@ export function isConfiguredAdminEmail(email: string): boolean {
     .filter(Boolean);
 
   const allowlist = envList.length > 0 ? envList : DEFAULT_OWNER_EMAILS;
-  return allowlist.includes(normalized);
+  const match = allowlist.includes(normalized);
+  console.log(`[Auth check] Email: "${normalized}", Allowed: ${match}, Allowlist:`, allowlist);
+  return match;
 }
 
 export async function getOrCreateUser(uid: string, email: string) {
