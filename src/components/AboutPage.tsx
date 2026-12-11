@@ -24,6 +24,7 @@ import {
   FEATURED_BRANDS,
   PROJECTS,
   ProjectItem,
+  safeExternalUrl,
 } from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
 import { BreadcrumbNav } from './BreadcrumbNav';
@@ -1012,7 +1013,7 @@ export function AboutPage({
               ].map((social) => (
                 <a
                   key={social.name}
-                  href={social.url}
+                  href={safeExternalUrl(social.url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-xs font-semibold text-white underline decoration-[#7DE917]/50 underline-offset-4 transition-all hover:-translate-y-0.5 hover:text-[#7DE917] hover:decoration-[#7DE917]"

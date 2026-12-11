@@ -16,12 +16,17 @@ import {
   deleteProjectRecord,
   getAdminOverview,
   getPublicSiteBundle,
+  getSitemapSourceData,
   hashClientIp,
   toggleBlogPublishedRecord,
   updateEnquiryStatusRecord,
   updateSiteSettingsRecord,
 } from './src/db/repository.ts';
 import { writeAuditLog } from './src/db/users.ts';
+import {
+  buildSitemapArtifacts,
+  writeSitemapFilesToDir,
+} from './src/lib/sitemapGenerator.ts';
 import { AuthRequest, requireAdmin } from './src/middleware/auth.ts';
 
 const PORT = Number(process.env.PORT || 3000);
@@ -47,13 +52,33 @@ function getBaseUrl(req: Request): string {
   return `${proto}://${host}`;
 }
 
-function escapeXml(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
+async function generateLiveSitemapArtifacts(baseUrl: string) {
+  try {
+    const sourceData = await getSitemapSourceData();
+    return buildSitemapArtifacts({
+      baseUrl,
+      isDatabaseLive: true,
+      settingsUpdatedAt: sourceData.settingsUpdatedAt,
+      projects: sourceData.projects,
+      posts: sourceData.posts,
+    });
+  } catch {
+    return buildSitemapArtifacts({
+      baseUrl,
+      isDatabaseLive: false,
+    });
+  }
+}
+
+async function syncStaticSitemapsInBackground(req: Request): Promise<void> {
+  try {
+    const baseUrl =
+      process.env.APP_URL?.replace(/\/+$/, '') || getBaseUrl(req);
+    const artifacts = await generateLiveSitemapArtifacts(baseUrl);
+    writeSitemapFilesToDir(path.resolve(process.cwd(), 'public'), artifacts);
+  } catch (err) {
+    console.warn('Background sitemap sync skipped:', err);
+  }
 }
 
 function detectImageType(buffer: Buffer): 'png' | 'jpg' | 'webp' | null {
@@ -136,6 +161,14 @@ const newsletterSchema = z.object({
   email: z.string().email().max(180),
 });
 
+const httpUrlSchema = z
+  .string()
+  .trim()
+  .max(260)
+  .refine((val) => /^https?:\/\/.+/i.test(val), {
+    message: 'URL must start with http:// or https://',
+  });
+
 const settingsSchema = z.object({
   brandName: z.string().min(2).max(80).optional(),
   fullName: z.string().min(2).max(120).optional(),
@@ -146,17 +179,29 @@ const settingsSchema = z.object({
   aboutHeadline: z.string().min(10).max(240).optional(),
   aboutStory: z.string().min(10).max(800).optional(),
   email: z.string().email().max(180).optional(),
-  phone: z.string().min(6).max(40).optional(),
+  phone: z.string().max(40).optional(),
   location: z.string().min(2).max(120).optional(),
-  dribbbleUrl: z.string().url().max(260).optional(),
-  behanceUrl: z.string().url().max(260).optional(),
-  linkedinUrl: z.string().url().max(260).optional(),
+  dribbbleUrl: httpUrlSchema.optional(),
+  behanceUrl: httpUrlSchema.optional(),
+  linkedinUrl: httpUrlSchema.optional(),
   seoTitle: z.string().min(10).max(140).optional(),
   seoDescription: z.string().min(30).max(260).optional(),
   seoKeywords: z.string().min(10).max(400).optional(),
-  gaMeasurementId: z.string().max(40).optional(),
-  gtmId: z.string().max(40).optional(),
-  gscVerification: z.string().max(120).optional(),
+  gaMeasurementId: z
+    .string()
+    .trim()
+    .regex(/^$|^G-[A-Z0-9]{4,20}$/i, 'Invalid GA4 Measurement ID')
+    .optional(),
+  gtmId: z
+    .string()
+    .trim()
+    .regex(/^$|^GTM-[A-Z0-9]{4,20}$/i, 'Invalid GTM ID')
+    .optional(),
+  gscVerification: z
+    .string()
+    .trim()
+    .regex(/^$|^[A-Za-z0-9_-]{8,120}$/, 'Invalid Search Console token')
+    .optional(),
 });
 
 const projectCreateSchema = z.object({
@@ -280,11 +325,17 @@ async function startServer() {
     },
   });
 
+  // Prevent search engines from indexing API endpoints or private admin routes
+  app.use(['/api', '/admin'], (_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    next();
+  });
+
   app.use('/api/', globalApiLimiter);
   app.use('/api/auth', adminLimiter);
   app.use('/api/admin', adminLimiter);
 
-  // Dynamic robots.txt for Google Search Console indexing
+  // Dynamic robots.txt for Google, Bing, and AI Search Engine (GEO/AEO) discovery
   app.get('/robots.txt', (req: Request, res: Response) => {
     const baseUrl = getBaseUrl(req);
     res.type('text/plain').send(
@@ -293,63 +344,153 @@ async function startServer() {
         'Allow: /',
         'Disallow: /api/',
         'Disallow: /admin',
+        'Disallow: /login',
         '',
+        'User-agent: Googlebot',
+        'Allow: /',
+        'Disallow: /api/',
+        'Disallow: /admin',
+        '',
+        'User-agent: Bingbot',
+        'Allow: /',
+        'Disallow: /api/',
+        'Disallow: /admin',
+        '',
+        'User-agent: OAI-SearchBot',
+        'Allow: /',
+        'Disallow: /api/',
+        'Disallow: /admin',
+        '',
+        'User-agent: ChatGPT-User',
+        'Allow: /',
+        'Disallow: /api/',
+        'Disallow: /admin',
+        '',
+        'User-agent: PerplexityBot',
+        'Allow: /',
+        'Disallow: /api/',
+        'Disallow: /admin',
+        '',
+        'User-agent: ClaudeBot',
+        'Allow: /',
+        'Disallow: /api/',
+        'Disallow: /admin',
+        '',
+        'User-agent: Applebot',
+        'Allow: /',
+        'Disallow: /api/',
+        'Disallow: /admin',
+        '',
+        `Sitemap: ${baseUrl}/sitemap-index.xml`,
         `Sitemap: ${baseUrl}/sitemap.xml`,
+        `# LLMs discovery: ${baseUrl}/llms.txt`,
       ].join('\n')
     );
   });
 
-  // Dynamic XML sitemap backed by live PostgreSQL content
+  // Convenience redirect for crawlers requesting /sitemap
+  app.get('/sitemap', (_req: Request, res: Response) => {
+    res.redirect(301, '/sitemap.xml');
+  });
+
+  // Automated XML Sitemap Index for Googlebot & Bingbot
+  app.get('/sitemap-index.xml', async (req: Request, res: Response) => {
+    const baseUrl = getBaseUrl(req);
+    const artifacts = await generateLiveSitemapArtifacts(baseUrl);
+    res
+      .setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600')
+      .type('application/xml; charset=utf-8')
+      .send(artifacts.sitemapIndexXml);
+  });
+
+  // Automated Dynamic XML Sitemap covering portfolio routes, live case studies, and blog posts
   app.get('/sitemap.xml', async (req: Request, res: Response) => {
     const baseUrl = getBaseUrl(req);
-    const today = new Date().toISOString().split('T')[0];
+    const artifacts = await generateLiveSitemapArtifacts(baseUrl);
+    res
+      .setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600')
+      .type('application/xml; charset=utf-8')
+      .send(artifacts.sitemapXml);
+  });
 
-    let projectSlugs: string[] = [];
-    let postSlugs: string[] = [];
+  // Dynamic llms.txt for Generative Engine Optimization (GEO) & Answer Engine Optimization (AEO)
+  app.get('/llms.txt', async (req: Request, res: Response) => {
+    const baseUrl = getBaseUrl(req);
+    let fullName = 'Shripal Panchiwala';
+    let brandName = 'SHRIPAL®';
+    let location = 'Ahmedabad, Gujarat, India';
+    let email = 'modishri6@gmail.com';
+    let dribbbleUrl = 'https://dribbble.com/shri2';
+    let behanceUrl = 'https://www.behance.net/shrimanojpanchiwala';
+    let linkedinUrl = 'https://www.linkedin.com/in/shripal-panchiwala/';
+    let projectLines: string[] = [];
+    let postLines: string[] = [];
 
     try {
       const bundle = await getPublicSiteBundle();
-      projectSlugs = bundle.projects.map((p) => p.id);
-      postSlugs = bundle.posts.map((p) => p.id);
+      fullName = bundle.settings.fullName || fullName;
+      brandName = bundle.settings.brandName || brandName;
+      location = bundle.settings.location || location;
+      email = bundle.settings.email || email;
+      dribbbleUrl = bundle.settings.dribbbleUrl || dribbbleUrl;
+      behanceUrl = bundle.settings.behanceUrl || behanceUrl;
+      linkedinUrl = bundle.settings.linkedinUrl || linkedinUrl;
+      projectLines = bundle.projects.map(
+        (p) => `- [${p.title}](${baseUrl}/work/${encodeURIComponent(p.id)}): ${p.tagline} — ${p.summary}`
+      );
+      postLines = bundle.posts.map(
+        (p) => `- [${p.title}](${baseUrl}/blog/${encodeURIComponent(p.id)}): ${p.excerpt}`
+      );
     } catch {
-      projectSlugs = [];
-      postSlugs = [];
+      // Fall back to baseline identity summary if database is unavailable
     }
 
-    const urls = [
-      { loc: `${baseUrl}/`, priority: '1.0', changefreq: 'weekly' },
-      { loc: `${baseUrl}/#about`, priority: '0.9', changefreq: 'monthly' },
-      { loc: `${baseUrl}/#work`, priority: '0.9', changefreq: 'weekly' },
-      { loc: `${baseUrl}/#services`, priority: '0.85', changefreq: 'monthly' },
-      { loc: `${baseUrl}/#blog`, priority: '0.85', changefreq: 'weekly' },
-      { loc: `${baseUrl}/#contact`, priority: '0.85', changefreq: 'monthly' },
-      ...projectSlugs.map((slug) => ({
-        loc: `${baseUrl}/#work/${encodeURIComponent(slug)}`,
-        priority: '0.8',
-        changefreq: 'monthly',
-      })),
-      ...postSlugs.map((slug) => ({
-        loc: `${baseUrl}/#blog/${encodeURIComponent(slug)}`,
-        priority: '0.75',
-        changefreq: 'monthly',
-      })),
+    const lines = [
+      `# ${fullName} (${brandName}) — Product Designer, UX/UI Designer & UX Researcher`,
+      '',
+      `> Official portfolio of ${fullName}, independent Product Designer, UI/UX Designer, UX Researcher, and No-Code Framer Developer based in ${location}, collaborating with startups, SaaS teams, and enterprises worldwide.`,
+      '',
+      '## Key Pages',
+      `- [Home](${baseUrl}/): Portfolio overview, selected work, core services, and client testimonials`,
+      `- [About](${baseUrl}/about): Design philosophy, experience, education, and capabilities`,
+      `- [Work](${baseUrl}/work): SaaS, fintech, agency, and mobile product case studies`,
+      `- [Services](${baseUrl}/services): Product Design, UX/UI Design, Graphic & Brand Design, and No-Code Development`,
+      `- [Blog](${baseUrl}/blog): Essays on UI/UX workflows, design systems, and typography`,
+      `- [Contact](${baseUrl}/contact): Project enquiries and frequently asked questions`,
+      '',
+      '## Core Services',
+      '- **Product Design**: End-to-end product thinking, product strategy, user experience, interface design, product workflows, prototyping.',
+      '- **UX/UI Design**: UX research, wireframing, user flows, interface systems, usability improvements.',
+      '- **Graphic & Brand Design**: Brand identity, visual communication, digital assets, marketing design, creative direction.',
+      '- **No-Code Development**: Website design, Framer development, responsive websites, landing pages, design-to-development handoff.',
+      '',
+      '## Selected Case Studies',
+      ...(projectLines.length > 0
+        ? projectLines
+        : [`- [Portfolio Projects](${baseUrl}/work): SaaS, fintech, and product case studies`]),
+      '',
+      '## Articles & Resources',
+      ...(postLines.length > 0
+        ? postLines
+        : [`- [Design Blog](${baseUrl}/blog): UI/UX and design system essays`]),
+      '',
+      '## Verified Profiles & Contact',
+      `- Website: ${baseUrl}/`,
+      `- Email: ${email}`,
+      `- Location: ${location}`,
+      `- LinkedIn: ${linkedinUrl}`,
+      `- Dribbble: ${dribbbleUrl}`,
+      `- Behance: ${behanceUrl}`,
+      '- Figma Community: https://www.figma.com/@shri3354',
+      '- GitHub: https://github.com/SHRIPAL-PANCHIWALA',
+      '- Instagram: https://www.instagram.com/shripal_28__19/',
+      '',
+      '## Sitemaps',
+      `- ${baseUrl}/sitemap-index.xml`,
+      `- ${baseUrl}/sitemap.xml`,
     ];
 
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls
-  .map(
-    (entry) => `  <url>
-    <loc>${escapeXml(entry.loc)}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>${entry.changefreq}</changefreq>
-    <priority>${entry.priority}</priority>
-  </url>`
-  )
-  .join('\n')}
-</urlset>`;
-
-    res.type('application/xml').send(xml);
+    res.type('text/plain; charset=utf-8').send(lines.join('\n'));
   });
 
   // Public health check
@@ -363,9 +504,8 @@ ${urls
       const bundle = await getPublicSiteBundle();
       res.json(bundle);
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : 'Unable to load site content.';
-      res.status(500).json({ error: message });
+      console.error('Failed to load public content:', error);
+      res.status(500).json({ error: 'Unable to load site content.' });
     }
   });
 
@@ -437,9 +577,8 @@ ${urls
           'Your message has been securely saved. Shripal Panchiwala will follow up shortly.',
       });
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : 'Unable to send message.';
-      return res.status(500).json({ error: message });
+      console.error('Contact enquiry error:', error);
+      return res.status(500).json({ error: 'Unable to send message.' });
     }
   });
 
@@ -453,9 +592,8 @@ ${urls
       const result = await addNewsletterSubscriber(parsed.data.email);
       return res.status(201).json(result);
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : 'Subscription failed.';
-      return res.status(500).json({ error: message });
+      console.error('Newsletter subscription error:', error);
+      return res.status(500).json({ error: 'Subscription failed.' });
     }
   });
 
@@ -483,9 +621,8 @@ ${urls
       const data = await getAdminOverview();
       res.json(data);
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : 'Unable to load admin overview.';
-      res.status(500).json({ error: message });
+      console.error('Admin overview error:', error);
+      res.status(500).json({ error: 'Unable to load admin overview.' });
     }
   });
 
@@ -513,11 +650,11 @@ ${urls
         ipHash: hashClientIp(req.ip || 'unknown'),
         details: `Updated fields: ${Object.keys(sanitized).join(', ')}`,
       });
+      void syncStaticSitemapsInBackground(req);
       res.json(updated);
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : 'Failed to update settings.';
-      res.status(500).json({ error: message });
+      console.error('Settings update error:', error);
+      res.status(500).json({ error: 'Failed to update settings.' });
     }
   });
 
@@ -549,11 +686,11 @@ ${urls
         ipHash: hashClientIp(req.ip || 'unknown'),
         details: created.title,
       });
+      void syncStaticSitemapsInBackground(req);
       res.status(201).json(created);
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : 'Failed to create project.';
-      res.status(500).json({ error: message });
+      console.error('Project creation error:', error);
+      res.status(500).json({ error: 'Failed to create project.' });
     }
   });
 
@@ -577,11 +714,11 @@ ${urls
           targetResource: `projects/${removed.slug}`,
           ipHash: hashClientIp(req.ip || 'unknown'),
         });
+        void syncStaticSitemapsInBackground(req);
         res.json({ deleted: true });
       } catch (error) {
-        const message =
-          error instanceof Error ? error.message : 'Failed to delete project.';
-        res.status(500).json({ error: message });
+        console.error('Project deletion error:', error);
+        res.status(500).json({ error: 'Failed to delete project.' });
       }
     }
   );
@@ -628,11 +765,11 @@ ${urls
         ipHash: hashClientIp(req.ip || 'unknown'),
         details: created.title,
       });
+      void syncStaticSitemapsInBackground(req);
       res.status(201).json(created);
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : 'Failed to publish article.';
-      res.status(500).json({ error: message });
+      console.error('Blog creation error:', error);
+      res.status(500).json({ error: 'Failed to publish article.' });
     }
   });
 
@@ -658,11 +795,11 @@ ${urls
           ipHash: hashClientIp(req.ip || 'unknown'),
           details: `published=${published}`,
         });
+        void syncStaticSitemapsInBackground(req);
         res.json({ id: updated.id, published: updated.published });
       } catch (error) {
-        const message =
-          error instanceof Error ? error.message : 'Failed to update article.';
-        res.status(500).json({ error: message });
+        console.error('Post visibility toggle error:', error);
+        res.status(500).json({ error: 'Failed to update article.' });
       }
     }
   );
@@ -693,9 +830,8 @@ ${urls
         });
         res.json(updated);
       } catch (error) {
-        const message =
-          error instanceof Error ? error.message : 'Failed to update enquiry.';
-        res.status(500).json({ error: message });
+        console.error('Enquiry status update error:', error);
+        res.status(500).json({ error: 'Failed to update enquiry.' });
       }
     }
   );
@@ -722,9 +858,8 @@ ${urls
         });
         res.json({ deleted: true });
       } catch (error) {
-        const message =
-          error instanceof Error ? error.message : 'Failed to delete enquiry.';
-        res.status(500).json({ error: message });
+        console.error('Enquiry deletion error:', error);
+        res.status(500).json({ error: 'Failed to delete enquiry.' });
       }
     }
   );
@@ -794,7 +929,7 @@ ${urls
 
   if (!isProduction) {
     if (fs.existsSync(UPLOAD_DIR)) {
-      app.use('/uploads', express.static(UPLOAD_DIR));
+      app.use('/uploads', express.static(UPLOAD_DIR, { dotfiles: 'ignore' }));
     }
     const disableHmr = process.env.DISABLE_HMR === 'true';
     const vitePromise = createViteServer({
@@ -822,9 +957,9 @@ ${urls
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
     if (fs.existsSync(UPLOAD_DIR)) {
-      app.use('/uploads', express.static(UPLOAD_DIR));
+      app.use('/uploads', express.static(UPLOAD_DIR, { dotfiles: 'ignore' }));
     }
-    app.use(express.static(distDir, { maxAge: '7d' }));
+    app.use(express.static(distDir, { maxAge: '7d', dotfiles: 'ignore' }));
     app.get('*', (_req: Request, res: Response) => {
       res.sendFile(path.join(distDir, 'index.html'));
     });

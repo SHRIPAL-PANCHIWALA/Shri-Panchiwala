@@ -48,22 +48,22 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsRecord = {
   heroGreeting: "Hi, I'm Shripal Panchiwala",
   heroHeadline: 'Product Designer from India',
   heroSummary:
-    'Independent product designer and UX Research specialist crafting intuitive digital products, brand systems, and crisp Webflow flagships from Ahmedabad, India.',
+    'Independent product designer and UX Research specialist crafting intuitive digital products, brand systems, and crisp Framer & no-code flagships from Ahmedabad, India.',
   aboutHeadline:
     "Hello! I'm a passionate Product Designer, with over 3 years of experience, based in Ahmedabad",
   aboutStory:
-    'Based in Ahmedabad, India, I lead design initiatives spanning UX research, brand identity, and Webflow execution—helping ambitious teams ship refined digital products under Shri Design.',
+    'Based in Ahmedabad, India, I lead design initiatives spanning Product Design, UX/UI Design, Graphic & Brand Design, UX research, and No-Code Framer development—helping ambitious global teams ship refined digital products.',
   email: CONTACT_INFO.email,
   phone: CONTACT_INFO.phone,
   location: CONTACT_INFO.location,
   dribbbleUrl: SOCIAL_LINKS[0].url,
   behanceUrl: SOCIAL_LINKS[1].url,
   linkedinUrl: SOCIAL_LINKS[2].url,
-  seoTitle: 'Shripal Panchiwala — Official Profile & Product Design Portfolio | Shri Design',
+  seoTitle: 'Shripal Panchiwala — Product Designer, UX/UI & Brand Design Portfolio',
   seoDescription:
-    'Official website and portfolio of Shripal Panchiwala, Product Designer & UX Research specialist in Ahmedabad, India. Explore case studies, brand design, Webflow builds, and direct enquiry.',
+    'Official portfolio of Shripal Panchiwala — Product Designer, UX/UI Designer, UX Researcher & No-Code Framer Developer in Ahmedabad, India. View SaaS case studies, design systems, and enquire.',
   seoKeywords:
-    'Shripal Panchiwala, Shripal Panchiwala Official Website, Shripal Panchiwala Profile, Shripal Panchiwala Biography, Shripal Panchiwala Contact, Shripal Panchiwala Portfolio, Product Designer India',
+    'Shripal Panchiwala, Shripal Panchiwala Product Designer, Shripal Panchiwala Portfolio, Product Design, UX/UI Design, Graphic & Brand Design, No-Code Development, Framer Development, UX Research, SaaS Product Designer India, Ahmedabad Product Designer',
   gaMeasurementId: process.env.VITE_GA_MEASUREMENT_ID || '',
   gtmId: process.env.VITE_GTM_ID || '',
   gscVerification: process.env.VITE_GSC_VERIFICATION || '',
@@ -117,6 +117,11 @@ export async function ensureInitialSeedData(): Promise<void> {
             gtmId: DEFAULT_SITE_SETTINGS.gtmId,
             gscVerification: DEFAULT_SITE_SETTINGS.gscVerification,
           });
+        } else {
+          await db
+            .update(siteSettings)
+            .set({ phone: '' })
+            .where(eq(siteSettings.phone, '+916355460666'));
         }
 
         const [{ value: projectCount }] = await db
@@ -280,8 +285,12 @@ export async function getPublicSiteBundle() {
         .orderBy(desc(blogPosts.featured), asc(blogPosts.id)),
     ]);
 
+    const rawSettings = settingsRows[0] ?? DEFAULT_SITE_SETTINGS;
     return {
-      settings: settingsRows[0] ?? DEFAULT_SITE_SETTINGS,
+      settings: {
+        ...rawSettings,
+        phone: '',
+      },
       projects: projectRows.map(mapDbProject),
       posts: postRows.map(mapDbBlogPost),
     };
@@ -289,6 +298,42 @@ export async function getPublicSiteBundle() {
     console.error('Failed to load public site bundle:', error);
     throw new Error('Unable to load portfolio content.', { cause: error });
   }
+}
+
+export async function getSitemapSourceData() {
+  await ensureInitialSeedData();
+  const [settingsRows, projectRows, postRows] = await Promise.all([
+    db
+      .select({ updatedAt: siteSettings.updatedAt })
+      .from(siteSettings)
+      .orderBy(asc(siteSettings.id))
+      .limit(1),
+    db
+      .select({
+        slug: projects.slug,
+        title: projects.title,
+        createdAt: projects.createdAt,
+      })
+      .from(projects)
+      .orderBy(asc(projects.sortOrder), asc(projects.id)),
+    db
+      .select({
+        slug: blogPosts.slug,
+        title: blogPosts.title,
+        image: blogPosts.image,
+        date: blogPosts.date,
+        createdAt: blogPosts.createdAt,
+      })
+      .from(blogPosts)
+      .where(eq(blogPosts.published, true))
+      .orderBy(desc(blogPosts.featured), asc(blogPosts.id)),
+  ]);
+
+  return {
+    settingsUpdatedAt: settingsRows[0]?.updatedAt ?? null,
+    projects: projectRows,
+    posts: postRows,
+  };
 }
 
 export async function createContactEnquiry(input: {
@@ -432,7 +477,7 @@ export async function createProjectRecord(input: {
         backdropType: 'invstor',
         featured: Boolean(input.featured),
         icon: input.icon || '✨',
-        accentColor: input.accentColor || '#FF9D66',
+        accentColor: input.accentColor || '#7DE917',
         fontName: 'Onest Display',
         client: input.client,
         role: input.role,

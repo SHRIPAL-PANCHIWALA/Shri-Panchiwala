@@ -12,6 +12,7 @@ import {
   BLOG_POSTS,
   BlogPost,
   DEFAULT_CLIENT_SITE_SETTINGS,
+  safeExternalUrl,
 } from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
 import { BreadcrumbNav } from './BreadcrumbNav';
@@ -86,7 +87,7 @@ export function BlogDetailPage({
   const handleCopyArticleLink = () => {
     if (navigator.clipboard) {
       navigator.clipboard
-        .writeText(`${window.location.origin}/#blog/${post.id}`)
+        .writeText(`${window.location.origin}/blog/${encodeURIComponent(post.id)}`)
         .catch(() => {});
     }
     setCopiedLink(true);
@@ -453,7 +454,7 @@ export function BlogDetailPage({
               ].map((social) => (
                 <motion.a
                   key={social.name}
-                  href={social.url}
+                  href={safeExternalUrl(social.url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   whileHover={isDesktopMotion ? { y: -2, scale: 1.08 } : undefined}

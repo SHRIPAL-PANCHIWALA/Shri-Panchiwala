@@ -15,7 +15,6 @@ import {
   ContactModal,
   ServicesModal,
   ShowcasePreviewModal,
-  UtilityModal,
 } from './components/Modals';
 import {
   BLOG_POSTS,
@@ -122,6 +121,46 @@ class RouteErrorBoundary extends Component<
   }
 }
 
+function parseLocationRoute(
+  pathname: string,
+  hash: string
+): { page: ActiveRoutePage; slug?: string } {
+  const cleanPath = pathname.replace(/\/+$/, '') || '/';
+
+  if (cleanPath === '/admin') return { page: 'admin' };
+  if (cleanPath === '/contact') return { page: 'contact' };
+  if (cleanPath === '/services') return { page: 'services' };
+  if (cleanPath === '/about') return { page: 'about' };
+  if (cleanPath.startsWith('/blog/')) {
+    const slug = decodeURIComponent(cleanPath.slice('/blog/'.length));
+    return slug ? { page: 'blog-detail', slug } : { page: 'blog' };
+  }
+  if (cleanPath === '/blog') return { page: 'blog' };
+  if (cleanPath.startsWith('/work/')) {
+    const slug = decodeURIComponent(cleanPath.slice('/work/'.length));
+    return slug ? { page: 'work-detail', slug } : { page: 'work' };
+  }
+  if (cleanPath === '/work') return { page: 'work' };
+
+  // Backward-compatible fallback for legacy #hash links
+  if (hash === '#admin') return { page: 'admin' };
+  if (hash === '#contact') return { page: 'contact' };
+  if (hash === '#services') return { page: 'services' };
+  if (hash === '#about') return { page: 'about' };
+  if (hash.startsWith('#blog/')) {
+    const slug = decodeURIComponent(hash.slice('#blog/'.length));
+    return slug ? { page: 'blog-detail', slug } : { page: 'blog' };
+  }
+  if (hash === '#blog') return { page: 'blog' };
+  if (hash.startsWith('#work/')) {
+    const slug = decodeURIComponent(hash.slice('#work/'.length));
+    return slug ? { page: 'work-detail', slug } : { page: 'work' };
+  }
+  if (hash === '#work') return { page: 'work' };
+
+  return { page: 'home' };
+}
+
 export default function App() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -139,33 +178,22 @@ export default function App() {
   const livePostsRef = useRef<BlogPost[]>(BLOG_POSTS);
 
   const [activePage, setActivePage] = useState<ActiveRoutePage>(() => {
-    const hash = window.location.hash;
-    if (hash === '#admin') return 'admin';
-    if (hash === '#contact') return 'contact';
-    if (hash === '#services') return 'services';
-    if (hash === '#about') return 'about';
-    if (hash.startsWith('#blog/')) return 'blog-detail';
-    if (hash === '#blog') return 'blog';
-    if (hash.startsWith('#work/')) return 'work-detail';
-    if (hash === '#work') return 'work';
-    return 'home';
+    return parseLocationRoute(window.location.pathname, window.location.hash).page;
   });
 
   const [detailProject, setDetailProject] = useState<ProjectItem>(() => {
-    const hash = window.location.hash;
-    if (hash.startsWith('#work/')) {
-      const slug = hash.replace('#work/', '');
-      const match = PROJECTS.find((p) => p.id === slug);
+    const parsed = parseLocationRoute(window.location.pathname, window.location.hash);
+    if (parsed.page === 'work-detail' && parsed.slug) {
+      const match = PROJECTS.find((p) => p.id === parsed.slug);
       if (match) return match;
     }
     return PROJECTS.find((p) => p.id === 'advertising-x') ?? PROJECTS[0];
   });
 
   const [detailPost, setDetailPost] = useState<BlogPost>(() => {
-    const hash = window.location.hash;
-    if (hash.startsWith('#blog/')) {
-      const slug = hash.replace('#blog/', '');
-      const match = BLOG_POSTS.find((p) => p.id === slug);
+    const parsed = parseLocationRoute(window.location.pathname, window.location.hash);
+    if (parsed.page === 'blog-detail' && parsed.slug) {
+      const match = BLOG_POSTS.find((p) => p.id === parsed.slug);
       if (match) return match;
     }
     return BLOG_POSTS[0];
@@ -185,7 +213,6 @@ export default function App() {
   } | null>(null);
 
   const [aboutModalOpen, setAboutModalOpen] = useState(false);
-  const [utilityTitle, setUtilityTitle] = useState<string | null>(null);
 
   const refreshPublicData = useCallback(async () => {
     try {
@@ -197,21 +224,20 @@ export default function App() {
         posts?: BlogPost[];
       };
       if (data.settings) setSiteSettings(data.settings);
+      const parsed = parseLocationRoute(window.location.pathname, window.location.hash);
       if (Array.isArray(data.projects) && data.projects.length > 0) {
         liveProjectsRef.current = data.projects;
         setLiveProjects(data.projects);
-        if (window.location.hash.startsWith('#work/')) {
-          const slug = window.location.hash.replace('#work/', '');
-          const matchedProject = data.projects.find((p) => p.id === slug);
+        if (parsed.page === 'work-detail' && parsed.slug) {
+          const matchedProject = data.projects.find((p) => p.id === parsed.slug);
           if (matchedProject) setDetailProject(matchedProject);
         }
       }
       if (Array.isArray(data.posts) && data.posts.length > 0) {
         livePostsRef.current = data.posts;
         setLivePosts(data.posts);
-        if (window.location.hash.startsWith('#blog/')) {
-          const slug = window.location.hash.replace('#blog/', '');
-          const matchedPost = data.posts.find((p) => p.id === slug);
+        if (parsed.page === 'blog-detail' && parsed.slug) {
+          const matchedPost = data.posts.find((p) => p.id === parsed.slug);
           if (matchedPost) setDetailPost(matchedPost);
         }
       }
@@ -239,32 +265,15 @@ export default function App() {
 
   useEffect(() => {
     const syncRouteFromLocation = () => {
-      const hash = window.location.hash;
-      if (hash === '#admin') {
-        setActivePage('admin');
-      } else if (hash === '#contact') {
-        setActivePage('contact');
-      } else if (hash === '#services') {
-        setActivePage('services');
-      } else if (hash === '#about') {
-        setActivePage('about');
-      } else if (hash.startsWith('#blog/')) {
-        const slug = hash.replace('#blog/', '');
-        const match = livePostsRef.current.find((p) => p.id === slug);
+      const parsed = parseLocationRoute(window.location.pathname, window.location.hash);
+      if (parsed.page === 'blog-detail' && parsed.slug) {
+        const match = livePostsRef.current.find((p) => p.id === parsed.slug);
         if (match) setDetailPost(match);
-        setActivePage('blog-detail');
-      } else if (hash === '#blog') {
-        setActivePage('blog');
-      } else if (hash.startsWith('#work/')) {
-        const slug = hash.replace('#work/', '');
-        const match = liveProjectsRef.current.find((p) => p.id === slug);
+      } else if (parsed.page === 'work-detail' && parsed.slug) {
+        const match = liveProjectsRef.current.find((p) => p.id === parsed.slug);
         if (match) setDetailProject(match);
-        setActivePage('work-detail');
-      } else if (hash === '#work') {
-        setActivePage('work');
-      } else {
-        setActivePage('home');
       }
+      setActivePage(parsed.page);
     };
     window.addEventListener('hashchange', syncRouteFromLocation);
     window.addEventListener('popstate', syncRouteFromLocation);
@@ -274,6 +283,12 @@ export default function App() {
     };
   }, []);
 
+  const pushCleanRoute = (targetPath: string) => {
+    if (window.location.pathname !== targetPath || window.location.hash) {
+      window.history.pushState(null, '', targetPath);
+    }
+  };
+
   const resetPageScroll = () => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
@@ -281,9 +296,7 @@ export default function App() {
   const handleNavigate = (sectionId: string) => {
     if (activePage !== 'home') {
       setActivePage('home');
-      if (window.location.hash) {
-        window.history.pushState(null, '', window.location.pathname || '/');
-      }
+      pushCleanRoute('/');
       if (sectionId === 'top') {
         resetPageScroll();
         return;
@@ -295,6 +308,10 @@ export default function App() {
         });
       }, 90);
       return;
+    }
+
+    if (window.location.pathname !== '/' || window.location.hash) {
+      pushCleanRoute('/');
     }
 
     if (sectionId === 'top') {
@@ -310,61 +327,45 @@ export default function App() {
   const handleOpenContact = (preselected?: string) => {
     setContactService(preselected);
     setActivePage('contact');
-    if (window.location.hash !== '#contact') {
-      window.history.pushState(null, '', '#contact');
-    }
+    pushCleanRoute('/contact');
     resetPageScroll();
   };
 
   const handleOpenServicesPage = () => {
     setActivePage('services');
-    if (window.location.hash !== '#services') {
-      window.history.pushState(null, '', '#services');
-    }
+    pushCleanRoute('/services');
     resetPageScroll();
   };
 
   const handleOpenAboutPage = () => {
     setActivePage('about');
-    if (window.location.hash !== '#about') {
-      window.history.pushState(null, '', '#about');
-    }
+    pushCleanRoute('/about');
     resetPageScroll();
   };
 
   const handleOpenWorkPage = () => {
     setActivePage('work');
-    if (window.location.hash !== '#work') {
-      window.history.pushState(null, '', '#work');
-    }
+    pushCleanRoute('/work');
     resetPageScroll();
   };
 
   const handleOpenProjectDetail = (project: ProjectItem) => {
     setDetailProject(project);
     setActivePage('work-detail');
-    const targetHash = `#work/${project.id}`;
-    if (window.location.hash !== targetHash) {
-      window.history.pushState(null, '', targetHash);
-    }
+    pushCleanRoute(`/work/${encodeURIComponent(project.id)}`);
     resetPageScroll();
   };
 
   const handleOpenBlogPage = () => {
     setActivePage('blog');
-    if (window.location.hash !== '#blog') {
-      window.history.pushState(null, '', '#blog');
-    }
+    pushCleanRoute('/blog');
     resetPageScroll();
   };
 
   const handleOpenBlogDetail = (post: BlogPost) => {
     setDetailPost(post);
     setActivePage('blog-detail');
-    const targetHash = `#blog/${post.id}`;
-    if (window.location.hash !== targetHash) {
-      window.history.pushState(null, '', targetHash);
-    }
+    pushCleanRoute(`/blog/${encodeURIComponent(post.id)}`);
     resetPageScroll();
   };
 
@@ -515,7 +516,6 @@ export default function App() {
         onOpenServices={handleOpenServicesPage}
         onOpenAbout={handleOpenAboutPage}
         onOpenBlog={handleOpenBlogPage}
-        onOpenUtility={(title) => setUtilityTitle(title)}
       />
 
       {/* Interactive Modals & Drawers */}
@@ -566,10 +566,6 @@ export default function App() {
         initialService={contactService}
         onClose={() => setContactOpen(false)}
       />
-
-      {utilityTitle && (
-        <UtilityModal title={utilityTitle} onClose={() => setUtilityTitle(null)} />
-      )}
       </div>
     </MotionConfig>
   );

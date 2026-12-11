@@ -11,9 +11,11 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 
 import {
+  CONTACT_FAQ_ITEMS,
   CORE_SERVICES,
   DEFAULT_CLIENT_SITE_SETTINGS,
   SOCIAL_LINKS,
+  safeExternalUrl,
 } from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
 import { BreadcrumbNav } from './BreadcrumbNav';
@@ -33,29 +35,6 @@ const SERVICE_OPTIONS = Array.from(
     'AI consultation',
   ])
 );
-
-const FAQ_ITEMS = [
-  {
-    question: 'Are you open for design collaborations?',
-    answer:
-      'Yes — I regularly partner with early-stage founders, internal product squads, and specialized Webflow engineers to ship flagship launches, design systems, and brand refreshes.',
-  },
-  {
-    question: 'Are you open for new projects?',
-    answer:
-      'I currently have availability starting next month for 2–8 week product design sprints, marketing website overhauls, and advisory retainers.',
-  },
-  {
-    question: 'How many years of experience do you have?',
-    answer:
-      'I have over 3 years of hands-on experience across SaaS product interfaces, fintech platforms, brand design, UX research, and Webflow builds based in Ahmedabad, India.',
-  },
-  {
-    question: 'Are you currently looking for fulltime roles?',
-    answer:
-      'I focus primarily on independent studio partnerships and fractional product design engagements, though I am always happy to chat with teams building category-defining products.',
-  },
-];
 
 function createChallengePair(): [number, number] {
   const a = Math.floor(Math.random() * 6) + 2;
@@ -521,7 +500,7 @@ export function ContactPage({
                 {socialButtons.map((btn) => (
                   <motion.a
                     key={btn.name}
-                    href={btn.url}
+                    href={safeExternalUrl(btn.url)}
                     target="_blank"
                     rel="noopener noreferrer"
                     whileHover={isDesktopMotion ? { y: -3, scale: 1.06 } : undefined}
@@ -553,16 +532,6 @@ export function ContactPage({
             </div>
 
             <div>
-              <div className="text-xs font-medium text-white/45">Give me a call</div>
-              <a
-                href={`tel:${settings.phone}`}
-                className="mt-1.5 inline-block text-sm sm:text-[15px] font-medium text-white hover:text-[#7DE917] transition-colors tabular-nums"
-              >
-                {settings.phone}
-              </a>
-            </div>
-
-            <div>
               <div className="text-xs font-medium text-white/45">Location</div>
               <div className="mt-1.5 text-sm sm:text-[15px] font-medium leading-relaxed text-white">
                 {settings.location}
@@ -591,7 +560,7 @@ export function ContactPage({
             </motion.div>
 
             <div className="lg:col-span-8 space-y-4">
-              {FAQ_ITEMS.map((faq, idx) => {
+              {CONTACT_FAQ_ITEMS.map((faq, idx) => {
                 const isOpen = openFaqIndex === idx;
                 return (
                   <motion.div

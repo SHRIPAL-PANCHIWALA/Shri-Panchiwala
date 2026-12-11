@@ -5,6 +5,7 @@ import {
   DEFAULT_CLIENT_SITE_SETTINGS,
   HERO_SHOWCASES,
   ShowcasePreview,
+  safeExternalUrl,
 } from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
 import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
@@ -235,7 +236,7 @@ export function HeroSection({
             {socialItems.map((social) => (
               <a
                 key={social.name}
-                href={social.url}
+                href={safeExternalUrl(social.url)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-sm font-semibold text-white underline decoration-[#7DE917]/50 underline-offset-4 transition-all hover:-translate-y-0.5 hover:text-[#7DE917] hover:decoration-[#7DE917]"

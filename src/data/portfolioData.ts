@@ -91,6 +91,38 @@ export const ASSETS = {
   blogFontNotebook: '/src/assets/images/blog_font_pairing_notebook_1796320184060.jpg',
 };
 
+export function safeExternalUrl(url: string | undefined, fallback = '#'): string {
+  if (!url) return fallback;
+  const trimmed = url.trim();
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+  return fallback;
+}
+
+export const CONTACT_FAQ_ITEMS = [
+  {
+    question: 'Are you open for design collaborations?',
+    answer:
+      'Yes — I regularly partner with early-stage founders, internal product squads, and engineering teams to ship flagship launches, design systems, and brand refreshes.',
+  },
+  {
+    question: 'Are you open for new projects?',
+    answer:
+      'I currently have availability for 2–8 week product design sprints, UI/UX redesigns, brand systems, and no-code Framer builds.',
+  },
+  {
+    question: 'What core design services do you provide?',
+    answer:
+      'My four core areas are Product Design, UX/UI Design, Graphic & Brand Design, and No-Code Development (including Framer websites and responsive landing pages).',
+  },
+  {
+    question: 'Are you available for international and remote product teams?',
+    answer:
+      'Yes — based in Ahmedabad, India, I collaborate remotely with founders, startups, and enterprises across the United States, United Kingdom, Europe, Singapore, and globally.',
+  },
+];
+
 export interface SocialLinkItem {
   name: 'Dribbble' | 'Behance' | 'LinkedIn';
   url: string;
@@ -115,7 +147,7 @@ export const CONTACT_INFO = {
   fullName: 'Shripal Panchiwala',
   roleTitle: 'Shripal Panchiwala - Product Designer',
   email: 'modishri6@gmail.com',
-  phone: '+916355460666',
+  phone: '',
   location: 'Ahmedabad, India',
 };
 
@@ -1409,22 +1441,22 @@ export const DEFAULT_CLIENT_SITE_SETTINGS: SiteSettingsRecord = {
   heroGreeting: "Hi, I'm Shripal Panchiwala",
   heroHeadline: 'Product Designer from India',
   heroSummary:
-    'Independent product designer and UX Research specialist crafting intuitive digital products, brand systems, and crisp Webflow flagships from Ahmedabad, India.',
+    'Independent product designer and UX Research specialist crafting intuitive digital products, brand systems, and crisp Framer & no-code flagships from Ahmedabad, India.',
   aboutHeadline:
     "Hello! I'm a passionate Product Designer, with over 3 years of experience, based in Ahmedabad",
   aboutStory:
-    'Based in Ahmedabad, India, I lead design initiatives spanning UX research, brand identity, and Webflow execution—helping ambitious teams ship refined digital products under Shri Design.',
+    'Based in Ahmedabad, India, I lead design initiatives spanning Product Design, UX/UI Design, Graphic & Brand Design, UX research, and No-Code Framer development—helping ambitious global teams ship refined digital products.',
   email: CONTACT_INFO.email,
   phone: CONTACT_INFO.phone,
   location: CONTACT_INFO.location,
   dribbbleUrl: SOCIAL_LINKS[0].url,
   behanceUrl: SOCIAL_LINKS[1].url,
   linkedinUrl: SOCIAL_LINKS[2].url,
-  seoTitle: 'Shripal Panchiwala — Official Profile & Product Design Portfolio | Shri Design',
+  seoTitle: 'Shripal Panchiwala — Product Designer, UX/UI & Brand Design Portfolio',
   seoDescription:
-    'Official website and portfolio of Shripal Panchiwala, Product Designer & UX Research specialist in Ahmedabad, India. Explore case studies, brand design, Webflow builds, and direct enquiry.',
+    'Official portfolio of Shripal Panchiwala — Product Designer, UX/UI Designer, UX Researcher & No-Code Framer Developer in Ahmedabad, India. View SaaS case studies, design systems, and enquire.',
   seoKeywords:
-    'Shripal Panchiwala, Shripal Panchiwala Official Website, Shripal Panchiwala Profile, Shripal Panchiwala Biography, Shripal Panchiwala Contact, Shripal Panchiwala Portfolio, Product Designer India',
+    'Shripal Panchiwala, Shripal Panchiwala Product Designer, Shripal Panchiwala Portfolio, Product Design, UX/UI Design, Graphic & Brand Design, No-Code Development, Framer Development, UX Research, SaaS Product Designer India, Ahmedabad Product Designer',
   gaMeasurementId: '',
   gtmId: '',
   gscVerification: '',

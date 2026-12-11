@@ -646,7 +646,7 @@ export function AdminDashboardPage({
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-white/85 mb-1.5">
                 Contact Email
@@ -656,19 +656,6 @@ export function AdminDashboardPage({
                 value={settingsForm.email}
                 onChange={(e) =>
                   setSettingsForm({ ...settingsForm, email: e.target.value })
-                }
-                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-white/85 mb-1.5">
-                Phone
-              </label>
-              <input
-                type="text"
-                value={settingsForm.phone}
-                onChange={(e) =>
-                  setSettingsForm({ ...settingsForm, phone: e.target.value })
                 }
                 className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
               />
@@ -935,9 +922,9 @@ export function AdminDashboardPage({
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-display text-xl font-medium text-white">
-              Google SEO, Verification & Analytics
+              Google SEO, GEO/AEO &amp; Analytics
             </h2>
-            <div className="flex items-center gap-3 text-xs font-semibold">
+            <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
               <a
                 href="/sitemap.xml"
                 target="_blank"
@@ -948,12 +935,30 @@ export function AdminDashboardPage({
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
               <a
+                href="/sitemap-index.xml"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-white/85 hover:text-[#7DE917]"
+              >
+                <span>Inspect sitemap-index.xml</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+              <a
                 href="/robots.txt"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-white/85 hover:text-[#7DE917]"
               >
                 <span>Inspect robots.txt</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+              <a
+                href="/llms.txt"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-white/85 hover:text-[#7DE917]"
+              >
+                <span>Inspect llms.txt</span>
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>

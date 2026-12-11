@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Check } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Check, Copy } from 'lucide-react';
 import { motion } from 'motion/react';
-import { DEFAULT_CLIENT_SITE_SETTINGS } from '../data/portfolioData';
+import {
+  DEFAULT_CLIENT_SITE_SETTINGS,
+  safeExternalUrl,
+} from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
-import { MOBILE_SAFE_VIEWPORT } from '../lib/useMotionTier';
+import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
 
 interface FooterProps {
   settings?: SiteSettingsRecord;
@@ -13,7 +16,6 @@ interface FooterProps {
   onOpenServices: () => void;
   onOpenAbout: () => void;
   onOpenBlog: () => void;
-  onOpenUtility: (title: string) => void;
 }
 
 export function Footer({
@@ -24,9 +26,9 @@ export function Footer({
   onOpenServices,
   onOpenAbout,
   onOpenBlog,
-  onOpenUtility,
 }: FooterProps) {
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const isDesktopMotion = useIsDesktopMotion();
 
   const handleCopyEmail = () => {
     if (navigator.clipboard) {
@@ -37,222 +39,224 @@ export function Footer({
   };
 
   const socialItems = [
-    { name: 'Dribbble', url: settings.dribbbleUrl },
-    { name: 'Behance', url: settings.behanceUrl },
-    { name: 'LinkedIn', url: settings.linkedinUrl },
+    { name: 'Dribbble', handle: '@shri2', url: settings.dribbbleUrl },
+    { name: 'Behance', handle: 'Portfolio Archive', url: settings.behanceUrl },
+    { name: 'LinkedIn', handle: 'Connect', url: settings.linkedinUrl },
+  ];
+
+  const navigationIndex = [
+    { num: '01', label: 'Home', action: () => onNavigate('top') },
+    { num: '02', label: 'About', action: onOpenAbout },
+    { num: '03', label: 'Portfolio', action: onOpenProjects },
+    { num: '04', label: 'Featured Work', action: () => onNavigate('projects') },
+    { num: '05', label: 'Services', action: onOpenServices },
+    { num: '06', label: 'Blog', action: onOpenBlog },
+    { num: '07', label: 'Testimonials', action: () => onNavigate('testimonials') },
+    { num: '08', label: 'Contact', action: onOpenContact },
   ];
 
   return (
-    <footer className="bg-[#08090B] border-t border-white/[0.08] text-white pt-16 sm:pt-24 pb-10 overflow-x-clip">
+    <footer className="relative bg-[#07080A] border-t border-white/[0.08] text-white pt-14 sm:pt-20 pb-10 overflow-x-clip">
       <div className="mx-auto max-w-[1160px] px-5 sm:px-8">
-        {/* Top Footer CTA */}
+        {/* 1. Architectural Top Invitation Stage */}
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={MOBILE_SAFE_VIEWPORT}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8 border-b border-white/[0.08] pb-14 sm:pb-16"
+          className="relative overflow-hidden rounded-[28px] border border-white/[0.09] bg-[#111318] p-7 sm:p-11 lg:p-12 shadow-[0_26px_70px_rgba(0,0,0,0.55)]"
         >
-          <div>
-            <h2 className="font-display text-3xl sm:text-[46px] font-medium tracking-[-0.028em] text-white leading-[1.12]">
-              <motion.span
-                whileHover={{ rotate: [0, -12, 12, 0] }}
-                transition={{ duration: 0.5 }}
-                className="mr-3 inline-block cursor-default"
-                aria-hidden="true"
-              >
-                ✌️
-              </motion.span>
-              Let&apos;s work together<span className="text-[#7DE917]">!</span>
-            </h2>
-            <button
-              type="button"
-              onClick={handleCopyEmail}
-              title="Click to copy email address"
-              className="mt-4 inline-flex flex-wrap items-center gap-3 text-left font-display text-lg sm:text-[22px] font-medium tracking-tight text-white underline decoration-white/35 underline-offset-[6px] transition-colors hover:text-[#7DE917] hover:decoration-[#7DE917] cursor-pointer"
-            >
-              <span>{settings.email}</span>
-              {copiedEmail && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#7DE917]/15 px-3 py-1 text-xs font-medium text-[#7DE917] no-underline">
-                  <Check className="h-3.5 w-3.5" />
-                  Copied
-                </span>
-              )}
-            </button>
-          </div>
+          {/* Subtle atmospheric lime sheen at top-right corner */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none -top-24 -right-24 absolute h-[280px] w-[280px] rounded-full opacity-[0.14] blur-3xl"
+            style={{
+              background: 'radial-gradient(circle, #7DE917 0%, transparent 70%)',
+            }}
+          />
 
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={onOpenContact}
-            className="inline-flex w-fit items-center gap-3 rounded-full border border-white/10 bg-[#14161B] py-1.5 pl-6 pr-1.5 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-colors hover:border-[#7DE917]/50 cursor-pointer"
-          >
-            <span>Let&apos;s talk</span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#7DE917] text-[#0B0C0F]">
-              <ArrowUpRight className="h-4 w-4" />
-            </span>
-          </motion.button>
-        </motion.div>
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
+            <div className="lg:col-span-7">
+              <p className="text-xs sm:text-[13px] font-medium text-[#9CA2AF] tracking-wide">
+                Product Design <span aria-hidden="true">·</span> UX/UI Design{' '}
+                <span aria-hidden="true">·</span> Graphic &amp; Brand Design{' '}
+                <span aria-hidden="true">·</span> No-Code Development
+              </p>
 
-        {/* Middle Footer Columns matching Screenshot 2 */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={MOBILE_SAFE_VIEWPORT}
-          transition={{ duration: 0.4 }}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 py-14 sm:py-16"
-        >
-          {/* Left Bio & Contact Column */}
-          <div className="lg:col-span-5 lg:pr-8">
-            <h3 className="font-display text-lg font-bold text-white">More about me</h3>
-            <p className="mt-2.5 max-w-[360px] text-sm leading-[1.7] text-white/60">
-              Independent product designer and Ux Research specialist crafting clean
-              interfaces, scalable component systems, and digital toolkits from India.
-            </p>
+              <h2 className="mt-4 max-w-[600px] text-balance font-display text-[34px] sm:text-[48px] lg:text-[56px] font-medium leading-[1.06] tracking-[-0.032em] text-white">
+                Let&apos;s build something unmistakable
+                <span className="text-[#7DE917]">.</span>
+              </h2>
 
-            <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
-              <div>
-                <div className="text-xs font-medium text-white/50">Visit my studio</div>
-                <div className="mt-1.5 font-medium text-white/90 leading-relaxed">
-                  {settings.location}
-                </div>
-              </div>
-              <div>
-                <div className="text-xs font-medium text-white/50">Give me a call</div>
-                <a
-                  href={`tel:${settings.phone}`}
-                  className="mt-1.5 inline-block font-medium text-white/90 transition-colors hover:text-[#7DE917] tabular-nums"
+              <div className="mt-6 flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  title="Copy email address"
+                  className="group inline-flex min-h-[44px] items-center gap-3 border-b border-white/25 pb-1.5 text-left font-display text-base sm:text-xl font-medium text-white transition-colors hover:border-[#7DE917] hover:text-[#7DE917] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7DE917] cursor-pointer"
                 >
-                  {settings.phone}
-                </a>
+                  <span>{settings.email}</span>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-white/55 transition-colors group-hover:text-[#7DE917]">
+                    {copiedEmail ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-[#7DE917]" />
+                        <span className="text-[#7DE917]">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </span>
+                </button>
               </div>
             </div>
 
-            <div className="mt-8 flex flex-wrap gap-6">
-              {socialItems.map((social) => (
-                <a
-                  key={social.name}
-                  href={social.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm font-medium text-white underline decoration-white/30 underline-offset-4 transition-colors hover:text-[#7DE917] hover:decoration-[#7DE917]"
+            <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col items-start lg:items-end justify-between gap-5">
+              <div className="text-left lg:text-right">
+                <div className="text-xs font-medium text-white/45">
+                  Collaborating worldwide from
+                </div>
+                <div className="mt-1 font-display text-sm sm:text-[15px] font-medium text-white/90">
+                  {settings.location}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3.5">
+                <button
+                  type="button"
+                  onClick={onOpenProjects}
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-white/[0.12] px-5 py-2.5 text-sm font-medium text-white/85 whitespace-nowrap shrink-0 transition-colors hover:border-white/35 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7DE917] cursor-pointer"
                 >
-                  {social.name}
-                </a>
+                  Explore work
+                </button>
+
+                <motion.button
+                  type="button"
+                  whileHover={isDesktopMotion ? { scale: 1.02 } : undefined}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={onOpenContact}
+                  className="inline-flex min-h-[44px] items-center gap-3 rounded-full bg-[#7DE917] py-1.5 pl-5 pr-1.5 text-sm font-semibold text-[#0B0C0F] whitespace-nowrap shrink-0 shadow-[0_12px_30px_rgba(125,233,23,0.22)] transition-colors hover:bg-[#93F334] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7DE917] cursor-pointer"
+                >
+                  <span>Start a project</span>
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] text-[#7DE917]">
+                    <ArrowUpRight className="h-4 w-4" />
+                  </span>
+                </motion.button>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* 2. Architectural Hairline Grid: Studio Identity + Indexed Routes + Profiles */}
+        <div className="mt-14 sm:mt-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 pb-12 sm:pb-14">
+          {/* Studio Identity */}
+          <div className="lg:col-span-5 lg:pr-6">
+            <button
+              type="button"
+              onClick={() => onNavigate('top')}
+              aria-label="Go to home"
+              className="inline-flex items-center rounded-xl p-0.5 transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7DE917] cursor-pointer"
+            >
+              <img
+                src="/assets/aistudio/image_59957de9.png"
+                alt="Brand Logo"
+                width={512}
+                height={475}
+                className="h-9 w-auto object-contain"
+              />
+            </button>
+
+            <h3 className="mt-5 font-display text-base font-semibold text-white">
+              {settings.fullName}
+            </h3>
+            <p className="mt-2 max-w-[360px] text-sm leading-[1.7] text-[#9CA2AF]">
+              Independent Product Designer and UX Researcher crafting intuitive
+              interfaces, scalable component systems, and crisp digital experiences
+              from India.
+            </p>
+
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-white/55">
+              <span>{settings.location}</span>
+              <span aria-hidden="true">/</span>
+              <a
+                href={`mailto:${settings.email}`}
+                className="text-white/80 transition-colors hover:text-[#7DE917]"
+              >
+                {settings.email}
+              </a>
+            </div>
+          </div>
+
+          {/* Editorial Indexed Navigation */}
+          <div className="lg:col-span-4 lg:border-l lg:border-white/[0.08] lg:pl-8">
+            <h3 className="font-display text-sm font-medium text-white/45">
+              Navigation
+            </h3>
+            <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-1">
+              {navigationIndex.map((item) => (
+                <button
+                  key={item.num}
+                  type="button"
+                  onClick={item.action}
+                  className="group flex min-h-[40px] items-center gap-2.5 text-left text-sm text-white/80 transition-colors hover:text-[#7DE917] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7DE917] cursor-pointer"
+                >
+                  <span className="font-mono text-[11px] tabular-nums text-white/35 transition-colors group-hover:text-[#7DE917]">
+                    {item.num}
+                  </span>
+                  <span className="whitespace-nowrap truncate transition-transform duration-150 group-hover:translate-x-0.5">
+                    {item.label}
+                  </span>
+                </button>
               ))}
             </div>
           </div>
 
-          {/* Vertical Divider matching Screenshot 2 */}
-          <div className="hidden lg:flex lg:col-span-1 justify-center">
-            <div className="h-full w-px bg-white/10" />
-          </div>
-
-          {/* Main pages 2-column & Utility pages */}
-          <div className="lg:col-span-4">
-            <h3 className="font-display text-base font-medium text-white/50">Main pages</h3>
-            <div className="mt-5 grid grid-cols-2 gap-x-8 gap-y-3.5 text-sm text-white/85">
-              <button
-                type="button"
-                onClick={() => onNavigate('top')}
-                className="text-left hover:text-[#7DE917] transition-colors cursor-pointer"
-              >
-                Home
-              </button>
-              <button
-                type="button"
-                onClick={onOpenContact}
-                className="text-left hover:text-[#7DE917] transition-colors cursor-pointer"
-              >
-                Contact
-              </button>
-              <button
-                type="button"
-                onClick={onOpenAbout}
-                className="text-left hover:text-[#7DE917] transition-colors cursor-pointer"
-              >
-                About
-              </button>
-              <button
-                type="button"
-                onClick={onOpenProjects}
-                className="text-left hover:text-[#7DE917] transition-colors cursor-pointer"
-              >
-                Portfolio
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('projects')}
-                className="text-left hover:text-[#7DE917] transition-colors cursor-pointer"
-              >
-                Featured Work
-              </button>
-              <button
-                type="button"
-                onClick={onOpenServices}
-                className="text-left hover:text-[#7DE917] transition-colors cursor-pointer"
-              >
-                Services
-              </button>
-              <button
-                type="button"
-                onClick={onOpenBlog}
-                className="text-left hover:text-[#7DE917] transition-colors cursor-pointer"
-              >
-                Blog
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('testimonials')}
-                className="text-left hover:text-[#7DE917] transition-colors cursor-pointer"
-              >
-                Testimonials
-              </button>
+          {/* Social Rows & Scroll to Top */}
+          <div className="lg:col-span-3 lg:border-l lg:border-white/[0.08] lg:pl-8 flex flex-col justify-between gap-6">
+            <div>
+              <h3 className="font-display text-sm font-medium text-white/45">
+                Profiles
+              </h3>
+              <div className="mt-3 divide-y divide-white/[0.08] border-b border-white/[0.08]">
+                {socialItems.map((social) => (
+                  <a
+                    key={social.name}
+                    href={safeExternalUrl(social.url)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex min-h-[44px] items-center justify-between py-2.5 text-sm font-medium text-white/85 transition-colors hover:text-[#7DE917] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7DE917]"
+                  >
+                    <span>{social.name}</span>
+                    <span className="inline-flex items-center gap-2 text-xs text-white/40 transition-colors group-hover:text-[#7DE917]">
+                      <span>{social.handle}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </span>
+                  </a>
+                ))}
+              </div>
             </div>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('top')}
+              className="group inline-flex min-h-[40px] w-fit items-center gap-2 text-xs font-semibold text-white/60 transition-colors hover:text-[#7DE917] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7DE917] cursor-pointer"
+            >
+              <span>Back to top</span>
+              <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/[0.12] transition-colors group-hover:border-[#7DE917] group-hover:bg-[#7DE917] group-hover:text-[#0B0C0F]">
+                <ArrowUp className="h-3.5 w-3.5" />
+              </span>
+            </button>
           </div>
+        </div>
 
-          <div className="lg:col-span-2">
-            <h3 className="font-display text-base font-medium text-white/50">Utility pages</h3>
-            <div className="mt-5 flex flex-col gap-3.5 text-sm text-white/85">
-              <button
-                type="button"
-                onClick={() => onOpenUtility('Design Style Guide')}
-                className="text-left hover:text-[#7DE917] transition-colors cursor-pointer"
-              >
-                Style guide
-              </button>
-              <button
-                type="button"
-                onClick={() => onOpenUtility('Release Changelog')}
-                className="text-left hover:text-[#7DE917] transition-colors cursor-pointer"
-              >
-                Changelog
-              </button>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Copyright Bottom Bar matching Screenshot 2 */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-t border-white/10 pt-8 text-xs text-white/60">
-          <button
-            type="button"
-            onClick={() => onNavigate('top')}
-            aria-label="Go to home"
-            className="inline-flex w-fit items-center rounded-xl p-0.5 hover:opacity-85 transition-opacity cursor-pointer"
-          >
-            <img
-              src="/assets/aistudio/image_59957de9.png"
-              alt="Brand Logo"
-              width={512}
-              height={475}
-              className="h-8 w-auto object-contain"
-            />
-          </button>
-
+        {/* 3. Quiet Copyright Strip */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-white/[0.08] pt-7 text-xs text-white/50">
           <div>
-            Copyright © {new Date().getFullYear()} {settings.fullName} | {settings.roleTitle}
+            Copyright © {new Date().getFullYear()} {settings.fullName}
           </div>
+          <div>{settings.roleTitle}</div>
         </div>
       </div>
     </footer>
