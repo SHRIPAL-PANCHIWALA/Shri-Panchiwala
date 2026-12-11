@@ -1,5 +1,6 @@
 import React, { Component, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { MotionConfig, motion, useScroll, useSpring } from 'motion/react';
+import { Analytics } from '@vercel/analytics/react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { AboutSection } from './components/AboutSection';
@@ -572,6 +573,7 @@ export default function App() {
         initialService={contactService}
         onClose={() => setContactOpen(false)}
       />
+      <Analytics />
       </div>
     </MotionConfig>
   );
