@@ -25,7 +25,7 @@ import {
   ServiceDetail,
   ShowcasePreview,
 } from './data/portfolioData';
-import type { SiteSettingsRecord } from './db/repository';
+import type { SiteSettingsRecord, TrustedCompanyRecord } from './db/repository';
 
 const ContactPage = lazy(() =>
   import('./components/ContactPage').then((m) => ({ default: m.ContactPage }))
@@ -174,6 +174,7 @@ export default function App() {
   );
   const [liveProjects, setLiveProjects] = useState<ProjectItem[]>(PROJECTS);
   const [livePosts, setLivePosts] = useState<BlogPost[]>(BLOG_POSTS);
+  const [liveTrustedCompanies, setLiveTrustedCompanies] = useState<TrustedCompanyRecord[]>([]);
   const liveProjectsRef = useRef<ProjectItem[]>(PROJECTS);
   const livePostsRef = useRef<BlogPost[]>(BLOG_POSTS);
 
@@ -222,8 +223,12 @@ export default function App() {
         settings?: SiteSettingsRecord;
         projects?: ProjectItem[];
         posts?: BlogPost[];
+        trustedCompanies?: TrustedCompanyRecord[];
       };
       if (data.settings) setSiteSettings(data.settings);
+      if (Array.isArray(data.trustedCompanies)) {
+        setLiveTrustedCompanies(data.trustedCompanies);
+      }
       const parsed = parseLocationRoute(window.location.pathname, window.location.hash);
       if (Array.isArray(data.projects) && data.projects.length > 0) {
         liveProjectsRef.current = data.projects;

@@ -8,6 +8,7 @@ import {
   newsletterSubscribers,
   projects,
   siteSettings,
+  trustedCompanies,
 } from './schema.ts';
 import {
   BLOG_POSTS,
@@ -16,6 +17,53 @@ import {
   SOCIAL_LINKS,
 } from '../data/portfolioData.ts';
 import type { BlogPost, CaseStudyMediaItem, ProjectItem } from '../data/portfolioData.ts';
+
+export interface TrustedCompanyRecord {
+  id: number;
+  name: string;
+  logoUrl: string;
+  websiteUrl: string;
+  category: string;
+  sortOrder: number;
+}
+
+const DEFAULT_TRUSTED_COMPANIES = [
+  {
+    name: 'Logoipsum',
+    logoUrl: '/src/assets/images/blog_design_tool_studio_1796320182393.jpg',
+    websiteUrl: 'https://logoipsum.com',
+    category: 'Enterprise SaaS',
+    sortOrder: 1,
+  },
+  {
+    name: 'FinScale',
+    logoUrl: '/src/assets/images/blog_figma_wireframes_flatlay_1796320182144.jpg',
+    websiteUrl: 'https://finscale.example',
+    category: 'Fintech',
+    sortOrder: 2,
+  },
+  {
+    name: 'CloudFlow University',
+    logoUrl: '/src/assets/images/blog_typography_desk_flatlay_1796320182341.jpg',
+    websiteUrl: 'https://cloudflow.example',
+    category: 'Education Platform',
+    sortOrder: 3,
+  },
+  {
+    name: 'ApexLabs',
+    logoUrl: '/src/assets/images/blog_ux_wireframe_sketching_1796320182906.jpg',
+    websiteUrl: 'https://apexlabs.example',
+    category: 'AI Infrastructure',
+    sortOrder: 4,
+  },
+  {
+    name: 'Synapse',
+    logoUrl: '/src/assets/images/blog_sprint_team_review_1796320183683.jpg',
+    websiteUrl: 'https://synapse.example',
+    category: 'Mobile App',
+    sortOrder: 5,
+  },
+];
 
 export interface SiteSettingsRecord {
   id?: number;
@@ -200,6 +248,15 @@ export async function ensureInitialSeedData(): Promise<void> {
               .onConflictDoNothing({ target: blogPosts.slug });
           }
         }
+
+        const [{ value: tcCount }] = await db
+          .select({ value: count() })
+          .from(trustedCompanies);
+        if (Number(tcCount) === 0) {
+          for (const tc of DEFAULT_TRUSTED_COMPANIES) {
+            await db.insert(trustedCompanies).values(tc).onConflictDoNothing();
+          }
+        }
       } catch (error) {
         seedPromise = null;
         throw error;
@@ -278,7 +335,7 @@ function mapDbBlogPost(
 export async function getPublicSiteBundle() {
   try {
     await ensureInitialSeedData();
-    const [settingsRows, projectRows, postRows] = await Promise.all([
+    const [settingsRows, projectRows, postRows, trustedRows] = await Promise.all([
       db.select().from(siteSettings).orderBy(asc(siteSettings.id)).limit(1),
       db.select().from(projects).orderBy(asc(projects.sortOrder), asc(projects.id)),
       db
@@ -286,6 +343,7 @@ export async function getPublicSiteBundle() {
         .from(blogPosts)
         .where(eq(blogPosts.published, true))
         .orderBy(desc(blogPosts.featured), asc(blogPosts.id)),
+      db.select().from(trustedCompanies).orderBy(asc(trustedCompanies.sortOrder), asc(trustedCompanies.id)),
     ]);
 
     const rawSettings = settingsRows[0] ?? DEFAULT_SITE_SETTINGS;
@@ -296,6 +354,7 @@ export async function getPublicSiteBundle() {
       },
       projects: projectRows.map(mapDbProject),
       posts: postRows.map(mapDbBlogPost),
+      trustedCompanies: trustedRows,
     };
   } catch (error) {
     console.error('Failed to load public site bundle:', error);
@@ -406,18 +465,26 @@ export async function addNewsletterSubscriber(email: string) {
 export async function getAdminOverview() {
   try {
     await ensureInitialSeedData();
-    const [settingsRows, projectRows, postRows, enquiryRows, subscriberRows, logRows] =
-      await Promise.all([
-        db.select().from(siteSettings).orderBy(asc(siteSettings.id)).limit(1),
-        db.select().from(projects).orderBy(asc(projects.sortOrder), asc(projects.id)),
-        db.select().from(blogPosts).orderBy(desc(blogPosts.id)),
-        db.select().from(enquiries).orderBy(desc(enquiries.createdAt)),
-        db
-          .select()
-          .from(newsletterSubscribers)
-          .orderBy(desc(newsletterSubscribers.createdAt)),
-        db.select().from(auditLogs).orderBy(desc(auditLogs.createdAt)).limit(40),
-      ]);
+    const [
+      settingsRows,
+      projectRows,
+      postRows,
+      enquiryRows,
+      subscriberRows,
+      logRows,
+      trustedRows,
+    ] = await Promise.all([
+      db.select().from(siteSettings).orderBy(asc(siteSettings.id)).limit(1),
+      db.select().from(projects).orderBy(asc(projects.sortOrder), asc(projects.id)),
+      db.select().from(blogPosts).orderBy(desc(blogPosts.id)),
+      db.select().from(enquiries).orderBy(desc(enquiries.createdAt)),
+      db
+        .select()
+        .from(newsletterSubscribers)
+        .orderBy(desc(newsletterSubscribers.createdAt)),
+      db.select().from(auditLogs).orderBy(desc(auditLogs.createdAt)).limit(40),
+      db.select().from(trustedCompanies).orderBy(asc(trustedCompanies.sortOrder), asc(trustedCompanies.id)),
+    ]);
 
     return {
       settings: settingsRows[0] ?? DEFAULT_SITE_SETTINGS,
@@ -426,6 +493,7 @@ export async function getAdminOverview() {
       enquiries: enquiryRows,
       subscribers: subscriberRows,
       auditLogs: logRows,
+      trustedCompanies: trustedRows,
     };
   } catch (error) {
     console.error('Failed to fetch admin dashboard data:', error);
@@ -753,5 +821,57 @@ export async function deleteEnquiryRecord(id: number) {
   } catch (error) {
     console.error('Failed to delete enquiry:', error);
     throw new Error('Failed to remove enquiry record.', { cause: error });
+  }
+}
+
+export async function getTrustedCompaniesRecord() {
+  try {
+    await ensureInitialSeedData();
+    const rows = await db
+      .select()
+      .from(trustedCompanies)
+      .orderBy(asc(trustedCompanies.sortOrder), asc(trustedCompanies.id));
+    return rows;
+  } catch (error) {
+    console.error('Failed to fetch trusted companies:', error);
+    return [];
+  }
+}
+
+export async function createTrustedCompanyRecord(input: {
+  name: string;
+  logoUrl: string;
+  websiteUrl?: string;
+  category?: string;
+  sortOrder?: number;
+}) {
+  try {
+    const inserted = await db
+      .insert(trustedCompanies)
+      .values({
+        name: input.name.trim(),
+        logoUrl: input.logoUrl.trim(),
+        websiteUrl: input.websiteUrl?.trim() || '',
+        category: input.category?.trim() || 'Partner',
+        sortOrder: input.sortOrder ?? 0,
+      })
+      .returning();
+    return inserted[0];
+  } catch (error) {
+    console.error('Failed to create trusted company:', error);
+    throw new Error('Failed to add trusted company.', { cause: error });
+  }
+}
+
+export async function deleteTrustedCompanyRecord(id: number) {
+  try {
+    const deleted = await db
+      .delete(trustedCompanies)
+      .where(eq(trustedCompanies.id, id))
+      .returning();
+    return deleted[0] ?? null;
+  } catch (error) {
+    console.error('Failed to delete trusted company:', error);
+    throw new Error('Failed to delete trusted company.', { cause: error });
   }
 }

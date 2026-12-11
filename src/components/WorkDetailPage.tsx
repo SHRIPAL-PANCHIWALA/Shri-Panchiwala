@@ -206,10 +206,7 @@ export function WorkDetailPage({
   const [lightboxFullScale, setLightboxFullScale] = useState(false);
 
   const heroWrapRef = useRef<HTMLDivElement | null>(null);
-  const { scrollYProgress } = useScroll({
-    target: heroWrapRef,
-    offset: ['start start', 'end start'],
-  });
+  const { scrollYProgress } = useScroll();
   const heroY = useTransform(scrollYProgress, [0, 1], [0, 26]);
 
   const activeProjects = projects.length > 0 ? projects : PROJECTS;

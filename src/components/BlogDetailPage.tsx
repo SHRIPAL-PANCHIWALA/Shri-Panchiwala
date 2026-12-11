@@ -45,10 +45,7 @@ export function BlogDetailPage({
   const isDesktopMotion = useIsDesktopMotion();
 
   const heroCoverRef = useRef<HTMLDivElement | null>(null);
-  const { scrollYProgress: coverProgress } = useScroll({
-    target: heroCoverRef,
-    offset: ['start end', 'end start'],
-  });
+  const { scrollYProgress: coverProgress } = useScroll();
   const coverScale = useTransform(coverProgress, [0, 0.5, 1], [1.06, 1, 1.05]);
   const coverY = useTransform(coverProgress, [0, 1], [-12, 16]);
 

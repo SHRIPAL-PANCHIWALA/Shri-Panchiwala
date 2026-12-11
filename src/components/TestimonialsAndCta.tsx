@@ -15,10 +15,7 @@ export function TestimonialsAndCta({ onOpenContact }: TestimonialsAndCtaProps) {
   const bannerRef = useRef<HTMLDivElement | null>(null);
   const isDesktopMotion = useIsDesktopMotion();
 
-  const { scrollYProgress } = useScroll({
-    target: bannerRef,
-    offset: ['start end', 'end start'],
-  });
+  const { scrollYProgress } = useScroll();
 
   const collageYLeft = useTransform(scrollYProgress, [0, 1], [20, -20]);
   const collageYRight = useTransform(scrollYProgress, [0, 1], [-16, 18]);

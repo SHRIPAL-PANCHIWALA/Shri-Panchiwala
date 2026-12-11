@@ -20,10 +20,7 @@ export function AboutSection({
   const sectionRef = useRef<HTMLElement | null>(null);
   const isDesktopMotion = useIsDesktopMotion();
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'end start'],
-  });
+  const { scrollYProgress } = useScroll();
 
   const photoRotate = useTransform(scrollYProgress, [0, 0.5, 1], [-5, -2.5, 0.5]);
   const photoY = useTransform(scrollYProgress, [0, 1], [20, -20]);

@@ -12,8 +12,10 @@ import {
   createBlogPostRecord,
   createContactEnquiry,
   createProjectRecord,
+  createTrustedCompanyRecord,
   deleteEnquiryRecord,
   deleteProjectRecord,
+  deleteTrustedCompanyRecord,
   getAdminOverview,
   getPublicSiteBundle,
   getSitemapSourceData,
@@ -333,6 +335,14 @@ const blogCreateSchema = z.object({
   pullQuote: z.string().min(10).max(400),
   seoTitle: z.string().max(140).optional(),
   seoDescription: z.string().max(260).optional(),
+});
+
+const trustedCompanyWriteSchema = z.object({
+  name: z.string().min(1).max(120),
+  logoUrl: safeImagePathSchema,
+  websiteUrl: z.string().max(300).optional().default(''),
+  category: z.string().max(80).optional().default('Partner'),
+  sortOrder: z.number().int().min(-1000).max(1000).optional().default(0),
 });
 
 const uploadSchema = z.object({
@@ -1079,6 +1089,73 @@ async function startServer() {
       } catch (error) {
         console.error('Enquiry deletion error:', error);
         res.status(500).json({ error: 'Failed to delete enquiry.' });
+      }
+    }
+  );
+
+  app.post(
+    '/api/admin/trusted-companies',
+    requireAdmin,
+    async (req: AuthRequest, res: Response) => {
+      const parsed = trustedCompanyWriteSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: 'Invalid trusted company payload.' });
+      }
+
+      try {
+        const created = await createTrustedCompanyRecord({
+          name: sanitizePlainText(parsed.data.name),
+          logoUrl: parsed.data.logoUrl.trim(),
+          websiteUrl: parsed.data.websiteUrl?.trim() || '',
+          category: sanitizePlainText(parsed.data.category || 'Partner'),
+          sortOrder: parsed.data.sortOrder ?? 0,
+        });
+
+        await writeAuditLog({
+          actorUid: req.dbUser?.uid,
+          actorEmail: req.dbUser?.email,
+          action: 'CREATE_TRUSTED_COMPANY',
+          targetResource: `trusted_companies/${created.id}`,
+          ipHash: hashClientIp(req.ip || 'unknown'),
+          details: created.name,
+        });
+
+        res.status(201).json(created);
+      } catch (error) {
+        console.error('Trusted company creation error:', error);
+        res.status(500).json({ error: 'Failed to add trusted company.' });
+      }
+    }
+  );
+
+  app.delete(
+    '/api/admin/trusted-companies/:id',
+    requireAdmin,
+    async (req: AuthRequest, res: Response) => {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ error: 'Invalid trusted company identifier.' });
+      }
+
+      try {
+        const deleted = await deleteTrustedCompanyRecord(id);
+        if (!deleted) {
+          return res.status(404).json({ error: 'Trusted company not found.' });
+        }
+
+        await writeAuditLog({
+          actorUid: req.dbUser?.uid,
+          actorEmail: req.dbUser?.email,
+          action: 'DELETE_TRUSTED_COMPANY',
+          targetResource: `trusted_companies/${id}`,
+          ipHash: hashClientIp(req.ip || 'unknown'),
+          details: deleted.name,
+        });
+
+        res.json({ deleted: true });
+      } catch (error) {
+        console.error('Trusted company deletion error:', error);
+        res.status(500).json({ error: 'Failed to remove trusted company.' });
       }
     }
   );

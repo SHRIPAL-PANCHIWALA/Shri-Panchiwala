@@ -25,15 +25,8 @@ export function HeroSection({
   const stripRef = useRef<HTMLDivElement | null>(null);
   const isDesktopMotion = useIsDesktopMotion();
 
-  const { scrollYProgress: heroScroll } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end start'],
-  });
-
-  const { scrollYProgress: stripScroll } = useScroll({
-    target: stripRef,
-    offset: ['start end', 'end start'],
-  });
+  const { scrollYProgress: heroScroll } = useScroll();
+  const { scrollYProgress: stripScroll } = useScroll();
 
   const cardY = useTransform(heroScroll, [0, 1], [0, 32]);
   const cardRotate = useTransform(heroScroll, [0, 1], [2.5, -1.5]);

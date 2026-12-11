@@ -47,10 +47,7 @@ export function BlogPage({
   const featuredRef = useRef<HTMLElement | null>(null);
   const latestSectionRef = useRef<HTMLElement | null>(null);
 
-  const { scrollYProgress: featuredScroll } = useScroll({
-    target: featuredRef,
-    offset: ['start end', 'end start'],
-  });
+  const { scrollYProgress: featuredScroll } = useScroll();
   const featuredImgScale = useTransform(featuredScroll, [0, 0.5, 1], [1.05, 1, 1.04]);
 
   const activePosts = posts.length > 0 ? posts : BLOG_POSTS;

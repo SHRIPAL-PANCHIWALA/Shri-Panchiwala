@@ -67,7 +67,7 @@ interface AdminDashboardPageProps {
   onNavigateHome: () => void;
 }
 
-type AdminTab = 'enquiries' | 'profile' | 'projects' | 'blog' | 'seo' | 'security';
+type AdminTab = 'enquiries' | 'profile' | 'projects' | 'blog' | 'trusted' | 'seo' | 'security';
 
 interface ProjectFormState {
   title: string;

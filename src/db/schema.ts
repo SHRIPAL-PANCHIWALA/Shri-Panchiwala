@@ -135,3 +135,13 @@ export const auditLogs = pgTable('audit_logs', {
   details: text('details').notNull().default(''),
   createdAt: timestamp('created_at').defaultNow(),
 });
+
+export const trustedCompanies = pgTable('trusted_companies', {
+  id: serial('id').primaryKey(),
+  name: text('name').notNull(),
+  logoUrl: text('logo_url').notNull(),
+  websiteUrl: text('website_url').notNull().default(''),
+  category: text('category').notNull().default('Partner'),
+  sortOrder: integer('sort_order').notNull().default(0),
+  createdAt: timestamp('created_at').defaultNow(),
+});

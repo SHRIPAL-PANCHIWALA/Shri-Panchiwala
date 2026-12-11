@@ -26,10 +26,7 @@ function ProjectCard({
 }) {
   const cardRef = useRef<HTMLElement | null>(null);
 
-  const { scrollYProgress } = useScroll({
-    target: cardRef,
-    offset: ['start end', 'end start'],
-  });
+  const { scrollYProgress } = useScroll();
 
   // Parallax motion for the tilted laptop/tablet inside each project frame (desktop only)
   const deviceY = useTransform(scrollYProgress, [0, 0.5, 1], [28, 0, -22]);

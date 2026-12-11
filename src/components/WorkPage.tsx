@@ -34,10 +34,7 @@ function WorkProjectCard({
   onSelectProject: (project: ProjectItem) => void;
 }) {
   const cardRef = useRef<HTMLElement | null>(null);
-  const { scrollYProgress } = useScroll({
-    target: cardRef,
-    offset: ['start end', 'end start'],
-  });
+  const { scrollYProgress } = useScroll();
   const deviceY = useTransform(scrollYProgress, [0, 0.5, 1], [14, 0, -14]);
 
   return (

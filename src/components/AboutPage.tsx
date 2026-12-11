@@ -225,53 +225,35 @@ export function AboutPage({
   const eduListRef = useRef<HTMLDivElement | null>(null);
   const bentoRef = useRef<HTMLElement | null>(null);
 
-  const { scrollYProgress: heroScroll } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end start'],
-  });
+  const { scrollYProgress: heroScroll } = useScroll();
   const heroPortraitY = useTransform(heroScroll, [0, 1], [0, 38]);
   const heroPortraitRotate = useTransform(heroScroll, [0, 1], [0, -2.8]);
   const heroTextY = useTransform(heroScroll, [0, 1], [0, -18]);
 
-  const { scrollYProgress: storyScroll } = useScroll({
-    target: storyRef,
-    offset: ['start end', 'end start'],
-  });
+  const { scrollYProgress: storyScroll } = useScroll();
   const badgeRotate = useTransform(storyScroll, [0, 1], [7, -4]);
   const badgeY = useTransform(storyScroll, [0, 1], [30, -28]);
   const workspaceRotate = useTransform(storyScroll, [0, 1], [-6, 3]);
   const workspaceY = useTransform(storyScroll, [0, 1], [32, -26]);
 
-  const { scrollYProgress: skillsScroll } = useScroll({
-    target: skillsRef,
-    offset: ['start end', 'end start'],
-  });
+  const { scrollYProgress: skillsScroll } = useScroll();
   const skillsTrackX = useTransform(skillsScroll, [0, 0.5, 1], [16, 0, -12]);
 
-  const { scrollYProgress: resumeScroll } = useScroll({
-    target: resumeListRef,
-    offset: ['start 0.8', 'end 0.45'],
-  });
+  const { scrollYProgress: resumeScroll } = useScroll();
   const resumeLineScale = useSpring(resumeScroll, {
     stiffness: 160,
     damping: 26,
     restDelta: 0.001,
   });
 
-  const { scrollYProgress: eduScroll } = useScroll({
-    target: eduListRef,
-    offset: ['start 0.82', 'end 0.5'],
-  });
+  const { scrollYProgress: eduScroll } = useScroll();
   const eduLineScale = useSpring(eduScroll, {
     stiffness: 160,
     damping: 26,
     restDelta: 0.001,
   });
 
-  const { scrollYProgress: bentoScroll } = useScroll({
-    target: bentoRef,
-    offset: ['start end', 'end start'],
-  });
+  const { scrollYProgress: bentoScroll } = useScroll();
   const bentoLeftY = useTransform(bentoScroll, [0, 1], [28, -28]);
   const bentoCenterY = useTransform(bentoScroll, [0, 1], [-16, 18]);
   const bentoCenterScale = useTransform(bentoScroll, [0, 0.5, 1], [0.96, 1.02, 0.98]);
@@ -673,99 +655,73 @@ export function AboutPage({
           </motion.div>
         </section>
 
-        {/* 4. My Career — Resume & Disciplines */}
+        {/* 4. My Career — Immersive Editorial Experience & Focus Matrix */}
         <section className="py-16 sm:py-24">
-          <motion.h2
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={MOBILE_SAFE_VIEWPORT}
-            transition={{ duration: 0.45 }}
-            className="text-center font-display text-4xl sm:text-[48px] font-medium tracking-[-0.03em] text-white"
-          >
-            <motion.span
-              animate={isDesktopMotion ? { scale: [1, 1.08, 1] } : undefined}
-              transition={{ repeat: Infinity, duration: 3.5, ease: 'easeInOut' }}
-              className="mr-2.5 inline-block"
-              aria-hidden="true"
-            >
-              🧠
-            </motion.span>
-            My career<span className="text-[#7DE917]">.</span>
-          </motion.h2>
-
-          {/* Practice Focus Block */}
-          <div className="mt-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start border-b border-white/[0.08] pb-16">
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={MOBILE_SAFE_VIEWPORT}
-              transition={{ duration: 0.45 }}
-              className="lg:col-span-4 lg:sticky lg:top-28"
-            >
-              <div className="text-2xl" aria-hidden="true">
-                📒
-              </div>
-              <h3 className="mt-2 font-display text-2xl font-medium text-white">
-                Experience &amp; Focus
-              </h3>
-              <p className="mt-2 max-w-[260px] text-sm leading-relaxed text-[#9CA2AF]">
-                Hands-on product design, brand systems, and UX research craft from {settings.location}.
-              </p>
-            </motion.div>
-
-            <div ref={resumeListRef} className="relative lg:col-span-8 pl-6 sm:pl-8 space-y-5">
-              {/* Background neutral track & scroll-driven orange progress bar */}
-              <div
-                aria-hidden="true"
-                className="absolute left-1.5 top-4 bottom-4 w-[2px] rounded-full bg-white/[0.08]"
-              />
-              <motion.div
-                aria-hidden="true"
-                style={{ scaleY: resumeLineScale }}
-                className="absolute left-1.5 top-4 bottom-4 w-[2px] origin-top rounded-full bg-gradient-to-b from-[#7DE917] via-[#A8F65E] to-white/40"
-              />
-
-              {EXPERIENCE_TRACKS.map((item, idx) => (
-                <motion.div
-                  key={item.org}
-                  initial={{ opacity: 0, y: 14 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={MOBILE_SAFE_VIEWPORT}
-                  transition={{ duration: 0.42, delay: idx * 0.05, ease: [0.22, 1, 0.36, 1] }}
-                  whileHover={isDesktopMotion ? { x: 6, y: -3 } : undefined}
-                  className="group relative rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 sm:p-7 shadow-[0_14px_38px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:border-[#7DE917]/50"
-                >
-                  {/* Timeline node dot */}
-                  <span
-                    aria-hidden="true"
-                    className="absolute -left-[25px] sm:-left-[33px] top-8 h-3 w-3 rounded-full border-2 border-[#0B0C0F] bg-white/30 shadow-xs transition-all duration-300 group-hover:scale-125 group-hover:bg-[#7DE917]"
-                  />
-
-                  <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/[0.07] pb-4">
-                    <div className="flex items-center gap-3.5">
-                      <PracticeMark type={item.badgeType} />
-                      <div>
-                        <div className="font-display text-base font-semibold text-white">
-                          {item.org}
-                        </div>
-                        <div className="text-xs font-medium text-white/55">
-                          {item.role}
-                        </div>
-                      </div>
-                    </div>
-                    <span className="rounded-full border border-white/[0.08] bg-[#1B1E25] px-3 py-1 text-[11px] font-medium text-white/65 tabular-nums transition-colors group-hover:border-[#7DE917]/40 group-hover:bg-[#7DE917]/15 group-hover:text-[#7DE917]">
-                      {item.period}
-                    </span>
-                  </div>
-                  <p className="mt-4 text-sm leading-relaxed text-[#9CA2AF]">
-                    {item.summary}
-                  </p>
-                </motion.div>
-              ))}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/[0.08] pb-10">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#7DE917]/30 bg-[#7DE917]/10 px-3 py-1 text-xs font-semibold text-[#7DE917]">
+                <span>🧠</span>
+                <span>Professional Timeline &amp; Expertise</span>
+              </span>
+              <h2 className="mt-3 font-display text-4xl sm:text-[52px] font-medium tracking-[-0.03em] text-white">
+                My career<span className="text-[#7DE917]">.</span>
+              </h2>
             </div>
+            <p className="max-w-[380px] text-sm sm:text-base leading-relaxed text-[#9CA2AF]">
+              Hands-on leadership across SaaS product design, UX research, and enterprise design systems from {settings.location}.
+            </p>
           </div>
 
+          <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {EXPERIENCE_TRACKS.map((item, idx) => (
+              <motion.div
+                key={item.org}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={MOBILE_SAFE_VIEWPORT}
+                transition={{ duration: 0.42, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={isDesktopMotion ? { y: -5, scale: 1.01 } : undefined}
+                className={`group relative rounded-[28px] border border-white/[0.08] bg-[#14161B] p-7 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.5)] transition-all duration-300 hover:border-[#7DE917]/50 ${
+                  idx === 0 ? 'lg:col-span-12 bg-gradient-to-r from-[#14161B] via-[#1B2118] to-[#14161B]' : 'lg:col-span-6'
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#7DE917]/35 bg-[#7DE917]/15 text-[#7DE917] shadow-sm">
+                      <PracticeMark type={item.badgeType} />
+                    </div>
+                    <div>
+                      <div className="font-display text-lg sm:text-xl font-bold text-white group-hover:text-[#7DE917] transition-colors">
+                        {item.org}
+                      </div>
+                      <div className="text-xs sm:text-sm font-semibold text-white/65">
+                        {item.role}
+                      </div>
+                    </div>
+                  </div>
+
+                  <span className="rounded-full border border-white/[0.1] bg-[#1B1E25] px-4 py-1.5 text-xs font-semibold text-white/80 tabular-nums shadow-xs">
+                    {item.period}
+                  </span>
+                </div>
+
+                <p className="mt-5 text-sm sm:text-base leading-[1.75] text-[#A1A6B3]">
+                  {item.summary}
+                </p>
+
+                <div className="mt-6 flex flex-wrap items-center gap-2 pt-4 border-t border-white/[0.06] text-xs font-medium text-white/55">
+                  <span className="text-[#7DE917] font-semibold">Focus:</span>
+                  <span className="rounded-md bg-[#1B1E25] px-2.5 py-1 text-white/80">Product Architecture</span>
+                  <span className="rounded-md bg-[#1B1E25] px-2.5 py-1 text-white/80">UX Systems</span>
+                  <span className="rounded-md bg-[#1B1E25] px-2.5 py-1 text-white/80">Design Leadership</span>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </section>
+
           {/* Core Capabilities Block */}
+        <section className="pb-16 sm:pb-24">
           <div className="mt-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <motion.div
               initial={{ opacity: 0, y: 14 }}
