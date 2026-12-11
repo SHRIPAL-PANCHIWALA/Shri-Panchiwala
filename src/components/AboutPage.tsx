@@ -81,28 +81,40 @@ const SKILLS_LIST = [
 
 const EXPERIENCE_TRACKS = [
   {
-    org: 'Shri Design Studio',
-    role: 'Independent Product Designer & UX Researcher',
-    period: '3+ Years · Ahmedabad, India',
+    org: 'ThynkCraft',
+    role: 'Co-Founder & Head of Product Design',
+    period: 'May 2025 – Present · Remote (Ahmedabad, India)',
     badgeType: 'studio' as const,
     summary:
-      'Designing end-to-end SaaS interfaces, scalable Figma component libraries, and conversion-ready Webflow builds for digital products across mobile and desktop.',
+      'Leading product strategy, UX research, brand identity, UI design, and interactive prototyping for early-stage products and client engagements. Run UX audits, backward analysis, and usability testing to spot friction and guide product direction. Partner with founders to move concepts from discovery through design systems and handoff-ready prototypes.',
+    focusAreas: ['Product Strategy', 'UX Research', 'Design Systems', 'Prototyping'],
   },
   {
-    org: 'Brand & Graphic Systems',
-    role: 'Brand Identity & Visual Designer',
-    period: 'Core Practice',
+    org: 'Naapbooks Limited (VizMan)',
+    role: 'Associate Designer',
+    period: 'Jul 2024 – Jun 2026 · Ahmedabad, India',
     badgeType: 'brand' as const,
     summary:
-      'Crafting memorable visual identities, typography systems, and launch assets that translate complex product value into clear customer narratives.',
+      'Drove end-to-end web and mobile UX/UI across enterprise, SaaS, POS, and legal-tech products while mentoring junior designers. Built Jalpaan POS (restaurant operations, ordering, KDS/KOT, inventory), E-Notary/Notarease (digital notarization flows, signing, portals), VizMan Suite (check-in, OCR, face verification, pass generation for enterprise & defence), plus Calorify and Valuation Management concepts. Maintained shared Figma component library and guided junior designers.',
+    focusAreas: ['Jalpaan POS', 'E-Notary / Notarease', 'VizMan Suite', 'Design Systems', 'Mentorship'],
   },
   {
-    org: 'UX Research & Discovery',
-    role: 'User Flows, Wireframing & Usability Testing',
-    period: 'Core Practice',
+    org: 'ARV Companies',
+    role: 'Jr. UI/UX Designer',
+    period: 'Nov 2023 – Jun 2024 · Hybrid (Ahmedabad, India)',
     badgeType: 'research' as const,
     summary:
-      'Conducting structured heuristic audits, user journey mapping, and iterative prototype testing to improve task completion and product adoption.',
+      'Designed user flows, wireframes, and high-fidelity Figma prototypes for mobile banking and e-commerce products. Partnered with PMs and developers to align interfaces with business goals, brand guidelines, and accessibility standards.',
+    focusAreas: ['Mobile Banking', 'E-Commerce', 'Wireframes', 'Figma Prototyping'],
+  },
+  {
+    org: 'Upwork (Freelance)',
+    role: 'User Experience Designer',
+    period: 'Jan 2023 – Jan 2024 · Remote',
+    badgeType: 'studio' as const,
+    summary:
+      'Delivered end-to-end UX work for independent clients across discovery, research, wireframing, and interactive prototyping. Conducted user interviews, surveys, usability tests, and competitor analysis to build personas, journey maps, and user flows.',
+    focusAreas: ['UX Discovery', 'User Interviews', 'Usability Testing', 'Journey Mapping'],
   },
 ];
 
@@ -711,9 +723,11 @@ export function AboutPage({
 
                 <div className="mt-6 flex flex-wrap items-center gap-2 pt-4 border-t border-white/[0.06] text-xs font-medium text-white/55">
                   <span className="text-[#7DE917] font-semibold">Focus:</span>
-                  <span className="rounded-md bg-[#1B1E25] px-2.5 py-1 text-white/80">Product Architecture</span>
-                  <span className="rounded-md bg-[#1B1E25] px-2.5 py-1 text-white/80">UX Systems</span>
-                  <span className="rounded-md bg-[#1B1E25] px-2.5 py-1 text-white/80">Design Leadership</span>
+                  {item.focusAreas?.map((tag) => (
+                    <span key={tag} className="rounded-md bg-[#1B1E25] px-2.5 py-1 text-white/80">
+                      {tag}
+                    </span>
+                  ))}
                 </div>
               </motion.div>
             ))}
