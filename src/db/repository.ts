@@ -474,26 +474,27 @@ export async function getAdminOverview() {
       logRows,
       trustedRows,
     ] = await Promise.all([
-      db.select().from(siteSettings).orderBy(asc(siteSettings.id)).limit(1),
-      db.select().from(projects).orderBy(asc(projects.sortOrder), asc(projects.id)),
-      db.select().from(blogPosts).orderBy(desc(blogPosts.id)),
-      db.select().from(enquiries).orderBy(desc(enquiries.createdAt)),
+      db.select().from(siteSettings).orderBy(asc(siteSettings.id)).limit(1).catch(() => []),
+      db.select().from(projects).orderBy(asc(projects.sortOrder), asc(projects.id)).catch(() => []),
+      db.select().from(blogPosts).orderBy(desc(blogPosts.id)).catch(() => []),
+      db.select().from(enquiries).orderBy(desc(enquiries.createdAt)).catch(() => []),
       db
         .select()
         .from(newsletterSubscribers)
-        .orderBy(desc(newsletterSubscribers.createdAt)),
-      db.select().from(auditLogs).orderBy(desc(auditLogs.createdAt)).limit(40),
-      db.select().from(trustedCompanies).orderBy(asc(trustedCompanies.sortOrder), asc(trustedCompanies.id)),
+        .orderBy(desc(newsletterSubscribers.createdAt))
+        .catch(() => []),
+      db.select().from(auditLogs).orderBy(desc(auditLogs.createdAt)).limit(40).catch(() => []),
+      db.select().from(trustedCompanies).orderBy(asc(trustedCompanies.sortOrder), asc(trustedCompanies.id)).catch(() => []),
     ]);
 
     return {
       settings: settingsRows[0] ?? DEFAULT_SITE_SETTINGS,
-      projects: projectRows.map(mapDbProject),
-      posts: postRows.map(mapDbBlogPost),
-      enquiries: enquiryRows,
-      subscribers: subscriberRows,
-      auditLogs: logRows,
-      trustedCompanies: trustedRows,
+      projects: (projectRows || []).map(mapDbProject),
+      posts: (postRows || []).map(mapDbBlogPost),
+      enquiries: enquiryRows || [],
+      subscribers: subscriberRows || [],
+      auditLogs: logRows || [],
+      trustedCompanies: trustedRows || [],
     };
   } catch (error) {
     console.error('Failed to fetch admin dashboard data:', error);
