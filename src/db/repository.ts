@@ -15,7 +15,7 @@ import {
   PROJECTS,
   SOCIAL_LINKS,
 } from '../data/portfolioData.ts';
-import type { BlogPost, ProjectItem } from '../data/portfolioData.ts';
+import type { BlogPost, CaseStudyMediaItem, ProjectItem } from '../data/portfolioData.ts';
 
 export interface SiteSettingsRecord {
   id?: number;
@@ -235,6 +235,9 @@ function mapDbProject(row: typeof projects.$inferSelect): ProjectItem & { dbId: 
     executionNotes: safeJsonParse<string[]>(row.executionNotesJson, []),
     resultsSummary: row.resultsSummary,
     resultHighlights: safeJsonParse<string[]>(row.resultHighlightsJson, []),
+    coverImage: row.coverImage || '',
+    caseStudyImages: safeJsonParse<CaseStudyMediaItem[]>(row.caseStudyImagesJson, []),
+    liveUrl: row.liveUrl || '',
   };
 }
 
@@ -312,6 +315,8 @@ export async function getSitemapSourceData() {
       .select({
         slug: projects.slug,
         title: projects.title,
+        coverImage: projects.coverImage,
+        caseStudyImagesJson: projects.caseStudyImagesJson,
         createdAt: projects.createdAt,
       })
       .from(projects)
@@ -331,7 +336,15 @@ export async function getSitemapSourceData() {
 
   return {
     settingsUpdatedAt: settingsRows[0]?.updatedAt ?? null,
-    projects: projectRows,
+    projects: projectRows.map((p) => {
+      const media = safeJsonParse<CaseStudyMediaItem[]>(p.caseStudyImagesJson, []);
+      return {
+        slug: p.slug,
+        title: p.title,
+        coverImage: p.coverImage || media[0]?.url || undefined,
+        createdAt: p.createdAt,
+      };
+    }),
     posts: postRows,
   };
 }
@@ -444,7 +457,7 @@ export async function updateSiteSettingsRecord(data: Partial<SiteSettingsRecord>
   }
 }
 
-export async function createProjectRecord(input: {
+export interface ProjectWriteInput {
   title: string;
   quarter: string;
   category: 'Fintech' | 'SaaS' | 'Agency' | 'Mobile';
@@ -454,14 +467,60 @@ export async function createProjectRecord(input: {
   role: string;
   icon?: string;
   accentColor?: string;
+  fontName?: string;
   featured?: boolean;
-}) {
+  headlineMockup?: string;
+  sublineMockup?: string;
+  deliverables?: string[];
+  outcomes?: { label: string; value: string }[];
+  challenge?: string;
+  solution?: string;
+  overviewPoints?: string[];
+  executionNotes?: string[];
+  resultsSummary?: string;
+  resultHighlights?: string[];
+  coverImage?: string;
+  caseStudyImages?: CaseStudyMediaItem[];
+  liveUrl?: string;
+}
+
+export async function createProjectRecord(input: ProjectWriteInput) {
   try {
     const slugBase = input.title
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '');
     const slug = `${slugBase || 'project'}-${Date.now().toString(36).slice(-4)}`;
+
+    const deliverables =
+      input.deliverables && input.deliverables.length > 0
+        ? input.deliverables
+        : ['UX Research', 'Brand & UI Design', 'Design System'];
+    const outcomes =
+      input.outcomes && input.outcomes.length > 0
+        ? input.outcomes
+        : [
+            { label: 'Adoption Lift', value: '+42%' },
+            { label: 'Core Vitals', value: '99 / 100' },
+            { label: 'Timeline', value: '4 Weeks' },
+          ];
+    const overviewPoints =
+      input.overviewPoints && input.overviewPoints.length > 0
+        ? input.overviewPoints
+        : [
+            'Mapped end-to-end user journeys and primary task friction points.',
+            'Created responsive design system tokens ready for engineering handoff.',
+          ];
+    const executionNotes =
+      input.executionNotes && input.executionNotes.length > 0
+        ? input.executionNotes
+        : [
+            'Paired editorial typography with crisp interactive states across mobile and desktop.',
+          ];
+    const resultHighlights =
+      input.resultHighlights && input.resultHighlights.length > 0
+        ? input.resultHighlights
+        : ['Clean modular architecture ready for iterative scaling.'];
 
     const created = await db
       .insert(projects)
@@ -472,41 +531,31 @@ export async function createProjectRecord(input: {
         category: input.category,
         summary: input.summary,
         tagline: input.tagline,
-        headlineMockup: input.title,
-        sublineMockup: input.summary,
+        headlineMockup: input.headlineMockup || input.title,
+        sublineMockup: input.sublineMockup || input.summary,
         backdropType: 'invstor',
         featured: Boolean(input.featured),
         icon: input.icon || '✨',
         accentColor: input.accentColor || '#7DE917',
-        fontName: 'Onest Display',
+        fontName: input.fontName || 'Plus Jakarta Sans',
         client: input.client,
         role: input.role,
-        deliverablesJson: JSON.stringify([
-          'UX Research',
-          'Brand & UI Design',
-          'Design System',
-        ]),
-        outcomesJson: JSON.stringify([
-          { label: 'Adoption Lift', value: '+42%' },
-          { label: 'Core Vitals', value: '99 / 100' },
-          { label: 'Timeline', value: '4 Weeks' },
-        ]),
-        challenge: input.summary,
+        deliverablesJson: JSON.stringify(deliverables),
+        outcomesJson: JSON.stringify(outcomes),
+        challenge: input.challenge || input.summary,
         solution:
+          input.solution ||
           'Structured information architecture, modular Figma components, and high-trust visual craft tailored to user outcomes.',
-        overviewPointsJson: JSON.stringify([
-          'Mapped end-to-end user journeys and primary task friction points.',
-          'Created responsive design system tokens ready for engineering handoff.',
-        ]),
-        executionNotesJson: JSON.stringify([
-          'Paired editorial typography with crisp interactive states across mobile and desktop.',
-        ]),
+        overviewPointsJson: JSON.stringify(overviewPoints),
+        executionNotesJson: JSON.stringify(executionNotes),
         resultsSummary:
+          input.resultsSummary ||
           'Delivered a clean, conversion-ready product experience backed by user validation.',
-        resultHighlightsJson: JSON.stringify([
-          'Clean modular architecture ready for iterative scaling.',
-        ]),
-        sortOrder: 99,
+        resultHighlightsJson: JSON.stringify(resultHighlights),
+        coverImage: input.coverImage || '',
+        caseStudyImagesJson: JSON.stringify(input.caseStudyImages || []),
+        liveUrl: input.liveUrl || '',
+        sortOrder: 0,
       })
       .returning();
 
@@ -514,6 +563,72 @@ export async function createProjectRecord(input: {
   } catch (error) {
     console.error('Failed to create project:', error);
     throw new Error('Failed to create portfolio project.', { cause: error });
+  }
+}
+
+export async function updateProjectRecord(dbId: number, input: ProjectWriteInput) {
+  try {
+    const existingRows = await db
+      .select()
+      .from(projects)
+      .where(eq(projects.id, dbId))
+      .limit(1);
+    const existing = existingRows[0];
+    if (!existing) return null;
+
+    const updated = await db
+      .update(projects)
+      .set({
+        title: input.title,
+        quarter: input.quarter,
+        category: input.category,
+        summary: input.summary,
+        tagline: input.tagline,
+        headlineMockup: input.headlineMockup ?? existing.headlineMockup,
+        sublineMockup: input.sublineMockup ?? existing.sublineMockup,
+        featured: Boolean(input.featured),
+        icon: input.icon || existing.icon,
+        accentColor: input.accentColor || existing.accentColor,
+        fontName: input.fontName || existing.fontName,
+        client: input.client,
+        role: input.role,
+        deliverablesJson:
+          input.deliverables !== undefined
+            ? JSON.stringify(input.deliverables)
+            : existing.deliverablesJson,
+        outcomesJson:
+          input.outcomes !== undefined
+            ? JSON.stringify(input.outcomes)
+            : existing.outcomesJson,
+        challenge: input.challenge ?? existing.challenge,
+        solution: input.solution ?? existing.solution,
+        overviewPointsJson:
+          input.overviewPoints !== undefined
+            ? JSON.stringify(input.overviewPoints)
+            : existing.overviewPointsJson,
+        executionNotesJson:
+          input.executionNotes !== undefined
+            ? JSON.stringify(input.executionNotes)
+            : existing.executionNotesJson,
+        resultsSummary: input.resultsSummary ?? existing.resultsSummary,
+        resultHighlightsJson:
+          input.resultHighlights !== undefined
+            ? JSON.stringify(input.resultHighlights)
+            : existing.resultHighlightsJson,
+        coverImage: input.coverImage !== undefined ? input.coverImage : existing.coverImage,
+        caseStudyImagesJson:
+          input.caseStudyImages !== undefined
+            ? JSON.stringify(input.caseStudyImages)
+            : existing.caseStudyImagesJson,
+        liveUrl: input.liveUrl !== undefined ? input.liveUrl : existing.liveUrl,
+      })
+      .where(eq(projects.id, dbId))
+      .returning();
+
+    return updated[0] ? mapDbProject(updated[0]) : null;
+  } catch (error) {
+    console.error('Failed to update project:', error);
+    throw new Error('Failed to update portfolio project.', { cause: error });
   }
 }
 

@@ -65,6 +65,9 @@ export const projects = pgTable('projects', {
   executionNotesJson: text('execution_notes_json').notNull(),
   resultsSummary: text('results_summary').notNull(),
   resultHighlightsJson: text('result_highlights_json').notNull(),
+  coverImage: text('cover_image').notNull().default(''),
+  caseStudyImagesJson: text('case_study_images_json').notNull().default('[]'),
+  liveUrl: text('live_url').notNull().default(''),
   sortOrder: integer('sort_order').notNull().default(0),
   createdAt: timestamp('created_at').defaultNow(),
 });

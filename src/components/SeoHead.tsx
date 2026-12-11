@@ -111,10 +111,14 @@ export function SeoHead({
       robots = 'noindex, nofollow, noarchive';
     }
 
+    const customProjectImage =
+      activePage === 'work-detail' && detailProject
+        ? detailProject.coverImage?.trim() || detailProject.caseStudyImages?.[0]?.url
+        : undefined;
     const shareImagePath =
       activePage === 'blog-detail' && detailPost
         ? detailPost.image
-        : '/src/assets/images/john_carter_portrait_1796313607221.jpg';
+        : customProjectImage || '/src/assets/images/john_carter_portrait_1796313607221.jpg';
     const shareImageUrl = shareImagePath.startsWith('http')
       ? shareImagePath
       : `${origin}${shareImagePath}`;
@@ -290,12 +294,21 @@ export function SeoHead({
     }
 
     if (activePage === 'work-detail' && detailProject) {
+      const workImage =
+        detailProject.coverImage?.trim() || detailProject.caseStudyImages?.[0]?.url;
       graph.push({
         '@type': 'CreativeWork',
         name: detailProject.title,
         headline: detailProject.tagline,
         description: detailProject.summary,
         genre: detailProject.category,
+        ...(workImage
+          ? {
+              image: workImage.startsWith('http')
+                ? workImage
+                : `${origin}${workImage}`,
+            }
+          : {}),
         creator: { '@id': `${origin}/#person` },
         url: canonicalUrl,
       });

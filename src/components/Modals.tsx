@@ -195,9 +195,11 @@ export function CaseStudyModal({
 }
 
 export function AllProjectsModal({
+  projects = PROJECTS,
   onClose,
   onSelectProject,
 }: {
+  projects?: ProjectItem[];
   onClose: () => void;
   onSelectProject: (p: ProjectItem) => void;
 }) {
@@ -210,8 +212,9 @@ export function AllProjectsModal({
     'Mobile',
   ];
 
+  const sourceProjects = projects.length > 0 ? projects : PROJECTS;
   const filtered =
-    filter === 'All' ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
+    filter === 'All' ? sourceProjects : sourceProjects.filter((p) => p.category === filter);
 
   return (
     <ModalShell onClose={onClose} maxWidth="max-w-[920px]">

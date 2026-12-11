@@ -5,6 +5,7 @@ import { ASSETS, BLOG_POSTS, PROJECTS } from '../data/portfolioData.ts';
 export interface SitemapProjectInput {
   slug: string;
   title: string;
+  coverImage?: string;
   createdAt?: Date | string | null;
 }
 
@@ -134,13 +135,16 @@ export function buildSitemapArtifacts(input: SitemapBuildInput): SitemapGenerati
     { loc: `${baseUrl}/contact`, lastmod: siteLastMod, changefreq: 'monthly', priority: '0.85' },
   ];
 
-  const caseStudyRoutes = uniqueProjects.map((project) => ({
-    loc: `${baseUrl}/work/${encodeURIComponent(project.slug.trim())}`,
-    lastmod: formatIsoDate(project.createdAt, siteLastMod),
-    changefreq: 'monthly',
-    priority: '0.8',
-    images: undefined as Array<{ loc: string; title: string }> | undefined,
-  }));
+  const caseStudyRoutes = uniqueProjects.map((project) => {
+    const imgUrl = normalizeImageUrl(baseUrl, project.coverImage);
+    return {
+      loc: `${baseUrl}/work/${encodeURIComponent(project.slug.trim())}`,
+      lastmod: formatIsoDate(project.createdAt, siteLastMod),
+      changefreq: 'monthly',
+      priority: '0.8',
+      images: imgUrl ? [{ loc: imgUrl, title: project.title }] : undefined,
+    };
+  });
 
   const blogPostRoutes = uniquePosts.map((post) => {
     const imgUrl = normalizeImageUrl(baseUrl, post.image);

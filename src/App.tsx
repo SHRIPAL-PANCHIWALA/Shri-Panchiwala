@@ -537,6 +537,7 @@ export default function App() {
 
       {allProjectsOpen && (
         <AllProjectsModal
+          projects={liveProjects}
           onClose={() => setAllProjectsOpen(false)}
           onSelectProject={(p) => {
             setAllProjectsOpen(false);

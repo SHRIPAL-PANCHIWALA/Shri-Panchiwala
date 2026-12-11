@@ -20,6 +20,7 @@ import {
   hashClientIp,
   toggleBlogPublishedRecord,
   updateEnquiryStatusRecord,
+  updateProjectRecord,
   updateSiteSettingsRecord,
 } from './src/db/repository.ts';
 import { writeAuditLog } from './src/db/users.ts';
@@ -32,6 +33,52 @@ import { AuthRequest, requireAdmin } from './src/middleware/auth.ts';
 const PORT = Number(process.env.PORT || 3000);
 const isProduction = process.env.NODE_ENV === 'production';
 const UPLOAD_DIR = path.resolve(process.cwd(), 'public/uploads');
+const UPLOAD_TMP_DIR = path.resolve(process.cwd(), '.upload-tmp');
+const MAX_CASE_MEDIA_BYTES = 100 * 1024 * 1024; // 100 MB
+const MEDIA_CHUNK_SIZE = 5 * 1024 * 1024; // 5 MB binary chunks (under Cloud Run 32 MiB request cap)
+
+interface ChunkUploadSession {
+  uploadId: string;
+  uid: string;
+  filename: string;
+  totalSize: number;
+  bytesReceived: number;
+  nextChunkIndex: number;
+  tempPath: string;
+  createdAt: number;
+}
+
+const uploadSessions = new Map<string, ChunkUploadSession>();
+
+function cleanupExpiredUploadSessions(maxAgeMs = 30 * 60 * 1000) {
+  const now = Date.now();
+  for (const [id, session] of uploadSessions.entries()) {
+    if (now - session.createdAt > maxAgeMs) {
+      uploadSessions.delete(id);
+      try {
+        if (fs.existsSync(session.tempPath)) {
+          fs.unlinkSync(session.tempPath);
+        }
+      } catch {
+        // Ignore cleanup errors for expired temp files
+      }
+    }
+  }
+  try {
+    if (fs.existsSync(UPLOAD_TMP_DIR)) {
+      for (const entry of fs.readdirSync(UPLOAD_TMP_DIR)) {
+        const fullPath = path.resolve(UPLOAD_TMP_DIR, entry);
+        if (!fullPath.startsWith(UPLOAD_TMP_DIR + path.sep)) continue;
+        const stat = fs.statSync(fullPath);
+        if (now - stat.mtimeMs > maxAgeMs) {
+          fs.unlinkSync(fullPath);
+        }
+      }
+    }
+  } catch {
+    // Ignore stale temp cleanup errors
+  }
+}
 
 function sanitizePlainText(value: string): string {
   return value
@@ -81,7 +128,7 @@ async function syncStaticSitemapsInBackground(req: Request): Promise<void> {
   }
 }
 
-function detectImageType(buffer: Buffer): 'png' | 'jpg' | 'webp' | null {
+function detectImageType(buffer: Buffer): 'png' | 'jpg' | 'webp' | 'gif' | null {
   if (buffer.length < 12) return null;
   const isPng =
     buffer[0] === 0x89 &&
@@ -97,6 +144,9 @@ function detectImageType(buffer: Buffer): 'png' | 'jpg' | 'webp' | null {
     buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
     buffer.subarray(8, 12).toString('ascii') === 'WEBP';
   if (isWebp) return 'webp';
+
+  const header6 = buffer.subarray(0, 6).toString('ascii');
+  if (header6 === 'GIF87a' || header6 === 'GIF89a') return 'gif';
 
   return null;
 }
@@ -204,20 +254,73 @@ const settingsSchema = z.object({
     .optional(),
 });
 
-const projectCreateSchema = z.object({
+const safeImagePathSchema = z
+  .string()
+  .trim()
+  .max(400)
+  .refine(
+    (val) =>
+      val === '' ||
+      val.startsWith('/uploads/') ||
+      val.startsWith('/src/assets/') ||
+      val.startsWith('/assets/') ||
+      /^https:\/\/.+/i.test(val),
+    { message: 'Image must be an approved upload or HTTPS URL.' }
+  );
+
+const caseStudyMediaSchema = z.object({
+  url: safeImagePathSchema.refine((v) => v.length > 0, {
+    message: 'Image URL is required.',
+  }),
+  caption: z.string().max(240).optional().default(''),
+  width: z.number().int().min(0).max(50000).optional(),
+  height: z.number().int().min(0).max(250000).optional(),
+  sizeBytes: z.number().int().min(0).max(MAX_CASE_MEDIA_BYTES).optional(),
+});
+
+const projectWriteSchema = z.object({
   title: z.string().min(2).max(120),
-  quarter: z.string().min(2).max(30),
+  quarter: z.string().min(2).max(40),
   category: z.enum(['Fintech', 'SaaS', 'Agency', 'Mobile']),
-  summary: z.string().min(10).max(500),
-  tagline: z.string().min(2).max(120),
+  summary: z.string().min(10).max(800),
+  tagline: z.string().min(2).max(140),
   client: z.string().min(2).max(120),
   role: z.string().min(2).max(120),
-  icon: z.string().max(8).optional(),
+  icon: z.string().max(12).optional(),
   accentColor: z
     .string()
     .regex(/^#[0-9A-Fa-f]{6}$/)
     .optional(),
+  fontName: z.string().max(80).optional(),
   featured: z.boolean().optional(),
+  headlineMockup: z.string().max(200).optional(),
+  sublineMockup: z.string().max(300).optional(),
+  deliverables: z.array(z.string().min(1).max(80)).max(20).optional(),
+  outcomes: z
+    .array(
+      z.object({
+        label: z.string().min(1).max(60),
+        value: z.string().min(1).max(40),
+      })
+    )
+    .max(8)
+    .optional(),
+  challenge: z.string().max(2000).optional(),
+  solution: z.string().max(2000).optional(),
+  overviewPoints: z.array(z.string().min(1).max(350)).max(20).optional(),
+  executionNotes: z.array(z.string().min(1).max(600)).max(20).optional(),
+  resultsSummary: z.string().max(1500).optional(),
+  resultHighlights: z.array(z.string().min(1).max(350)).max(20).optional(),
+  coverImage: safeImagePathSchema.optional(),
+  caseStudyImages: z.array(caseStudyMediaSchema).max(40).optional(),
+  liveUrl: z
+    .string()
+    .trim()
+    .max(300)
+    .refine((val) => val === '' || /^https?:\/\/.+/i.test(val), {
+      message: 'Live URL must start with http:// or https://',
+    })
+    .optional(),
 });
 
 const blogCreateSchema = z.object({
@@ -235,6 +338,18 @@ const blogCreateSchema = z.object({
 const uploadSchema = z.object({
   filename: z.string().min(1).max(120),
   dataUrl: z.string().min(20).max(3_200_000),
+});
+
+const mediaInitSchema = z.object({
+  filename: z.string().min(1).max(180),
+  mimeType: z.enum([
+    'image/png',
+    'image/jpeg',
+    'image/jpg',
+    'image/webp',
+    'image/gif',
+  ]),
+  totalSize: z.number().int().min(12).max(MAX_CASE_MEDIA_BYTES),
 });
 
 async function startServer() {
@@ -295,13 +410,19 @@ async function startServer() {
     })
   );
 
+  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+  fs.mkdirSync(UPLOAD_TMP_DIR, { recursive: true });
+  cleanupExpiredUploadSessions();
+  setInterval(() => cleanupExpiredUploadSessions(), 10 * 60 * 1000).unref();
+
   app.use(express.json({ limit: '3mb' }));
 
   const globalApiLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 180,
+    max: 240,
     standardHeaders: true,
     legacyHeaders: false,
+    skip: (req) => req.path.startsWith('/admin/media/'),
     message: { error: 'Too many requests. Please wait a few minutes and try again.' },
   });
 
@@ -317,11 +438,22 @@ async function startServer() {
 
   const adminLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 40,
+    max: 120,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: (req) => req.path.startsWith('/media/'),
+    message: {
+      error: 'Too many authentication attempts. Please try again later.',
+    },
+  });
+
+  const mediaUploadLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 600,
     standardHeaders: true,
     legacyHeaders: false,
     message: {
-      error: 'Too many authentication attempts. Please try again later.',
+      error: 'Too many media upload requests. Please wait a moment and retry.',
     },
   });
 
@@ -334,6 +466,7 @@ async function startServer() {
   app.use('/api/', globalApiLimiter);
   app.use('/api/auth', adminLimiter);
   app.use('/api/admin', adminLimiter);
+  app.use('/api/admin/media', mediaUploadLimiter);
 
   // Dynamic robots.txt for Google, Bing, and AI Search Engine (GEO/AEO) discovery
   app.get('/robots.txt', (req: Request, res: Response) => {
@@ -658,25 +791,75 @@ async function startServer() {
     }
   });
 
+  function buildSanitizedProjectInput(parsedData: z.infer<typeof projectWriteSchema>) {
+    return {
+      title: sanitizePlainText(parsedData.title),
+      quarter: sanitizePlainText(parsedData.quarter),
+      category: parsedData.category,
+      summary: sanitizePlainText(parsedData.summary),
+      tagline: sanitizePlainText(parsedData.tagline),
+      client: sanitizePlainText(parsedData.client),
+      role: sanitizePlainText(parsedData.role),
+      icon: parsedData.icon ? sanitizePlainText(parsedData.icon) : undefined,
+      accentColor: parsedData.accentColor,
+      fontName: parsedData.fontName ? sanitizePlainText(parsedData.fontName) : undefined,
+      featured: parsedData.featured,
+      headlineMockup: parsedData.headlineMockup
+        ? sanitizePlainText(parsedData.headlineMockup)
+        : undefined,
+      sublineMockup: parsedData.sublineMockup
+        ? sanitizePlainText(parsedData.sublineMockup)
+        : undefined,
+      deliverables: parsedData.deliverables
+        ?.map((d) => sanitizePlainText(d))
+        .filter(Boolean),
+      outcomes: parsedData.outcomes
+        ?.map((o) => ({
+          label: sanitizePlainText(o.label),
+          value: sanitizePlainText(o.value),
+        }))
+        .filter((o) => o.label && o.value),
+      challenge:
+        parsedData.challenge !== undefined
+          ? sanitizePlainText(parsedData.challenge)
+          : undefined,
+      solution:
+        parsedData.solution !== undefined
+          ? sanitizePlainText(parsedData.solution)
+          : undefined,
+      overviewPoints: parsedData.overviewPoints
+        ?.map((pt) => sanitizePlainText(pt))
+        .filter(Boolean),
+      executionNotes: parsedData.executionNotes
+        ?.map((note) => sanitizePlainText(note))
+        .filter(Boolean),
+      resultsSummary:
+        parsedData.resultsSummary !== undefined
+          ? sanitizePlainText(parsedData.resultsSummary)
+          : undefined,
+      resultHighlights: parsedData.resultHighlights
+        ?.map((h) => sanitizePlainText(h))
+        .filter(Boolean),
+      coverImage: parsedData.coverImage !== undefined ? parsedData.coverImage.trim() : undefined,
+      caseStudyImages: parsedData.caseStudyImages?.map((media) => ({
+        url: media.url.trim(),
+        caption: media.caption ? sanitizePlainText(media.caption) : '',
+        width: media.width,
+        height: media.height,
+        sizeBytes: media.sizeBytes,
+      })),
+      liveUrl: parsedData.liveUrl !== undefined ? parsedData.liveUrl.trim() : undefined,
+    };
+  }
+
   app.post('/api/admin/projects', requireAdmin, async (req: AuthRequest, res: Response) => {
-    const parsed = projectCreateSchema.safeParse(req.body);
+    const parsed = projectWriteSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ error: 'Invalid project payload.' });
     }
 
     try {
-      const created = await createProjectRecord({
-        title: sanitizePlainText(parsed.data.title),
-        quarter: sanitizePlainText(parsed.data.quarter),
-        category: parsed.data.category,
-        summary: sanitizePlainText(parsed.data.summary),
-        tagline: sanitizePlainText(parsed.data.tagline),
-        client: sanitizePlainText(parsed.data.client),
-        role: sanitizePlainText(parsed.data.role),
-        icon: parsed.data.icon ? sanitizePlainText(parsed.data.icon) : undefined,
-        accentColor: parsed.data.accentColor,
-        featured: parsed.data.featured,
-      });
+      const created = await createProjectRecord(buildSanitizedProjectInput(parsed.data));
 
       await writeAuditLog({
         actorUid: req.dbUser?.uid,
@@ -693,6 +876,42 @@ async function startServer() {
       res.status(500).json({ error: 'Failed to create project.' });
     }
   });
+
+  app.put(
+    '/api/admin/projects/:id',
+    requireAdmin,
+    async (req: AuthRequest, res: Response) => {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ error: 'Invalid project identifier.' });
+      }
+      const parsed = projectWriteSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: 'Invalid project update payload.' });
+      }
+
+      try {
+        const updated = await updateProjectRecord(id, buildSanitizedProjectInput(parsed.data));
+        if (!updated) {
+          return res.status(404).json({ error: 'Project not found.' });
+        }
+
+        await writeAuditLog({
+          actorUid: req.dbUser?.uid,
+          actorEmail: req.dbUser?.email,
+          action: 'UPDATE_PROJECT',
+          targetResource: `projects/${updated.id}`,
+          ipHash: hashClientIp(req.ip || 'unknown'),
+          details: updated.title,
+        });
+        void syncStaticSitemapsInBackground(req);
+        res.json(updated);
+      } catch (error) {
+        console.error('Project update error:', error);
+        res.status(500).json({ error: 'Failed to update project.' });
+      }
+    }
+  );
 
   app.delete(
     '/api/admin/projects/:id',
@@ -864,6 +1083,221 @@ async function startServer() {
     }
   );
 
+  // Chunked Binary Case Study Media Upload (up to 100 MB per file, magic-byte verified)
+  app.post(
+    '/api/admin/media/init',
+    requireAdmin,
+    (req: AuthRequest, res: Response) => {
+      const parsed = mediaInitSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({
+          error:
+            'Only PNG, JPEG, WEBP, or GIF images up to 100 MB are permitted.',
+        });
+      }
+
+      const uploadId = crypto.randomUUID();
+      const tempPath = path.resolve(UPLOAD_TMP_DIR, `${uploadId}.part`);
+      if (!tempPath.startsWith(UPLOAD_TMP_DIR + path.sep)) {
+        return res.status(400).json({ error: 'Invalid upload storage path.' });
+      }
+
+      try {
+        fs.mkdirSync(UPLOAD_TMP_DIR, { recursive: true });
+        fs.writeFileSync(tempPath, Buffer.alloc(0));
+
+        uploadSessions.set(uploadId, {
+          uploadId,
+          uid: req.dbUser?.uid || '',
+          filename: sanitizePlainText(parsed.data.filename),
+          totalSize: parsed.data.totalSize,
+          bytesReceived: 0,
+          nextChunkIndex: 0,
+          tempPath,
+          createdAt: Date.now(),
+        });
+
+        res.status(201).json({
+          uploadId,
+          chunkSize: MEDIA_CHUNK_SIZE,
+          maxBytes: MAX_CASE_MEDIA_BYTES,
+        });
+      } catch (error) {
+        console.error('Upload session init failed:', error);
+        res.status(500).json({ error: 'Unable to initialize upload session.' });
+      }
+    }
+  );
+
+  app.post(
+    '/api/admin/media/chunk/:uploadId',
+    requireAdmin,
+    express.raw({ type: 'application/octet-stream', limit: '7mb' }),
+    (req: AuthRequest, res: Response) => {
+      const idCheck = z.string().uuid().safeParse(req.params.uploadId);
+      if (!idCheck.success) {
+        return res.status(400).json({ error: 'Invalid upload session identifier.' });
+      }
+
+      const session = uploadSessions.get(idCheck.data);
+      if (!session || session.uid !== (req.dbUser?.uid || '')) {
+        return res.status(404).json({ error: 'Upload session expired or not found.' });
+      }
+
+      const chunkIndexHeader = req.headers['x-chunk-index'];
+      const chunkIndex = Number(
+        Array.isArray(chunkIndexHeader) ? chunkIndexHeader[0] : chunkIndexHeader
+      );
+      if (!Number.isInteger(chunkIndex) || chunkIndex !== session.nextChunkIndex) {
+        return res.status(409).json({
+          error: 'Upload chunk sequence mismatch. Please retry the upload.',
+        });
+      }
+
+      const chunkBuffer = req.body;
+      if (!Buffer.isBuffer(chunkBuffer) || chunkBuffer.length === 0) {
+        return res.status(400).json({ error: 'Empty media chunk received.' });
+      }
+
+      if (session.bytesReceived + chunkBuffer.length > session.totalSize) {
+        return res.status(400).json({ error: 'Uploaded data exceeds declared file size.' });
+      }
+
+      try {
+        fs.appendFileSync(session.tempPath, chunkBuffer);
+        session.bytesReceived += chunkBuffer.length;
+        session.nextChunkIndex += 1;
+
+        res.json({
+          chunkIndex,
+          receivedBytes: session.bytesReceived,
+          totalSize: session.totalSize,
+        });
+      } catch (error) {
+        console.error('Chunk write failed:', error);
+        res.status(500).json({ error: 'Failed to append media chunk.' });
+      }
+    }
+  );
+
+  app.post(
+    '/api/admin/media/complete/:uploadId',
+    requireAdmin,
+    async (req: AuthRequest, res: Response) => {
+      const idCheck = z.string().uuid().safeParse(req.params.uploadId);
+      if (!idCheck.success) {
+        return res.status(400).json({ error: 'Invalid upload session identifier.' });
+      }
+
+      const session = uploadSessions.get(idCheck.data);
+      if (!session || session.uid !== (req.dbUser?.uid || '')) {
+        return res.status(404).json({ error: 'Upload session not found.' });
+      }
+
+      const cleanupTemp = () => {
+        uploadSessions.delete(session.uploadId);
+        try {
+          if (fs.existsSync(session.tempPath)) {
+            fs.unlinkSync(session.tempPath);
+          }
+        } catch {
+          // Ignore temp file cleanup error
+        }
+      };
+
+      if (session.bytesReceived !== session.totalSize) {
+        cleanupTemp();
+        return res.status(400).json({
+          error: 'Upload incomplete before finalization. Please try uploading again.',
+        });
+      }
+
+      try {
+        // Read only the first 16 bytes for magic-byte verification without loading 100 MB into memory
+        const headerBuf = Buffer.alloc(16);
+        const fd = fs.openSync(session.tempPath, 'r');
+        try {
+          fs.readSync(fd, headerBuf, 0, 16, 0);
+        } finally {
+          fs.closeSync(fd);
+        }
+
+        const detectedExt = detectImageType(headerBuf);
+        if (!detectedExt) {
+          cleanupTemp();
+          return res.status(400).json({
+            error:
+              'Image signature verification failed. Please upload a genuine PNG, JPG, WEBP, or GIF file.',
+          });
+        }
+
+        fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+        const safeName = `${crypto.randomUUID()}.${detectedExt}`;
+        const resolvedPath = path.resolve(UPLOAD_DIR, safeName);
+        if (!resolvedPath.startsWith(UPLOAD_DIR + path.sep)) {
+          cleanupTemp();
+          return res.status(400).json({ error: 'Invalid storage path.' });
+        }
+
+        try {
+          fs.renameSync(session.tempPath, resolvedPath);
+        } catch (moveErr) {
+          if ((moveErr as NodeJS.ErrnoException).code === 'EXDEV') {
+            fs.copyFileSync(session.tempPath, resolvedPath);
+            fs.unlinkSync(session.tempPath);
+          } else {
+            throw moveErr;
+          }
+        }
+
+        uploadSessions.delete(session.uploadId);
+        const publicUrl = `/uploads/${safeName}`;
+
+        await writeAuditLog({
+          actorUid: req.dbUser?.uid,
+          actorEmail: req.dbUser?.email,
+          action: 'UPLOAD_CASE_MEDIA',
+          targetResource: publicUrl,
+          ipHash: hashClientIp(req.ip || 'unknown'),
+          details: `Original: ${session.filename} (${session.totalSize} bytes)`,
+        });
+
+        res.status(201).json({
+          url: publicUrl,
+          sizeBytes: session.totalSize,
+          ext: detectedExt,
+        });
+      } catch (error) {
+        cleanupTemp();
+        console.error('Upload completion failed:', error);
+        res.status(500).json({ error: 'Failed to store uploaded image.' });
+      }
+    }
+  );
+
+  app.delete(
+    '/api/admin/media/abort/:uploadId',
+    requireAdmin,
+    (req: AuthRequest, res: Response) => {
+      const idCheck = z.string().uuid().safeParse(req.params.uploadId);
+      if (!idCheck.success) {
+        return res.status(400).json({ error: 'Invalid upload session identifier.' });
+      }
+      const session = uploadSessions.get(idCheck.data);
+      if (session && session.uid === (req.dbUser?.uid || '')) {
+        uploadSessions.delete(idCheck.data);
+        try {
+          if (fs.existsSync(session.tempPath)) {
+            fs.unlinkSync(session.tempPath);
+          }
+        } catch {
+          // Ignore cleanup errors
+        }
+      }
+      res.json({ aborted: true });
+    }
+  );
+
   // Strict Magic-Byte Validated Image Upload confined to public/uploads
   app.post('/api/admin/upload', requireAdmin, async (req: AuthRequest, res: Response) => {
     const parsed = uploadSchema.safeParse(req.body);
@@ -872,11 +1306,11 @@ async function startServer() {
     }
 
     const match = parsed.data.dataUrl.match(
-      /^data:image\/(png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=]+)$/
+      /^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/
     );
     if (!match) {
       return res.status(400).json({
-        error: 'Only PNG, JPEG, and WEBP images are permitted.',
+        error: 'Only PNG, JPEG, WEBP, and GIF images are permitted.',
       });
     }
 
@@ -890,7 +1324,7 @@ async function startServer() {
     const detectedExt = detectImageType(buffer);
     if (!detectedExt) {
       return res.status(400).json({
-        error: 'Image signature verification failed. Please upload a genuine PNG, JPG, or WEBP file.',
+        error: 'Image signature verification failed. Please upload a genuine PNG, JPG, WEBP, or GIF file.',
       });
     }
 
@@ -927,10 +1361,13 @@ async function startServer() {
     res.status(500).json({ error: 'An unexpected server error occurred.' });
   });
 
+  // Always serve uploaded case study & blog media reliably in both dev and production
+  app.use(
+    '/uploads',
+    express.static(UPLOAD_DIR, { dotfiles: 'ignore', maxAge: '7d', etag: true })
+  );
+
   if (!isProduction) {
-    if (fs.existsSync(UPLOAD_DIR)) {
-      app.use('/uploads', express.static(UPLOAD_DIR, { dotfiles: 'ignore' }));
-    }
     const disableHmr = process.env.DISABLE_HMR === 'true';
     const vitePromise = createViteServer({
       server: {
@@ -956,9 +1393,6 @@ async function startServer() {
     });
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
-    if (fs.existsSync(UPLOAD_DIR)) {
-      app.use('/uploads', express.static(UPLOAD_DIR, { dotfiles: 'ignore' }));
-    }
     app.use(express.static(distDir, { maxAge: '7d', dotfiles: 'ignore' }));
     app.get('*', (_req: Request, res: Response) => {
       res.sendFile(path.join(distDir, 'index.html'));

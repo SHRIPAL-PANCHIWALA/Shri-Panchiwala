@@ -6,11 +6,15 @@ import {
   signOut,
 } from 'firebase/auth';
 import {
+  ArrowDown,
+  ArrowUp,
   Check,
+  Edit3,
   ExternalLink,
   FileText,
   FolderPlus,
   Globe,
+  Image as ImageIcon,
   Inbox,
   LogOut,
   Plus,
@@ -18,10 +22,16 @@ import {
   Shield,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react';
-import { BlogPost, ProjectItem } from '../data/portfolioData';
+import { BlogPost, CaseStudyMediaItem, ProjectItem } from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
 import { auth, googleAuthProvider } from '../lib/firebase';
+import {
+  formatFileSize,
+  uploadLargeCaseImage,
+  UploadProgressInfo,
+} from '../lib/mediaUpload';
 
 interface EnquiryRecord {
   id: number;
@@ -59,6 +69,100 @@ interface AdminDashboardPageProps {
 
 type AdminTab = 'enquiries' | 'profile' | 'projects' | 'blog' | 'seo' | 'security';
 
+interface ProjectFormState {
+  title: string;
+  quarter: string;
+  category: 'Fintech' | 'SaaS' | 'Agency' | 'Mobile';
+  tagline: string;
+  client: string;
+  role: string;
+  liveUrl: string;
+  icon: string;
+  accentColor: string;
+  fontName: string;
+  featured: boolean;
+  summary: string;
+  headlineMockup: string;
+  sublineMockup: string;
+  deliverablesText: string;
+  outcomes: { label: string; value: string }[];
+  challenge: string;
+  solution: string;
+  overviewPointsText: string;
+  executionNotesText: string;
+  resultsSummary: string;
+  resultHighlightsText: string;
+  coverImage: string;
+  caseStudyImages: CaseStudyMediaItem[];
+}
+
+function createEmptyProjectForm(): ProjectFormState {
+  return {
+    title: '',
+    quarter: 'Q1 2026',
+    category: 'SaaS',
+    tagline: '',
+    client: '',
+    role: 'Product Designer',
+    liveUrl: '',
+    icon: '🚀',
+    accentColor: '#7DE917',
+    fontName: 'Plus Jakarta Sans',
+    featured: true,
+    summary: '',
+    headlineMockup: '',
+    sublineMockup: '',
+    deliverablesText: 'Product Design\nUX Research\nDesign System',
+    outcomes: [
+      { value: '+34%', label: 'Conversion Lift' },
+      { value: '2.1x', label: 'Task Completion Speed' },
+      { value: '98%', label: 'Usability Score' },
+    ],
+    challenge: '',
+    solution: '',
+    overviewPointsText: '',
+    executionNotesText: '',
+    resultsSummary: '',
+    resultHighlightsText: '',
+    coverImage: '',
+    caseStudyImages: [],
+  };
+}
+
+function projectToFormState(p: ProjectItem): ProjectFormState {
+  return {
+    title: p.title || '',
+    quarter: p.quarter || 'Q1 2026',
+    category: p.category || 'SaaS',
+    tagline: p.tagline || '',
+    client: p.client || '',
+    role: p.role || 'Product Designer',
+    liveUrl: p.liveUrl || '',
+    icon: p.icon || '🚀',
+    accentColor: /^#[0-9A-Fa-f]{6}$/.test(p.accentColor || '') ? p.accentColor : '#7DE917',
+    fontName: p.fontName || 'Plus Jakarta Sans',
+    featured: p.featured !== false,
+    summary: p.summary || '',
+    headlineMockup: p.headlineMockup || '',
+    sublineMockup: p.sublineMockup || '',
+    deliverablesText: (p.deliverables || []).join('\n'),
+    outcomes:
+      p.outcomes && p.outcomes.length > 0
+        ? p.outcomes.map((o) => ({ label: o.label, value: o.value }))
+        : [{ value: '', label: '' }],
+    challenge: p.challenge || '',
+    solution: p.solution || '',
+    overviewPointsText: (p.overviewPoints || []).join('\n'),
+    executionNotesText: (p.executionNotes || []).join('\n'),
+    resultsSummary: p.resultsSummary || '',
+    resultHighlightsText: (p.resultHighlights || []).join('\n'),
+    coverImage: p.coverImage || '',
+    caseStudyImages: Array.isArray(p.caseStudyImages)
+      ? p.caseStudyImages.map((m) => ({ ...m }))
+      : [],
+  };
+}
+
 export function AdminDashboardPage({
   onRefreshPublicData,
   onNavigateHome,
@@ -79,17 +183,18 @@ export function AdminDashboardPage({
   const [posts, setPosts] = useState<(BlogPost & { dbId?: number; published?: boolean })[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
 
-  // New project form state
-  const [newProject, setNewProject] = useState({
-    title: '',
-    quarter: 'Q1 2026',
-    category: 'SaaS' as 'Fintech' | 'SaaS' | 'Agency' | 'Mobile',
-    tagline: '',
-    client: '',
-    role: 'Product Designer',
-    summary: '',
-    accentColor: '#7DE917',
-  });
+  // Full project / case study form state (create & edit)
+  const [editingProjectId, setEditingProjectId] = useState<number | null>(null);
+  const [projectForm, setProjectForm] = useState<ProjectFormState>(createEmptyProjectForm);
+  const [savingProject, setSavingProject] = useState(false);
+  const [confirmDeleteProjectId, setConfirmDeleteProjectId] = useState<number | null>(null);
+  const [coverUploadProgress, setCoverUploadProgress] = useState<UploadProgressInfo | null>(null);
+  const [caseUploadState, setCaseUploadState] = useState<{
+    filename: string;
+    currentIndex: number;
+    totalFiles: number;
+    progress: UploadProgressInfo;
+  } | null>(null);
 
   // New blog article state
   const [newPost, setNewPost] = useState({
@@ -104,6 +209,7 @@ export function AdminDashboardPage({
     seoDescription: '',
   });
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [blogUploadProgress, setBlogUploadProgress] = useState<UploadProgressInfo | null>(null);
 
   const authorizedFetch = useCallback(
     async (url: string, options: RequestInit = {}) => {
@@ -235,28 +341,210 @@ export function AdminDashboardPage({
     }
   };
 
-  const handleCreateProject = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setAuthError(null);
+    setCoverUploadProgress({ uploadedBytes: 0, totalBytes: file.size, percent: 0 });
     try {
-      const created = await authorizedFetch('/api/admin/projects', {
-        method: 'POST',
-        body: JSON.stringify(newProject),
-      });
-      setProjects((prev) => [...prev, created]);
-      setNewProject({
-        title: '',
-        quarter: 'Q1 2026',
-        category: 'SaaS',
-        tagline: '',
-        client: '',
-        role: 'Product Designer',
-        summary: '',
-        accentColor: '#7DE917',
-      });
-      await onRefreshPublicData();
-      notifySaved('New portfolio project published to database.');
+      const uploaded = await uploadLargeCaseImage(file, (info) =>
+        setCoverUploadProgress(info)
+      );
+      setProjectForm((prev) => ({ ...prev, coverImage: uploaded.url }));
+      notifySaved(
+        `Cover image uploaded (${formatFileSize(uploaded.sizeBytes)})`
+      );
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Unable to add project.');
+      setAuthError(err instanceof Error ? err.message : 'Cover image upload failed.');
+    } finally {
+      setCoverUploadProgress(null);
+    }
+  };
+
+  const handleCaseImagesUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const fileList = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (fileList.length === 0) return;
+
+    setAuthError(null);
+    const remainingSlots = Math.max(0, 40 - projectForm.caseStudyImages.length);
+    const filesToUpload = fileList.slice(0, remainingSlots);
+    if (filesToUpload.length === 0) {
+      setAuthError('Maximum 40 full case study images reached for one project.');
+      return;
+    }
+
+    try {
+      const uploadedSlides: CaseStudyMediaItem[] = [];
+      for (let i = 0; i < filesToUpload.length; i += 1) {
+        const file = filesToUpload[i];
+        setCaseUploadState({
+          filename: file.name,
+          currentIndex: i + 1,
+          totalFiles: filesToUpload.length,
+          progress: { uploadedBytes: 0, totalBytes: file.size, percent: 0 },
+        });
+        const uploaded = await uploadLargeCaseImage(file, (progress) => {
+          setCaseUploadState({
+            filename: file.name,
+            currentIndex: i + 1,
+            totalFiles: filesToUpload.length,
+            progress,
+          });
+        });
+        uploadedSlides.push({
+          url: uploaded.url,
+          caption: '',
+          width: uploaded.width,
+          height: uploaded.height,
+          sizeBytes: uploaded.sizeBytes,
+        });
+      }
+      setProjectForm((prev) => ({
+        ...prev,
+        caseStudyImages: [...prev.caseStudyImages, ...uploadedSlides],
+      }));
+      notifySaved(
+        `Uploaded ${uploadedSlides.length} full-resolution case study board${
+          uploadedSlides.length > 1 ? 's' : ''
+        }.`
+      );
+    } catch (err) {
+      setAuthError(
+        err instanceof Error ? err.message : 'Case study image upload failed.'
+      );
+    } finally {
+      setCaseUploadState(null);
+    }
+  };
+
+  const moveCaseImage = (index: number, direction: -1 | 1) => {
+    setProjectForm((prev) => {
+      const target = index + direction;
+      if (target < 0 || target >= prev.caseStudyImages.length) return prev;
+      const next = [...prev.caseStudyImages];
+      const [item] = next.splice(index, 1);
+      next.splice(target, 0, item);
+      return { ...prev, caseStudyImages: next };
+    });
+  };
+
+  const updateCaseImageCaption = (index: number, caption: string) => {
+    setProjectForm((prev) => {
+      const next = prev.caseStudyImages.map((item, idx) =>
+        idx === index ? { ...item, caption } : item
+      );
+      return { ...prev, caseStudyImages: next };
+    });
+  };
+
+  const removeCaseImage = (index: number) => {
+    setProjectForm((prev) => ({
+      ...prev,
+      caseStudyImages: prev.caseStudyImages.filter((_, idx) => idx !== index),
+    }));
+  };
+
+  const handleEditProject = (project: ProjectItem & { dbId?: number }) => {
+    if (!project.dbId) return;
+    setEditingProjectId(project.dbId);
+    setProjectForm(projectToFormState(project));
+    setConfirmDeleteProjectId(null);
+    window.scrollTo({ top: 120, behavior: 'smooth' });
+  };
+
+  const handleCancelEditProject = () => {
+    setEditingProjectId(null);
+    setProjectForm(createEmptyProjectForm());
+  };
+
+  const handleSaveProject = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+
+    const deliverables = projectForm.deliverablesText
+      .split(/[\n,]/)
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .slice(0, 20);
+    const overviewPoints = projectForm.overviewPointsText
+      .split('\n')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .slice(0, 20);
+    const executionNotes = projectForm.executionNotesText
+      .split('\n')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .slice(0, 20);
+    const resultHighlights = projectForm.resultHighlightsText
+      .split('\n')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .slice(0, 20);
+    const outcomes = projectForm.outcomes
+      .map((o) => ({ label: o.label.trim(), value: o.value.trim() }))
+      .filter((o) => o.label && o.value)
+      .slice(0, 8);
+
+    const payload = {
+      title: projectForm.title.trim(),
+      quarter: projectForm.quarter.trim(),
+      category: projectForm.category,
+      tagline: projectForm.tagline.trim(),
+      client: projectForm.client.trim(),
+      role: projectForm.role.trim(),
+      liveUrl: projectForm.liveUrl.trim(),
+      icon: projectForm.icon.trim() || '🚀',
+      accentColor: /^#[0-9A-Fa-f]{6}$/.test(projectForm.accentColor.trim())
+        ? projectForm.accentColor.trim()
+        : '#7DE917',
+      fontName: projectForm.fontName.trim() || 'Plus Jakarta Sans',
+      featured: projectForm.featured,
+      summary: projectForm.summary.trim(),
+      headlineMockup: projectForm.headlineMockup.trim() || undefined,
+      sublineMockup: projectForm.sublineMockup.trim() || undefined,
+      deliverables,
+      outcomes,
+      challenge: projectForm.challenge.trim(),
+      solution: projectForm.solution.trim(),
+      overviewPoints,
+      executionNotes,
+      resultsSummary: projectForm.resultsSummary.trim(),
+      resultHighlights,
+      coverImage: projectForm.coverImage.trim(),
+      caseStudyImages: projectForm.caseStudyImages,
+    };
+
+    setSavingProject(true);
+    try {
+      if (editingProjectId) {
+        const updated = await authorizedFetch(`/api/admin/projects/${editingProjectId}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        });
+        setProjects((prev) =>
+          prev.map((p) => (p.dbId === editingProjectId ? updated : p))
+        );
+        setEditingProjectId(null);
+        setProjectForm(createEmptyProjectForm());
+        await onRefreshPublicData();
+        notifySaved('Project & full case study saved to database.');
+      } else {
+        const created = await authorizedFetch('/api/admin/projects', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+        setProjects((prev) => [...prev, created]);
+        setProjectForm(createEmptyProjectForm());
+        await onRefreshPublicData();
+        notifySaved('New portfolio project & case study published.');
+      }
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Unable to save project.');
+    } finally {
+      setSavingProject(false);
     }
   };
 
@@ -265,6 +553,10 @@ export function AdminDashboardPage({
     try {
       await authorizedFetch(`/api/admin/projects/${dbId}`, { method: 'DELETE' });
       setProjects((prev) => prev.filter((p) => p.dbId !== dbId));
+      if (editingProjectId === dbId) {
+        handleCancelEditProject();
+      }
+      setConfirmDeleteProjectId(null);
       await onRefreshPublicData();
       notifySaved('Project removed.');
     } catch (err) {
@@ -274,26 +566,22 @@ export function AdminDashboardPage({
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     setUploadingImage(true);
     setAuthError(null);
+    setBlogUploadProgress({ uploadedBytes: 0, totalBytes: file.size, percent: 0 });
     try {
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ''));
-        reader.onerror = () => reject(new Error('Failed to read image file.'));
-        reader.readAsDataURL(file);
-      });
-      const uploaded = await authorizedFetch('/api/admin/upload', {
-        method: 'POST',
-        body: JSON.stringify({ filename: file.name, dataUrl }),
-      });
+      const uploaded = await uploadLargeCaseImage(file, (info) =>
+        setBlogUploadProgress(info)
+      );
       setNewPost((prev) => ({ ...prev, image: uploaded.url }));
-      notifySaved(`Verified image uploaded to ${uploaded.url}`);
+      notifySaved(`Verified image uploaded (${formatFileSize(uploaded.sizeBytes)})`);
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Image upload failed.');
     } finally {
       setUploadingImage(false);
+      setBlogUploadProgress(null);
     }
   };
 
@@ -684,106 +972,767 @@ export function AdminDashboardPage({
         </form>
       )}
 
-      {/* Tab 3: Projects Manager */}
+      {/* Tab 3: My Recent Work & Full Case Study Studio */}
       {activeTab === 'projects' && (
-        <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <form
-            onSubmit={handleCreateProject}
-            className="lg:col-span-5 rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 space-y-4 h-fit"
+            onSubmit={handleSaveProject}
+            className="lg:col-span-7 rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 sm:p-7 space-y-6"
           >
-            <h2 className="font-display text-lg font-medium text-white">
-              Add Portfolio Project
-            </h2>
-            <input
-              type="text"
-              required
-              placeholder="Project title (e.g. FinFlow X)"
-              value={newProject.title}
-              onChange={(e) => setNewProject({ ...newProject, title: e.target.value })}
-              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
-            />
-            <div className="grid grid-cols-2 gap-3">
-              <select
-                value={newProject.category}
-                onChange={(e) =>
-                  setNewProject({
-                    ...newProject,
-                    category: e.target.value as 'Fintech' | 'SaaS' | 'Agency' | 'Mobile',
-                  })
-                }
-                className="rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
-              >
-                <option value="SaaS" className="bg-[#14161B]">SaaS</option>
-                <option value="Fintech" className="bg-[#14161B]">Fintech</option>
-                <option value="Agency" className="bg-[#14161B]">Agency</option>
-                <option value="Mobile" className="bg-[#14161B]">Mobile</option>
-              </select>
-              <input
-                type="text"
-                required
-                placeholder="Quarter (e.g. Q1 2026)"
-                value={newProject.quarter}
-                onChange={(e) => setNewProject({ ...newProject, quarter: e.target.value })}
-                className="rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
-              />
-            </div>
-            <input
-              type="text"
-              required
-              placeholder="Tagline (e.g. SaaS Analytics Platform)"
-              value={newProject.tagline}
-              onChange={(e) => setNewProject({ ...newProject, tagline: e.target.value })}
-              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
-            />
-            <input
-              type="text"
-              required
-              placeholder="Client name"
-              value={newProject.client}
-              onChange={(e) => setNewProject({ ...newProject, client: e.target.value })}
-              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
-            />
-            <textarea
-              rows={3}
-              required
-              placeholder="Concise project summary..."
-              value={newProject.summary}
-              onChange={(e) => setNewProject({ ...newProject, summary: e.target.value })}
-              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="w-full rounded-full bg-[#7DE917] py-2.5 text-sm font-semibold text-[#0B0C0F] transition-colors hover:bg-[#93F334] cursor-pointer"
-            >
-              Publish Project
-            </button>
-          </form>
-
-          <div className="lg:col-span-7 space-y-3">
-            {projects.map((p) => (
-              <div
-                key={p.id}
-                className="flex items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#14161B] p-4"
-              >
-                <div>
-                  <div className="font-display text-sm font-semibold text-white">
-                    {p.title}{' '}
-                    <span className="ml-1 text-xs font-normal text-[#9CA2AF]">
-                      ({p.category} · {p.quarter})
-                    </span>
-                  </div>
-                  <p className="mt-1 text-xs text-[#9CA2AF] line-clamp-1">{p.summary}</p>
-                </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+              <div>
+                <h2 className="font-display text-xl font-medium text-white">
+                  {editingProjectId
+                    ? `Editing Case Study: ${projectForm.title || 'Project'}`
+                    : 'Add Work & Full Case Study'}
+                </h2>
+                <p className="mt-1 text-xs text-[#9CA2AF]">
+                  Upload full case study details and Behance-style high-res boards up to 100 MB each.
+                </p>
+              </div>
+              {editingProjectId && (
                 <button
                   type="button"
-                  onClick={() => handleDeleteProject(p.dbId)}
-                  aria-label={`Delete ${p.title}`}
-                  className="rounded-full p-2 text-white/50 hover:bg-rose-500/15 hover:text-rose-400 cursor-pointer"
+                  onClick={handleCancelEditProject}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#1B1E25] px-3.5 py-1.5 text-xs font-semibold text-white hover:border-[#7DE917]/50 cursor-pointer"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <X className="h-3.5 w-3.5" />
+                  <span>Cancel Edit</span>
                 </button>
+              )}
+            </div>
+
+            {/* Section 1: Core Identity */}
+            <div className="space-y-3.5">
+              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7DE917]">
+                1. Project Identity &amp; Role
               </div>
-            ))}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-white/75 mb-1">
+                    Project Title *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    minLength={2}
+                    maxLength={120}
+                    placeholder="e.g. FinFlow X"
+                    value={projectForm.title}
+                    onChange={(e) =>
+                      setProjectForm({ ...projectForm, title: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-white/75 mb-1">
+                    Tagline *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    minLength={2}
+                    maxLength={140}
+                    placeholder="e.g. Enterprise AI Financial Workspace"
+                    value={projectForm.tagline}
+                    onChange={(e) =>
+                      setProjectForm({ ...projectForm, tagline: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-white/75 mb-1">
+                    Category *
+                  </label>
+                  <select
+                    value={projectForm.category}
+                    onChange={(e) =>
+                      setProjectForm({
+                        ...projectForm,
+                        category: e.target.value as 'Fintech' | 'SaaS' | 'Agency' | 'Mobile',
+                      })
+                    }
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                  >
+                    <option value="SaaS" className="bg-[#14161B]">SaaS</option>
+                    <option value="Fintech" className="bg-[#14161B]">Fintech</option>
+                    <option value="Agency" className="bg-[#14161B]">Agency</option>
+                    <option value="Mobile" className="bg-[#14161B]">Mobile</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-white/75 mb-1">
+                    Timeline *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    minLength={2}
+                    maxLength={40}
+                    placeholder="Q1 2026"
+                    value={projectForm.quarter}
+                    onChange={(e) =>
+                      setProjectForm({ ...projectForm, quarter: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-white/75 mb-1">
+                    Client *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    minLength={2}
+                    maxLength={120}
+                    placeholder="Client / Company"
+                    value={projectForm.client}
+                    onChange={(e) =>
+                      setProjectForm({ ...projectForm, client: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-white/75 mb-1">
+                    Role *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    minLength={2}
+                    maxLength={120}
+                    placeholder="Lead Product Designer"
+                    value={projectForm.role}
+                    onChange={(e) =>
+                      setProjectForm({ ...projectForm, role: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                <div className="sm:col-span-6">
+                  <label className="block text-[11px] font-semibold text-white/75 mb-1">
+                    Live / Behance URL (Optional)
+                  </label>
+                  <input
+                    type="url"
+                    placeholder="https://www.behance.net/gallery/..."
+                    value={projectForm.liveUrl}
+                    onChange={(e) =>
+                      setProjectForm({ ...projectForm, liveUrl: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-semibold text-white/75 mb-1">
+                    Badge Icon
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={8}
+                    value={projectForm.icon}
+                    onChange={(e) =>
+                      setProjectForm({ ...projectForm, icon: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2.5 text-center text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-semibold text-white/75 mb-1">
+                    Accent Hex
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={7}
+                    value={projectForm.accentColor}
+                    onChange={(e) =>
+                      setProjectForm({ ...projectForm, accentColor: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-2.5 py-2.5 font-mono text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="flex h-[42px] items-center justify-center gap-2 rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 text-xs font-semibold text-white cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={projectForm.featured}
+                      onChange={(e) =>
+                        setProjectForm({ ...projectForm, featured: e.target.checked })
+                      }
+                      className="h-4 w-4 accent-[#7DE917]"
+                    />
+                    <span>Featured</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            {/* Section 2: Cover Image Upload (up to 100MB) */}
+            <div className="space-y-3 border-t border-white/[0.08] pt-5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7DE917]">
+                  2. Cover / Card Thumbnail (Max 100 MB)
+                </div>
+                {projectForm.coverImage && (
+                  <button
+                    type="button"
+                    onClick={() => setProjectForm({ ...projectForm, coverImage: '' })}
+                    className="text-xs font-semibold text-rose-400 hover:text-rose-300 cursor-pointer"
+                  >
+                    Remove cover
+                  </button>
+                )}
+              </div>
+
+              <div className="rounded-2xl border border-dashed border-white/[0.18] bg-[#1B1E25] p-4">
+                <label className="flex flex-wrap items-center justify-between gap-3 text-xs font-medium text-white/90 cursor-pointer">
+                  <span className="inline-flex items-center gap-2">
+                    <Upload className="h-4 w-4 text-[#7DE917]" />
+                    <span>
+                      {coverUploadProgress
+                        ? `Uploading cover... ${coverUploadProgress.percent}% (${formatFileSize(
+                            coverUploadProgress.uploadedBytes
+                          )} / ${formatFileSize(coverUploadProgress.totalBytes)})`
+                        : 'Select Cover Image (PNG, JPG, WEBP, GIF — up to 100 MB)'}
+                    </span>
+                  </span>
+                  <span className="rounded-full bg-[#7DE917]/15 px-3 py-1 text-[11px] font-semibold text-[#7DE917]">
+                    Browse file
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    onChange={handleCoverUpload}
+                    disabled={Boolean(coverUploadProgress) || Boolean(caseUploadState)}
+                    className="hidden"
+                  />
+                </label>
+
+                {coverUploadProgress && (
+                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                    <div
+                      className="h-full bg-[#7DE917] transition-all duration-150"
+                      style={{ width: `${coverUploadProgress.percent}%` }}
+                    />
+                  </div>
+                )}
+
+                {projectForm.coverImage && (
+                  <div className="mt-3 flex items-center gap-3 rounded-xl border border-white/[0.08] bg-[#14161B] p-2.5">
+                    <img
+                      src={projectForm.coverImage}
+                      alt="Cover preview"
+                      className="h-14 w-20 rounded-lg object-cover bg-black"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-semibold text-white truncate">
+                        Cover image active
+                      </div>
+                      <div className="text-[11px] text-white/45 truncate">
+                        {projectForm.coverImage}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Section 3: Full Behance Case Study Boards (Multiple up to 100MB each) */}
+            <div className="space-y-3 border-t border-white/[0.08] pt-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7DE917]">
+                  3. Full Case Study Images — Behance Long Boards (Up to 100 MB / file)
+                </div>
+                <span className="text-[11px] font-medium text-white/50 tabular-nums">
+                  {projectForm.caseStudyImages.length} / 40 boards
+                </span>
+              </div>
+
+              <div className="rounded-2xl border border-dashed border-[#7DE917]/35 bg-[#1B1E25] p-4">
+                <label className="flex flex-wrap items-center justify-between gap-3 text-xs font-medium text-white cursor-pointer">
+                  <span className="inline-flex items-center gap-2.5">
+                    <ImageIcon className="h-4 w-4 text-[#7DE917]" />
+                    <span>
+                      {caseUploadState
+                        ? `Uploading (${caseUploadState.currentIndex}/${caseUploadState.totalFiles}): ${caseUploadState.filename}`
+                        : 'Upload 1 or multiple full-resolution case study images (100 MB max per image)'}
+                    </span>
+                  </span>
+                  <span className="rounded-full bg-[#7DE917] px-3.5 py-1 text-[11px] font-semibold text-[#0B0C0F]">
+                    + Add Case Images
+                  </span>
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    onChange={handleCaseImagesUpload}
+                    disabled={Boolean(coverUploadProgress) || Boolean(caseUploadState)}
+                    className="hidden"
+                  />
+                </label>
+
+                {caseUploadState && (
+                  <div className="mt-3 space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px] text-white/75 tabular-nums">
+                      <span>
+                        {formatFileSize(caseUploadState.progress.uploadedBytes)} /{' '}
+                        {formatFileSize(caseUploadState.progress.totalBytes)}
+                      </span>
+                      <span className="font-semibold text-[#7DE917]">
+                        {caseUploadState.progress.percent}%
+                      </span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+                      <div
+                        className="h-full bg-[#7DE917] transition-all duration-150"
+                        style={{ width: `${caseUploadState.progress.percent}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {projectForm.caseStudyImages.length > 0 && (
+                <div className="space-y-2.5">
+                  {projectForm.caseStudyImages.map((media, idx) => (
+                    <div
+                      key={`${media.url}-${idx}`}
+                      className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-white/[0.08] bg-[#1B1E25] p-3"
+                    >
+                      <img
+                        src={media.url}
+                        alt={`Slide ${idx + 1}`}
+                        className="h-16 w-24 shrink-0 rounded-lg object-cover object-top bg-black border border-white/[0.08]"
+                      />
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-white/55 tabular-nums">
+                          <span className="font-semibold text-[#7DE917]">Board 0{idx + 1}</span>
+                          {media.width && media.height ? (
+                            <span>
+                              · {media.width} × {media.height} px
+                            </span>
+                          ) : null}
+                          {media.sizeBytes ? (
+                            <span>· {formatFileSize(media.sizeBytes)}</span>
+                          ) : null}
+                        </div>
+                        <input
+                          type="text"
+                          placeholder="Optional slide caption (leave empty for seamless Behance stack)"
+                          value={media.caption || ''}
+                          onChange={(e) => updateCaseImageCaption(idx, e.target.value)}
+                          maxLength={240}
+                          className="w-full rounded-lg border border-white/[0.08] bg-[#14161B] px-3 py-1.5 text-xs text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                        />
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0 self-end sm:self-center">
+                        <button
+                          type="button"
+                          onClick={() => moveCaseImage(idx, -1)}
+                          disabled={idx === 0}
+                          aria-label="Move slide up"
+                          className="rounded-lg border border-white/[0.08] bg-[#14161B] p-1.5 text-white/70 hover:text-white disabled:opacity-30 cursor-pointer"
+                        >
+                          <ArrowUp className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveCaseImage(idx, 1)}
+                          disabled={idx === projectForm.caseStudyImages.length - 1}
+                          aria-label="Move slide down"
+                          className="rounded-lg border border-white/[0.08] bg-[#14161B] p-1.5 text-white/70 hover:text-white disabled:opacity-30 cursor-pointer"
+                        >
+                          <ArrowDown className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeCaseImage(idx)}
+                          aria-label="Remove slide"
+                          className="rounded-lg border border-white/[0.08] bg-[#14161B] p-1.5 text-rose-400 hover:bg-rose-500/15 cursor-pointer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Section 4: Full Case Study Narrative & Outcomes */}
+            <div className="space-y-3.5 border-t border-white/[0.08] pt-5">
+              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7DE917]">
+                4. Case Study Narrative, Deliverables &amp; Outcomes
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold text-white/75 mb-1">
+                  Executive Summary * (shown on project cards &amp; top of case study)
+                </label>
+                <textarea
+                  rows={2}
+                  required
+                  minLength={10}
+                  maxLength={800}
+                  placeholder="Concise project overview and design outcome..."
+                  value={projectForm.summary}
+                  onChange={(e) =>
+                    setProjectForm({ ...projectForm, summary: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-white/75 mb-1">
+                    The Brief / Challenge
+                  </label>
+                  <textarea
+                    rows={3}
+                    maxLength={2000}
+                    placeholder="What problem, friction, or goal did the client face?"
+                    value={projectForm.challenge}
+                    onChange={(e) =>
+                      setProjectForm({ ...projectForm, challenge: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-white/75 mb-1">
+                    Approach / Solution
+                  </label>
+                  <textarea
+                    rows={3}
+                    maxLength={2000}
+                    placeholder="How did you research, architect, and design the solution?"
+                    value={projectForm.solution}
+                    onChange={(e) =>
+                      setProjectForm({ ...projectForm, solution: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-white/75 mb-1">
+                    Deliverables (one per line or comma separated)
+                  </label>
+                  <textarea
+                    rows={3}
+                    placeholder={'UX Research\nProduct Design\nDesign System'}
+                    value={projectForm.deliverablesText}
+                    onChange={(e) =>
+                      setProjectForm({ ...projectForm, deliverablesText: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3.5 py-2 text-xs text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-white/75 mb-1">
+                    Key Craft / Overview Points (one per line)
+                  </label>
+                  <textarea
+                    rows={3}
+                    placeholder={'Mapped full onboarding funnel\nBuilt modular Figma token library'}
+                    value={projectForm.overviewPointsText}
+                    onChange={(e) =>
+                      setProjectForm({
+                        ...projectForm,
+                        overviewPointsText: e.target.value,
+                      })
+                    }
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3.5 py-2 text-xs text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold text-white/75 mb-1">
+                  Execution Notes (one paragraph per line)
+                </label>
+                <textarea
+                  rows={2}
+                  placeholder="Detailed craft, prototyping, or collaboration notes..."
+                  value={projectForm.executionNotesText}
+                  onChange={(e) =>
+                    setProjectForm({
+                      ...projectForm,
+                      executionNotesText: e.target.value,
+                    })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3.5 py-2 text-xs text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-white/75 mb-1">
+                    Results Summary
+                  </label>
+                  <textarea
+                    rows={3}
+                    maxLength={1500}
+                    placeholder="High-level impact after launch..."
+                    value={projectForm.resultsSummary}
+                    onChange={(e) =>
+                      setProjectForm({ ...projectForm, resultsSummary: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3.5 py-2 text-xs text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-white/75 mb-1">
+                    Result Highlights (one bullet per line)
+                  </label>
+                  <textarea
+                    rows={3}
+                    placeholder={'+42% faster task completion\nShipped across iOS, Android & Web'}
+                    value={projectForm.resultHighlightsText}
+                    onChange={(e) =>
+                      setProjectForm({
+                        ...projectForm,
+                        resultHighlightsText: e.target.value,
+                      })
+                    }
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3.5 py-2 text-xs text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Outcome KPIs */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] font-semibold text-white/75">
+                    Headline Outcome Metrics (KPIs)
+                  </label>
+                  {projectForm.outcomes.length < 6 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setProjectForm({
+                          ...projectForm,
+                          outcomes: [...projectForm.outcomes, { value: '', label: '' }],
+                        })
+                      }
+                      className="text-[11px] font-semibold text-[#7DE917] hover:underline cursor-pointer"
+                    >
+                      + Add Metric
+                    </button>
+                  )}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {projectForm.outcomes.map((outcome, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-xl border border-white/[0.08] bg-[#1B1E25] p-2.5 space-y-1.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <input
+                          type="text"
+                          placeholder="+42%"
+                          maxLength={40}
+                          value={outcome.value}
+                          onChange={(e) => {
+                            const next = [...projectForm.outcomes];
+                            next[idx] = { ...next[idx], value: e.target.value };
+                            setProjectForm({ ...projectForm, outcomes: next });
+                          }}
+                          className="w-full rounded-lg border border-white/[0.08] bg-[#14161B] px-2.5 py-1 text-xs font-bold text-[#7DE917] focus:border-[#7DE917] focus:outline-none"
+                        />
+                        {projectForm.outcomes.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setProjectForm({
+                                ...projectForm,
+                                outcomes: projectForm.outcomes.filter((_, i) => i !== idx),
+                              })
+                            }
+                            aria-label="Remove KPI"
+                            className="text-white/40 hover:text-rose-400 cursor-pointer"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="Metric label"
+                        maxLength={60}
+                        value={outcome.label}
+                        onChange={(e) => {
+                          const next = [...projectForm.outcomes];
+                          next[idx] = { ...next[idx], label: e.target.value };
+                          setProjectForm({ ...projectForm, outcomes: next });
+                        }}
+                        className="w-full rounded-lg border border-white/[0.08] bg-[#14161B] px-2.5 py-1 text-[11px] text-white focus:border-[#7DE917] focus:outline-none"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-white/75 mb-1">
+                    Primary Font Name
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={80}
+                    value={projectForm.fontName}
+                    onChange={(e) =>
+                      setProjectForm({ ...projectForm, fontName: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3.5 py-2 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-white/75 mb-1">
+                    Quote / Pull Headline (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={200}
+                    placeholder="Short launch headline..."
+                    value={projectForm.headlineMockup}
+                    onChange={(e) =>
+                      setProjectForm({ ...projectForm, headlineMockup: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3.5 py-2 text-xs text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <button
+                type="submit"
+                disabled={
+                  savingProject ||
+                  Boolean(coverUploadProgress) ||
+                  Boolean(caseUploadState)
+                }
+                className="flex-1 rounded-full bg-[#7DE917] py-3 px-6 text-sm font-semibold text-[#0B0C0F] transition-colors hover:bg-[#93F334] disabled:opacity-50 cursor-pointer"
+              >
+                {savingProject
+                  ? 'Saving Case Study...'
+                  : editingProjectId
+                  ? 'Save Changes to Work'
+                  : 'Publish Work & Case Study'}
+              </button>
+              {editingProjectId && (
+                <button
+                  type="button"
+                  onClick={handleCancelEditProject}
+                  className="rounded-full border border-white/15 bg-[#1B1E25] px-5 py-3 text-sm font-semibold text-white hover:border-white/35 cursor-pointer"
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
+          </form>
+
+          {/* Right Column: Published Projects List */}
+          <div className="lg:col-span-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="font-display text-base font-medium text-white">
+                My Recent Work ({projects.length})
+              </h3>
+              <span className="text-[11px] text-[#9CA2AF]">
+                Click Edit to upload full details or 100 MB images
+              </span>
+            </div>
+
+            {projects.map((p) => {
+              const previewImg = p.coverImage || p.caseStudyImages?.[0]?.url;
+              const boardCount = p.caseStudyImages?.length || 0;
+              const isEditing = editingProjectId === p.dbId;
+              const isConfirmingDelete = confirmDeleteProjectId === p.dbId;
+              return (
+                <div
+                  key={p.id}
+                  className={`rounded-2xl border p-4 transition-colors ${
+                    isEditing
+                      ? 'border-[#7DE917] bg-[#1B1E25]'
+                      : 'border-white/[0.08] bg-[#14161B]'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-3 min-w-0">
+                      {previewImg ? (
+                        <img
+                          src={previewImg}
+                          alt={p.title}
+                          className="h-12 w-16 shrink-0 rounded-xl object-cover object-top border border-white/10 bg-black"
+                        />
+                      ) : (
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#1B1E25] text-lg">
+                          {p.icon}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="font-display text-sm font-semibold text-white truncate">
+                          {p.title}
+                        </div>
+                        <div className="mt-0.5 text-[11px] text-[#9CA2AF]">
+                          {p.category} · {p.quarter}
+                          {boardCount > 0 ? ` · ${boardCount} full image${boardCount > 1 ? 's' : ''}` : ''}
+                        </div>
+                        <p className="mt-1 text-xs text-white/55 line-clamp-1">
+                          {p.summary}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleEditProject(p)}
+                        className="inline-flex items-center gap-1 rounded-full border border-white/[0.12] bg-[#1B1E25] px-3 py-1.5 text-[11px] font-semibold text-white hover:border-[#7DE917] hover:text-[#7DE917] cursor-pointer"
+                      >
+                        <Edit3 className="h-3 w-3" />
+                        <span>Edit</span>
+                      </button>
+
+                      {isConfirmingDelete ? (
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteProject(p.dbId)}
+                          className="rounded-full bg-rose-500 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-rose-400 cursor-pointer"
+                        >
+                          Confirm
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteProjectId(p.dbId ?? null)}
+                          aria-label={`Delete ${p.title}`}
+                          className="rounded-full p-1.5 text-white/45 hover:bg-rose-500/15 hover:text-rose-400 cursor-pointer"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
@@ -835,13 +1784,13 @@ export function AdminDashboardPage({
               <label className="flex items-center justify-between gap-3 text-xs font-medium text-white/85 cursor-pointer">
                 <span className="inline-flex items-center gap-2">
                   <Upload className="h-4 w-4 text-[#7DE917]" />
-                  {uploadingImage
-                    ? 'Validating & storing image...'
-                    : 'Upload approved PNG/JPG/WEBP cover (max 2MB)'}
+                  {uploadingImage && blogUploadProgress
+                    ? `Uploading cover... ${blogUploadProgress.percent}%`
+                    : 'Upload approved PNG/JPG/WEBP/GIF cover (max 100MB)'}
                 </span>
                 <input
                   type="file"
-                  accept="image/png,image/jpeg,image/webp"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
                   onChange={handleImageUpload}
                   className="hidden"
                 />

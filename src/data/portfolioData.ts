@@ -10,6 +10,14 @@ export interface ShowcasePreview {
   description: string;
 }
 
+export interface CaseStudyMediaItem {
+  url: string;
+  caption?: string;
+  width?: number;
+  height?: number;
+  sizeBytes?: number;
+}
+
 export interface ProjectItem {
   id: string;
   title: string;
@@ -42,6 +50,9 @@ export interface ProjectItem {
   executionNotes: string[];
   resultsSummary: string;
   resultHighlights: string[];
+  coverImage?: string;
+  caseStudyImages?: CaseStudyMediaItem[];
+  liveUrl?: string;
 }
 
 export interface ServiceDetail {
@@ -78,7 +89,7 @@ export interface ProductItem {
 }
 
 export const ASSETS = {
-  johnPortrait: '/src/assets/images/john_carter_portrait_1796313607221.jpg',
+  johnPortrait: '/assets/aistudio/a318bf11-4270-4b57-a820-72b84f3c4f7f_86801301.JPG',
   deskWorkspace: '/src/assets/images/designer_desk_workspace_1796313607412.jpg',
   avatarSophie: '/src/assets/images/client_avatar_sophie_1796313607623.jpg',
   avatarDavid: '/src/assets/images/client_avatar_david_1796313607879.jpg',

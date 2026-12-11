@@ -179,6 +179,26 @@ export function ProjectMockupCanvas({
   deviceY?: MotionValue<number>;
   deviceRotate?: MotionValue<number>;
 }) {
+  const customCover = project.coverImage?.trim() || project.caseStudyImages?.[0]?.url;
+  if (customCover) {
+    return (
+      <div className="relative h-[380px] sm:h-[430px] w-full overflow-hidden rounded-[24px] bg-[#111318] border border-white/[0.06]">
+        <motion.img
+          style={deviceY ? { y: deviceY } : undefined}
+          src={customCover}
+          alt={`${project.title} — ${project.tagline}`}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+        />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-5 sm:p-6">
+          <div className="text-xs font-medium text-white/75">{project.tagline}</div>
+        </div>
+      </div>
+    );
+  }
+
   if (project.backdropType === 'invstor') {
     return (
       <div
@@ -515,6 +535,24 @@ export function WorkCardBannerVisual({
   project: ProjectItem;
   deviceY?: MotionValue<number>;
 }) {
+  const customCover = project.coverImage?.trim() || project.caseStudyImages?.[0]?.url;
+  if (customCover) {
+    return (
+      <div className="relative h-[240px] sm:h-[270px] w-full overflow-hidden rounded-[20px] bg-[#111318] border border-white/[0.06]">
+        <motion.img
+          style={deviceY ? { y: deviceY } : undefined}
+          src={customCover}
+          alt={`${project.title} — ${project.tagline}`}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+        />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
+      </div>
+    );
+  }
+
   if (project.backdropType === 'invstor') {
     return (
       <div
@@ -1406,6 +1444,28 @@ export function GalleryWideWebSpread({ project }: { project: ProjectItem }) {
 }
 
 export function LatestProjectThumbVisual({ project }: { project: ProjectItem }) {
+  const customCover = project.coverImage?.trim() || project.caseStudyImages?.[0]?.url;
+  if (customCover) {
+    return (
+      <div className="relative h-[205px] w-full overflow-hidden rounded-[20px] bg-[#111318] border border-white/[0.06]">
+        <img
+          src={customCover}
+          alt={`${project.title} — ${project.tagline}`}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+        />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent p-3.5">
+          <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-white/90">
+            <span className="truncate">{project.tagline}</span>
+            <span className="shrink-0 tabular-nums text-white/70">{project.quarter}</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       className="relative h-[205px] w-full overflow-hidden rounded-[20px] p-4 flex flex-col justify-between text-white"
