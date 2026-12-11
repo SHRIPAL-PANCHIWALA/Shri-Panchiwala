@@ -374,6 +374,12 @@ export default function App() {
     resetPageScroll();
   };
 
+  const handleOpenAdminPage = () => {
+    setActivePage('admin');
+    pushCleanRoute('/admin');
+    resetPageScroll();
+  };
+
   const routeViewKey =
     activePage === 'work-detail'
       ? `work-detail-${detailProject.id}`
@@ -401,6 +407,7 @@ export default function App() {
           onOpenProjects={handleOpenWorkPage}
           onOpenAbout={handleOpenAboutPage}
           onOpenBlog={handleOpenBlogPage}
+          onOpenAdmin={handleOpenAdminPage}
           onNavigate={handleNavigate}
         />
 

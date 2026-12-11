@@ -182,6 +182,12 @@ export function AdminDashboardPage({
   const [projects, setProjects] = useState<(ProjectItem & { dbId?: number })[]>([]);
   const [posts, setPosts] = useState<(BlogPost & { dbId?: number; published?: boolean })[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
+  const [storageInfo, setStorageInfo] = useState<{
+    provider: 'vercel-blob' | 'supabase-storage' | 'local-disk';
+    database: 'supabase-postgres' | 'vercel-postgres' | 'cloud-sql';
+    runtime: 'vercel' | 'node';
+  } | null>(null);
+  const [syncingDb, setSyncingDb] = useState(false);
 
   // Full project / case study form state (create & edit)
   const [editingProjectId, setEditingProjectId] = useState<number | null>(null);
@@ -257,6 +263,7 @@ export function AdminDashboardPage({
       setProjects(data.projects || []);
       setPosts(data.posts || []);
       setAuditLogs(data.auditLogs || []);
+      setStorageInfo(data.storageInfo || null);
     } catch (err) {
       await signOut(auth).catch(() => {});
       setUserRole(null);
@@ -300,6 +307,34 @@ export function AdminDashboardPage({
   const notifySaved = (msg: string) => {
     setStatusMessage(msg);
     window.setTimeout(() => setStatusMessage((prev) => (prev === msg ? null : prev)), 3000);
+  };
+
+  const handleSyncDatabase = async () => {
+    setSyncingDb(true);
+    setAuthError(null);
+    try {
+      const res = (await authorizedFetch('/api/admin/system/sync-db', {
+        method: 'POST',
+      })) as {
+        synced?: boolean;
+        provider?: 'vercel-blob' | 'supabase-storage' | 'local-disk';
+        database?: 'supabase-postgres' | 'vercel-postgres' | 'cloud-sql';
+        runtime?: 'vercel' | 'node';
+      };
+      if (res.provider && res.database && res.runtime) {
+        setStorageInfo({
+          provider: res.provider,
+          database: res.database,
+          runtime: res.runtime,
+        });
+      }
+      await onRefreshPublicData();
+      notifySaved('PostgreSQL schema & initial data verified.');
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Database sync failed.');
+    } finally {
+      setSyncingDb(false);
+    }
   };
 
   const handleSaveSettings = async (e: React.FormEvent) => {
@@ -2011,10 +2046,68 @@ export function AdminDashboardPage({
 
       {/* Tab 6: Security Audit Logs */}
       {activeTab === 'security' && (
-        <div className="mt-8 space-y-4">
-          <h2 className="font-display text-xl font-medium text-white">
-            Security Activity & Audit Trail
-          </h2>
+        <div className="mt-8 space-y-6">
+          {storageInfo && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#14161B] p-4">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-white/45">
+                  Media Storage
+                </div>
+                <div className="mt-1 font-display text-base font-medium text-white">
+                  {storageInfo.provider === 'vercel-blob'
+                    ? 'Vercel Blob Storage (100 MB Direct)'
+                    : storageInfo.provider === 'supabase-storage'
+                    ? 'Supabase Storage CDN (100 MB Direct)'
+                    : 'Local Studio Disk (Chunked 100 MB)'}
+                </div>
+              </div>
+              <div className="rounded-2xl border border-white/[0.08] bg-[#14161B] p-4">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-white/45">
+                  PostgreSQL Database
+                </div>
+                <div className="mt-1 font-display text-base font-medium text-white">
+                  {storageInfo.database === 'supabase-postgres'
+                    ? 'Supabase PostgreSQL'
+                    : storageInfo.database === 'vercel-postgres'
+                    ? 'Vercel Postgres / Neon'
+                    : 'Cloud SQL PostgreSQL'}
+                </div>
+              </div>
+              <div className="rounded-2xl border border-white/[0.08] bg-[#14161B] p-4">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-white/45">
+                  Firebase Owner Auth
+                </div>
+                <div className="mt-1 font-display text-base font-medium text-white">
+                  shripal-portfolio-cms
+                </div>
+              </div>
+              <div className="rounded-2xl border border-white/[0.08] bg-[#14161B] p-4">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-white/45">
+                  Server Runtime
+                </div>
+                <div className="mt-1 font-display text-base font-medium text-[#7DE917]">
+                  {storageInfo.runtime === 'vercel'
+                    ? 'Vercel Serverless Edge + API'
+                    : 'Node.js Express Server'}
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-display text-xl font-medium text-white">
+              Security Activity & Audit Trail
+            </h2>
+            <button
+              type="button"
+              onClick={handleSyncDatabase}
+              disabled={syncingDb}
+              className="inline-flex items-center gap-2 rounded-full border border-[#7DE917]/40 bg-[#1B1E25] px-4 py-2 text-xs font-semibold text-[#7DE917] transition-colors hover:bg-[#7DE917] hover:text-[#0B0C0F] disabled:opacity-50 cursor-pointer"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${syncingDb ? 'animate-spin' : ''}`} />
+              <span>{syncingDb ? 'Syncing Schema...' : 'Verify & Sync Database'}</span>
+            </button>
+          </div>
           <div className="rounded-2xl border border-white/[0.08] bg-[#14161B] divide-y divide-white/[0.06]">
             {auditLogs.length === 0 ? (
               <div className="p-6 text-sm text-[#9CA2AF]">No audit entries recorded yet.</div>

@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'shripanchiwala2801@gmail.com';
+    }
+
+    match /site_settings/{docId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    match /projects/{docId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    match /blog_posts/{docId} {
+      allow read: if resource.data.published == true || isOwner();
+      allow write: if isOwner();
+    }
+
+    match /trusted_companies/{docId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    match /enquiries/{docId} {
+      allow create: if request.resource.data.keys().hasAll(['fullName', 'email', 'subject', 'message']);
+      allow read, update, delete: if isOwner();
+    }
+
+    match /newsletter_subscribers/{docId} {
+      allow create: if request.resource.data.keys().hasAll(['email']);
+      allow read, update, delete: if isOwner();
+    }
+
+    match /audit_logs/{docId} {
+      allow read, write: if isOwner();
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner() || (request.auth != null && request.auth.uid == uid);
+      allow write: if isOwner();
+    }
+  }
+}

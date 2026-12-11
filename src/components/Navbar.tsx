@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronDown, X } from 'lucide-react';
+import { User, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
+import { ArrowUpRight, ChevronDown, Lock, LogOut, ShieldCheck, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { SOCIAL_LINKS } from '../data/portfolioData';
+import { OWNER_ADMIN_EMAIL, auth, googleAuthProvider } from '../lib/firebase';
 
 interface NavbarProps {
   onOpenContact: () => void;
@@ -9,6 +11,7 @@ interface NavbarProps {
   onOpenProjects: () => void;
   onOpenAbout: () => void;
   onOpenBlog: () => void;
+  onOpenAdmin: () => void;
   onNavigate: (sectionId: string) => void;
 }
 
@@ -18,11 +21,24 @@ export function Navbar({
   onOpenProjects,
   onOpenAbout,
   onOpenBlog,
+  onOpenAdmin,
   onNavigate,
 }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [pagesExpanded, setPagesExpanded] = useState(true);
+  const [currentUser, setCurrentUser] = useState<User | null>(auth.currentUser);
+  const [connectingOwner, setConnectingOwner] = useState(false);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
+
+  const isOwnerConnected =
+    currentUser?.email?.toLowerCase() === OWNER_ADMIN_EMAIL.toLowerCase();
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (user) => {
+      setCurrentUser(user);
+    });
+    return () => unsub();
+  }, []);
 
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
@@ -44,6 +60,30 @@ export function Navbar({
   const handleNavClick = (id: string) => {
     setMenuOpen(false);
     onNavigate(id);
+  };
+
+  const handleOwnerDirectConnect = async () => {
+    setMenuOpen(false);
+    if (isOwnerConnected) {
+      onOpenAdmin();
+      return;
+    }
+
+    setConnectingOwner(true);
+    try {
+      await signInWithPopup(auth, googleAuthProvider);
+      onOpenAdmin();
+    } catch {
+      // Fall back cleanly to /admin where inline sign-in button and diagnostics are shown
+      onOpenAdmin();
+    } finally {
+      setConnectingOwner(false);
+    }
+  };
+
+  const handleOwnerSignOut = async () => {
+    await signOut(auth).catch(() => {});
+    setMenuOpen(false);
   };
 
   const pageLinks = [
@@ -91,7 +131,34 @@ export function Navbar({
             />
           </button>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={handleOwnerDirectConnect}
+              disabled={connectingOwner}
+              title={`Direct Owner Connect (${OWNER_ADMIN_EMAIL})`}
+              className={`inline-flex h-9 items-center gap-2 rounded-[10px] border px-3 text-xs font-semibold transition-all cursor-pointer disabled:opacity-60 ${
+                isOwnerConnected
+                  ? 'border-[#7DE917]/40 bg-[#7DE917]/15 text-[#7DE917] hover:bg-[#7DE917]/25'
+                  : 'border-white/[0.12] bg-[#1B1E25] text-white/85 hover:border-[#7DE917]/50 hover:text-white'
+              }`}
+            >
+              {isOwnerConnected ? (
+                <>
+                  <span
+                    className="h-2 w-2 rounded-full bg-[#7DE917] shadow-[0_0_8px_rgba(125,233,23,0.8)]"
+                    aria-hidden="true"
+                  />
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#7DE917]" />
+                  <span>Owner CMS</span>
+                </>
+              ) : (
+                <>
+                  <Lock className="h-3.5 w-3.5 text-[#7DE917]" />
+                  <span>{connectingOwner ? 'Connecting...' : 'Admin'}</span>
+                </>
+              )}
+            </button>
 
             <button
               type="button"
@@ -205,8 +272,53 @@ export function Navbar({
                 </div>
               </div>
 
+              {/* Direct Owner CMS Connect */}
+              <div className="mt-6 rounded-2xl border border-white/[0.08] bg-[#1B1E25] p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <ShieldCheck
+                      className={`h-4 w-4 shrink-0 ${
+                        isOwnerConnected ? 'text-[#7DE917]' : 'text-white/60'
+                      }`}
+                    />
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-white truncate">
+                        {isOwnerConnected ? 'Owner CMS Connected' : 'Owner CMS Connect'}
+                      </div>
+                      <div className="text-[11px] text-white/50 truncate">
+                        {OWNER_ADMIN_EMAIL}
+                      </div>
+                    </div>
+                  </div>
+                  {currentUser && (
+                    <button
+                      type="button"
+                      onClick={handleOwnerSignOut}
+                      title="Sign out"
+                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/10 text-white/65 hover:border-rose-400/40 hover:text-rose-300 cursor-pointer"
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleOwnerDirectConnect}
+                  disabled={connectingOwner}
+                  className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#7DE917] py-2 px-3 text-xs font-semibold text-[#0B0C0F] transition-colors hover:bg-[#93F334] cursor-pointer disabled:opacity-60"
+                >
+                  <span>
+                    {connectingOwner
+                      ? 'Connecting Google Account...'
+                      : isOwnerConnected
+                      ? 'Open Admin Dashboard'
+                      : 'Connect Owner CMS'}
+                  </span>
+                </button>
+              </div>
+
               {/* Follow me links */}
-              <div className="mt-6 border-t border-white/[0.1] pt-5">
+              <div className="mt-5 border-t border-white/[0.1] pt-5">
                 <div className="text-xs font-medium text-white/50">Follow me:</div>
                 <div className="mt-3 flex flex-wrap items-center gap-4">
                   {SOCIAL_LINKS.map((social) => (

@@ -1,3 +1,4 @@
+import { upload as uploadToVercelBlob } from '@vercel/blob/client';
 import { auth } from './firebase';
 
 export const MAX_CASE_MEDIA_BYTES = 100 * 1024 * 1024; // 100 MB
@@ -52,6 +53,14 @@ function readImageDimensions(
   });
 }
 
+function sanitizeSafeBlobName(filename: string): string {
+  const cleaned = filename
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return cleaned || `media-${Date.now()}.png`;
+}
+
 export async function uploadLargeCaseImage(
   file: File,
   onProgress?: (info: UploadProgressInfo) => void
@@ -98,13 +107,115 @@ export async function uploadLargeCaseImage(
   });
 
   const initData = (await initRes.json().catch(() => ({}))) as {
+    mode?: 'vercel-blob' | 'supabase-storage' | 'chunked';
+    clientUploadUrl?: string;
+    signedUploadUrl?: string;
+    publicUrl?: string;
     uploadId?: string;
     chunkSize?: number;
     error?: string;
   };
 
-  if (!initRes.ok || !initData.uploadId) {
+  if (!initRes.ok) {
     throw new Error(initData.error || 'Could not start media upload.');
+  }
+
+  // Vercel Blob direct client upload path (supports up to 100 MB bypassing 4.5 MB serverless limit)
+  if (initData.mode === 'vercel-blob') {
+    onProgress?.({ uploadedBytes: 0, totalBytes: file.size, percent: 0 });
+    const safeFilename = sanitizeSafeBlobName(file.name);
+    const blob = await uploadToVercelBlob(
+      `portfolio/${Date.now()}-${safeFilename}`,
+      file,
+      {
+        access: 'public',
+        handleUploadUrl: initData.clientUploadUrl || '/api/admin/media/blob',
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+        },
+        contentType: file.type.toLowerCase(),
+        multipart: file.size > 5 * 1024 * 1024,
+        onUploadProgress: (evt) => {
+          onProgress?.({
+            uploadedBytes: evt.loaded,
+            totalBytes: evt.total || file.size,
+            percent: Math.min(99, Math.round(evt.percentage)),
+          });
+        },
+      }
+    );
+
+    onProgress?.({
+      uploadedBytes: file.size,
+      totalBytes: file.size,
+      percent: 100,
+    });
+
+    const dims = await dimensionsPromise;
+    return {
+      url: blob.url,
+      sizeBytes: file.size,
+      width: dims.width,
+      height: dims.height,
+    };
+  }
+
+  // Supabase Storage direct signed URL PUT path (supports up to 100 MB directly to Supabase CDN)
+  if (initData.mode === 'supabase-storage') {
+    if (!initData.signedUploadUrl || !initData.publicUrl) {
+      throw new Error('Supabase Storage signed upload URL was not returned by server.');
+    }
+
+    onProgress?.({ uploadedBytes: 0, totalBytes: file.size, percent: 0 });
+    await new Promise<void>((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('PUT', initData.signedUploadUrl!, true);
+      xhr.setRequestHeader('Content-Type', file.type.toLowerCase());
+      xhr.setRequestHeader('x-upsert', 'true');
+      xhr.upload.onprogress = (evt) => {
+        if (evt.lengthComputable) {
+          onProgress?.({
+            uploadedBytes: evt.loaded,
+            totalBytes: evt.total || file.size,
+            percent: Math.min(99, Math.round((evt.loaded / (evt.total || file.size)) * 100)),
+          });
+        }
+      };
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve();
+        } else {
+          reject(
+            new Error(
+              `Supabase Storage upload failed (HTTP ${xhr.status}). Ensure bucket exists and is public.`
+            )
+          );
+        }
+      };
+      xhr.onerror = () => {
+        reject(new Error('Network error while uploading to Supabase Storage.'));
+      };
+      xhr.send(file);
+    });
+
+    onProgress?.({
+      uploadedBytes: file.size,
+      totalBytes: file.size,
+      percent: 100,
+    });
+
+    const dims = await dimensionsPromise;
+    return {
+      url: initData.publicUrl,
+      sizeBytes: file.size,
+      width: dims.width,
+      height: dims.height,
+    };
+  }
+
+  // Local / Cloud Run chunked binary upload fallback
+  if (!initData.uploadId) {
+    throw new Error(initData.error || 'Could not initialize chunked media upload.');
   }
 
   const uploadId = initData.uploadId;
@@ -116,7 +227,6 @@ export async function uploadLargeCaseImage(
 
   try {
     while (uploadedBytes < file.size) {
-      // Refresh ID token periodically in case of long uploads
       if (chunkIndex > 0 && chunkIndex % 10 === 0 && auth.currentUser) {
         idToken = await auth.currentUser.getIdToken();
       }
