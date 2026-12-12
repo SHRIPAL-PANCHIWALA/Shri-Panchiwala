@@ -1,5 +1,6 @@
 import { upload as uploadToVercelBlob } from '@vercel/blob/client';
 import { auth } from './firebase';
+import { getOwnerMemorySession } from './ownerSession';
 
 export const MAX_CASE_MEDIA_BYTES = 100 * 1024 * 1024; // 100 MB
 
@@ -85,13 +86,14 @@ export async function uploadLargeCaseImage(
     );
   }
 
+  const ownerToken = getOwnerMemorySession()?.token;
   const currentUser = auth.currentUser;
-  if (!currentUser) {
+  if (!ownerToken && !currentUser) {
     throw new Error('Please sign in as admin before uploading.');
   }
 
   const dimensionsPromise = readImageDimensions(file);
-  let idToken = await currentUser.getIdToken();
+  let idToken = ownerToken || (await currentUser!.getIdToken());
 
   const initRes = await fetch('/api/admin/media/init', {
     method: 'POST',
@@ -227,7 +229,7 @@ export async function uploadLargeCaseImage(
 
   try {
     while (uploadedBytes < file.size) {
-      if (chunkIndex > 0 && chunkIndex % 10 === 0 && auth.currentUser) {
+      if (chunkIndex > 0 && chunkIndex % 10 === 0 && !getOwnerMemorySession()?.token && auth.currentUser) {
         idToken = await auth.currentUser.getIdToken();
       }
 

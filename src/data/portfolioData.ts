@@ -1469,8 +1469,191 @@ export const DEFAULT_CLIENT_SITE_SETTINGS: SiteSettingsRecord = {
   seoKeywords:
     'Shripal Panchiwala, Shripal Panchiwala Product Designer, Shripal Panchiwala Portfolio, Product Design, UX/UI Design, Graphic & Brand Design, No-Code Development, Framer Development, UX Research, SaaS Product Designer India, Ahmedabad Product Designer',
   gaMeasurementId: '',
-  gtmId: '',
+  gtmId: 'GTM-M3TC24SK',
   gscVerification: '',
 };
+
+export interface CareerTrackItem {
+  org: string;
+  role: string;
+  period: string;
+  badgeType: 'studio' | 'brand' | 'research';
+  summary: string;
+  focusAreas: string[];
+}
+
+export interface AboutSkillItem {
+  title: string;
+  description: string;
+}
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface SectionVisibilityConfig {
+  heroShowcases: boolean;
+  about: boolean;
+  projects: boolean;
+  featuredBrands: boolean;
+  services: boolean;
+  testimonials: boolean;
+  ctaBanner: boolean;
+}
+
+export interface ExtendedSiteContent {
+  logoUrl: string;
+  availabilityText: string;
+  showAvailabilityDot: boolean;
+  heroPortraitUrl: string;
+  deskWorkspaceUrl: string;
+  heroStickers: string[];
+  heroShowcases: ShowcasePreview[];
+  aboutIntro: string;
+  aboutHighlights: string[];
+  aboutOutro: string;
+  yearsExperience: number;
+  aboutSkills: AboutSkillItem[];
+  careerTracks: CareerTrackItem[];
+  servicesBadge: string;
+  servicesHeadline: string;
+  servicesSummary: string;
+  featuredBrands: string[];
+  coreServices: CoreServiceSpec[];
+  testimonialsHeading: string;
+  testimonials: TestimonialItem[];
+  ctaTitle: string;
+  ctaDescription: string;
+  ctaButtonText: string;
+  footerServicesLine: string;
+  footerInviteTitle: string;
+  footerBio: string;
+  faqs: FaqItem[];
+  sectionVisibility: SectionVisibilityConfig;
+}
+
+export const DEFAULT_CAREER_TRACKS: CareerTrackItem[] = [
+  {
+    org: 'ThynkCraft',
+    role: 'Co-Founder & Head of Product Design',
+    period: 'May 2025 – Present · Remote (Ahmedabad, India)',
+    badgeType: 'studio',
+    summary:
+      'Leading product strategy, UX research, brand identity, UI design, and interactive prototyping for early-stage products and client engagements. Run UX audits, backward analysis, and usability testing to spot friction and guide product direction. Partner with founders to move concepts from discovery through design systems and handoff-ready prototypes.',
+    focusAreas: ['Product Strategy', 'UX Research', 'Design Systems', 'Prototyping'],
+  },
+  {
+    org: 'Naapbooks Limited (VizMan)',
+    role: 'Associate Designer',
+    period: 'Jul 2024 – Jun 2026 · Ahmedabad, India',
+    badgeType: 'brand',
+    summary:
+      'Drove end-to-end web and mobile UX/UI across enterprise, SaaS, POS, and legal-tech products while mentoring junior designers. Built Jalpaan POS (restaurant operations, ordering, KDS/KOT, inventory), E-Notary/Notarease (digital notarization flows, signing, portals), VizMan Suite (check-in, OCR, face verification, pass generation for enterprise & defence), plus Calorify and Valuation Management concepts. Maintained shared Figma component library and guided junior designers.',
+    focusAreas: ['Jalpaan POS', 'E-Notary / Notarease', 'VizMan Suite', 'Design Systems', 'Mentorship'],
+  },
+  {
+    org: 'ARV Companies',
+    role: 'Jr. UI/UX Designer',
+    period: 'Nov 2023 – Jun 2024 · Hybrid (Ahmedabad, India)',
+    badgeType: 'research',
+    summary:
+      'Designed user flows, wireframes, and high-fidelity Figma prototypes for mobile banking and e-commerce products. Partnered with PMs and developers to align interfaces with business goals, brand guidelines, and accessibility standards.',
+    focusAreas: ['Mobile Banking', 'E-Commerce', 'Wireframes', 'Figma Prototyping'],
+  },
+  {
+    org: 'Upwork (Freelance)',
+    role: 'User Experience Designer',
+    period: 'Jan 2023 – Jan 2024 · Remote',
+    badgeType: 'studio',
+    summary:
+      'Delivered end-to-end UX work for independent clients across discovery, research, wireframing, and interactive prototyping. Conducted user interviews, surveys, usability tests, and competitor analysis to build personas, journey maps, and user flows.',
+    focusAreas: ['UX Discovery', 'User Interviews', 'Usability Testing', 'Journey Mapping'],
+  },
+];
+
+export const DEFAULT_ABOUT_SKILLS: AboutSkillItem[] = [
+  {
+    title: 'Graphic design',
+    description:
+      'Editorial typography, crisp campaign art direction, and launch-ready visual assets crafted for high recall.',
+  },
+  {
+    title: 'Brand design',
+    description:
+      'Distinctive visual identities, scalable logo systems, and cohesive brand books built for modern tech companies.',
+  },
+  {
+    title: 'Webflow development',
+    description:
+      'Semantic HTML, CSS, and Client-First Webflow builds engineered for responsive clarity and smooth interactions.',
+  },
+  {
+    title: 'UX Research & Product UI',
+    description:
+      'End-to-end user discovery, SaaS workflows, interactive Figma prototypes, and component token systems.',
+  },
+  {
+    title: '3D & motion systems',
+    description:
+      'Custom product hardware scenes, kinetic scroll choreography, and lightweight web micro-interactions.',
+  },
+  {
+    title: 'Product strategy',
+    description:
+      'User interviews, funnel audits, and rapid validation prototypes aligned with measurable product outcomes.',
+  },
+];
+
+export const DEFAULT_EXTENDED_SITE_CONTENT: ExtendedSiteContent = {
+  logoUrl: '/assets/aistudio/image_59957de9.png',
+  availabilityText: 'Available for new projects',
+  showAvailabilityDot: true,
+  heroPortraitUrl: ASSETS.johnPortrait,
+  deskWorkspaceUrl: ASSETS.deskWorkspace,
+  heroStickers: ['UX Design', 'Icons', 'Branding', 'Web Design'],
+  heroShowcases: HERO_SHOWCASES,
+  aboutIntro:
+    'My skills are diverse and work together so I can approach product challenges from multiple angles, ensuring strategic clarity alongside crisp execution. My core strengths correspond to:',
+  aboutHighlights: [
+    'Graphic design',
+    'Brand Design',
+    'Webflow development',
+    'Ux Research',
+  ],
+  aboutOutro:
+    'Specializing in creating SaaS products for mobile and desktop platforms, my goal is to deliver innovative solutions that are not only functional and intuitive, but effortless to adopt.',
+  yearsExperience: 3,
+  aboutSkills: DEFAULT_ABOUT_SKILLS,
+  careerTracks: DEFAULT_CAREER_TRACKS,
+  servicesBadge: 'Capabilities & Craft',
+  servicesHeadline: 'Services\nThat I Do.',
+  servicesSummary:
+    'Independent product design, UX research, brand systems, and scalable Webflow execution tailored for high-growth digital teams.',
+  featuredBrands: FEATURED_BRANDS,
+  coreServices: CORE_SERVICES,
+  testimonialsHeading: 'What my clients say about me',
+  testimonials: TESTIMONIALS,
+  ctaTitle: "Let's work together",
+  ctaDescription:
+    'Have a product launch, redesign, or Webflow flagship coming up? Tell me about your goals and timeline — I respond within one business day.',
+  ctaButtonText: "Let's talk",
+  footerServicesLine:
+    'Product Design · UX/UI Design · Graphic & Brand Design · No-Code Development',
+  footerInviteTitle: "Let's build something unmistakable",
+  footerBio:
+    'Independent Product Designer and UX Researcher crafting intuitive interfaces, scalable component systems, and crisp digital experiences from India.',
+  faqs: CONTACT_FAQ_ITEMS,
+  sectionVisibility: {
+    heroShowcases: true,
+    about: true,
+    projects: true,
+    featuredBrands: true,
+    services: true,
+    testimonials: true,
+    ctaBanner: true,
+  },
+};
+
 
 

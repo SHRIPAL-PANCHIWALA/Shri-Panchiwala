@@ -9,14 +9,22 @@ import {
   projects,
   siteSettings,
   trustedCompanies,
+  users,
 } from './schema.ts';
+import { SITE_CONFIG_UID } from './users.ts';
 import {
   BLOG_POSTS,
   CONTACT_INFO,
+  DEFAULT_EXTENDED_SITE_CONTENT,
   PROJECTS,
   SOCIAL_LINKS,
 } from '../data/portfolioData.ts';
-import type { BlogPost, CaseStudyMediaItem, ProjectItem } from '../data/portfolioData.ts';
+import type {
+  BlogPost,
+  CaseStudyMediaItem,
+  ExtendedSiteContent,
+  ProjectItem,
+} from '../data/portfolioData.ts';
 
 export interface TrustedCompanyRecord {
   id: number;
@@ -113,7 +121,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsRecord = {
   seoKeywords:
     'Shripal Panchiwala, Shripal Panchiwala Product Designer, Shripal Panchiwala Portfolio, Product Design, UX/UI Design, Graphic & Brand Design, No-Code Development, Framer Development, UX Research, SaaS Product Designer India, Ahmedabad Product Designer',
   gaMeasurementId: process.env.VITE_GA_MEASUREMENT_ID || '',
-  gtmId: process.env.VITE_GTM_ID || '',
+  gtmId: process.env.VITE_GTM_ID || 'GTM-M3TC24SK',
   gscVerification: process.env.VITE_GSC_VERIFICATION || '',
 };
 
@@ -480,19 +488,126 @@ function mapDbBlogPost(
   };
 }
 
+function mergeExtendedContent(raw?: Partial<ExtendedSiteContent> | null): ExtendedSiteContent {
+  if (!raw || typeof raw !== 'object') {
+    return DEFAULT_EXTENDED_SITE_CONTENT;
+  }
+  return {
+    ...DEFAULT_EXTENDED_SITE_CONTENT,
+    ...raw,
+    heroStickers:
+      Array.isArray(raw.heroStickers) && raw.heroStickers.length > 0
+        ? raw.heroStickers
+        : DEFAULT_EXTENDED_SITE_CONTENT.heroStickers,
+    heroShowcases:
+      Array.isArray(raw.heroShowcases) && raw.heroShowcases.length > 0
+        ? raw.heroShowcases
+        : DEFAULT_EXTENDED_SITE_CONTENT.heroShowcases,
+    aboutHighlights:
+      Array.isArray(raw.aboutHighlights) && raw.aboutHighlights.length > 0
+        ? raw.aboutHighlights
+        : DEFAULT_EXTENDED_SITE_CONTENT.aboutHighlights,
+    aboutSkills:
+      Array.isArray(raw.aboutSkills) && raw.aboutSkills.length > 0
+        ? raw.aboutSkills
+        : DEFAULT_EXTENDED_SITE_CONTENT.aboutSkills,
+    careerTracks:
+      Array.isArray(raw.careerTracks) && raw.careerTracks.length > 0
+        ? raw.careerTracks
+        : DEFAULT_EXTENDED_SITE_CONTENT.careerTracks,
+    featuredBrands:
+      Array.isArray(raw.featuredBrands) && raw.featuredBrands.length > 0
+        ? raw.featuredBrands
+        : DEFAULT_EXTENDED_SITE_CONTENT.featuredBrands,
+    coreServices:
+      Array.isArray(raw.coreServices) && raw.coreServices.length > 0
+        ? raw.coreServices
+        : DEFAULT_EXTENDED_SITE_CONTENT.coreServices,
+    testimonials:
+      Array.isArray(raw.testimonials) && raw.testimonials.length > 0
+        ? raw.testimonials
+        : DEFAULT_EXTENDED_SITE_CONTENT.testimonials,
+    faqs:
+      Array.isArray(raw.faqs) && raw.faqs.length > 0
+        ? raw.faqs
+        : DEFAULT_EXTENDED_SITE_CONTENT.faqs,
+    sectionVisibility: {
+      ...DEFAULT_EXTENDED_SITE_CONTENT.sectionVisibility,
+      ...(raw.sectionVisibility && typeof raw.sectionVisibility === 'object'
+        ? raw.sectionVisibility
+        : {}),
+    },
+  };
+}
+
+export async function getExtendedSiteContentRecord(): Promise<ExtendedSiteContent> {
+  try {
+    const rows = await db
+      .select()
+      .from(users)
+      .where(eq(users.uid, SITE_CONFIG_UID))
+      .limit(1);
+    const rawJson = rows[0]?.email;
+    if (!rawJson) return DEFAULT_EXTENDED_SITE_CONTENT;
+    const parsed = safeJsonParse<Partial<ExtendedSiteContent>>(rawJson, {});
+    return mergeExtendedContent(parsed);
+  } catch (error) {
+    console.warn('Extended site content fallback used:', error);
+    return DEFAULT_EXTENDED_SITE_CONTENT;
+  }
+}
+
+export async function updateExtendedSiteContentRecord(
+  data: Partial<ExtendedSiteContent>
+): Promise<ExtendedSiteContent> {
+  try {
+    await ensureInitialSeedData();
+    const current = await getExtendedSiteContentRecord();
+    const merged = mergeExtendedContent({
+      ...current,
+      ...data,
+      sectionVisibility: {
+        ...current.sectionVisibility,
+        ...(data.sectionVisibility || {}),
+      },
+    });
+    const serialized = JSON.stringify(merged);
+    await db
+      .insert(users)
+      .values({
+        uid: SITE_CONFIG_UID,
+        email: serialized,
+        role: 'config',
+      })
+      .onConflictDoUpdate({
+        target: users.uid,
+        set: { email: serialized, role: 'config' },
+      });
+    return merged;
+  } catch (error) {
+    console.error('Failed to save extended site content:', error);
+    throw new Error('Failed to save extended website configuration.', { cause: error });
+  }
+}
+
 export async function getPublicSiteBundle() {
   try {
     await ensureInitialSeedData();
-    const [settingsRows, projectRows, postRows, trustedRows] = await Promise.all([
-      db.select().from(siteSettings).orderBy(asc(siteSettings.id)).limit(1),
-      db.select().from(projects).orderBy(asc(projects.sortOrder), asc(projects.id)),
-      db
-        .select()
-        .from(blogPosts)
-        .where(eq(blogPosts.published, true))
-        .orderBy(desc(blogPosts.featured), asc(blogPosts.id)),
-      db.select().from(trustedCompanies).orderBy(asc(trustedCompanies.sortOrder), asc(trustedCompanies.id)),
-    ]);
+    const [settingsRows, projectRows, postRows, trustedRows, extendedContent] =
+      await Promise.all([
+        db.select().from(siteSettings).orderBy(asc(siteSettings.id)).limit(1),
+        db.select().from(projects).orderBy(asc(projects.sortOrder), asc(projects.id)),
+        db
+          .select()
+          .from(blogPosts)
+          .where(eq(blogPosts.published, true))
+          .orderBy(desc(blogPosts.featured), asc(blogPosts.id)),
+        db
+          .select()
+          .from(trustedCompanies)
+          .orderBy(asc(trustedCompanies.sortOrder), asc(trustedCompanies.id)),
+        getExtendedSiteContentRecord(),
+      ]);
 
     const rawSettings = settingsRows[0] ?? DEFAULT_SITE_SETTINGS;
     return {
@@ -500,6 +615,7 @@ export async function getPublicSiteBundle() {
         ...rawSettings,
         phone: '',
       },
+      extendedContent,
       projects: projectRows.map(mapDbProject),
       posts: postRows.map(mapDbBlogPost),
       trustedCompanies: trustedRows,
@@ -621,6 +737,7 @@ export async function getAdminOverview() {
       subscriberRows,
       logRows,
       trustedRows,
+      extendedContent,
     ] = await Promise.all([
       db.select().from(siteSettings).orderBy(asc(siteSettings.id)).limit(1).catch(() => []),
       db.select().from(projects).orderBy(asc(projects.sortOrder), asc(projects.id)).catch(() => []),
@@ -633,10 +750,12 @@ export async function getAdminOverview() {
         .catch(() => []),
       db.select().from(auditLogs).orderBy(desc(auditLogs.createdAt)).limit(40).catch(() => []),
       db.select().from(trustedCompanies).orderBy(asc(trustedCompanies.sortOrder), asc(trustedCompanies.id)).catch(() => []),
+      getExtendedSiteContentRecord(),
     ]);
 
     return {
       settings: settingsRows[0] ?? DEFAULT_SITE_SETTINGS,
+      extendedContent,
       projects: (projectRows || []).map(mapDbProject),
       posts: (postRows || []).map(mapDbBlogPost),
       enquiries: enquiryRows || [],
@@ -932,6 +1051,77 @@ export async function createBlogPostRecord(input: {
   }
 }
 
+export async function updateBlogPostRecord(
+  dbId: number,
+  input: {
+    title: string;
+    excerpt: string;
+    category: 'Articles' | 'Resources' | 'News';
+    readTime: string;
+    image: string;
+    bodyParagraph: string;
+    pullQuote: string;
+    takeaways?: string[];
+    seoTitle?: string;
+    seoDescription?: string;
+    published?: boolean;
+  }
+) {
+  try {
+    const existingRows = await db
+      .select()
+      .from(blogPosts)
+      .where(eq(blogPosts.id, dbId))
+      .limit(1);
+    const existing = existingRows[0];
+    if (!existing) return null;
+
+    const updated = await db
+      .update(blogPosts)
+      .set({
+        title: input.title,
+        excerpt: input.excerpt,
+        category: input.category,
+        readTime: input.readTime || existing.readTime,
+        image: input.image || existing.image,
+        leadHeading: input.title,
+        paragraphsJson: JSON.stringify([input.excerpt, input.bodyParagraph]),
+        speedIntro: input.bodyParagraph,
+        middleParagraph: input.bodyParagraph,
+        featuresParagraph: input.excerpt,
+        pullQuote: input.pullQuote || existing.pullQuote,
+        wrapUpParagraph: input.excerpt,
+        takeawaysJson:
+          input.takeaways && input.takeaways.length > 0
+            ? JSON.stringify(input.takeaways)
+            : existing.takeawaysJson,
+        seoTitle: input.seoTitle ?? existing.seoTitle,
+        seoDescription: input.seoDescription ?? existing.seoDescription,
+        published: input.published !== undefined ? input.published : existing.published,
+      })
+      .where(eq(blogPosts.id, dbId))
+      .returning();
+
+    return updated[0] ? mapDbBlogPost(updated[0]) : null;
+  } catch (error) {
+    console.error('Failed to update blog article:', error);
+    throw new Error('Failed to update blog article.', { cause: error });
+  }
+}
+
+export async function deleteBlogPostRecord(dbId: number) {
+  try {
+    const deleted = await db
+      .delete(blogPosts)
+      .where(eq(blogPosts.id, dbId))
+      .returning();
+    return deleted[0] ?? null;
+  } catch (error) {
+    console.error('Failed to delete blog article:', error);
+    throw new Error('Failed to delete blog article.', { cause: error });
+  }
+}
+
 export async function toggleBlogPublishedRecord(dbId: number, published: boolean) {
   try {
     const updated = await db
@@ -943,6 +1133,19 @@ export async function toggleBlogPublishedRecord(dbId: number, published: boolean
   } catch (error) {
     console.error('Failed to update article status:', error);
     throw new Error('Failed to update blog post visibility.', { cause: error });
+  }
+}
+
+export async function deleteNewsletterSubscriberRecord(id: number) {
+  try {
+    const deleted = await db
+      .delete(newsletterSubscribers)
+      .where(eq(newsletterSubscribers.id, id))
+      .returning();
+    return deleted[0] ?? null;
+  } catch (error) {
+    console.error('Failed to delete newsletter subscriber:', error);
+    throw new Error('Failed to remove subscriber.', { cause: error });
   }
 }
 

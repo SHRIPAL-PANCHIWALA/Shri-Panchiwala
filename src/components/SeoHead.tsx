@@ -377,7 +377,12 @@ export function SeoHead({
   useEffect(() => {
     const gtmId = settings.gtmId?.trim();
     if (!gtmId || !/^GTM-[A-Z0-9]{4,20}$/i.test(gtmId)) return;
-    if (document.getElementById('gtm-script-loader')) return;
+    if (
+      document.getElementById('gtm-script-loader') ||
+      document.querySelector(`script[src*="gtm.js?id=${encodeURIComponent(gtmId)}"]`)
+    ) {
+      return;
+    }
 
     const script = document.createElement('script');
     script.id = 'gtm-script-loader';

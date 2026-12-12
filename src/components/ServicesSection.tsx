@@ -10,15 +10,18 @@ import {
 } from 'lucide-react';
 import { motion, useMotionTemplate, useMotionValue } from 'motion/react';
 import {
-  CONTACT_INFO,
-  CORE_SERVICES,
   CoreServiceSpec,
-  FEATURED_BRANDS,
+  DEFAULT_CLIENT_SITE_SETTINGS,
+  DEFAULT_EXTENDED_SITE_CONTENT,
+  ExtendedSiteContent,
   ServiceDetail,
 } from '../data/portfolioData';
+import type { SiteSettingsRecord } from '../db/repository';
 import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
 
 interface ServicesSectionProps {
+  settings?: SiteSettingsRecord;
+  siteContent?: ExtendedSiteContent;
   onOpenContact: (preselectedService?: string) => void;
   onBrowseAllServices: () => void;
   onSelectService: (categoryTitle: string, item: ServiceDetail) => void;
@@ -180,6 +183,8 @@ function DarkServiceCard({
 }
 
 export function ServicesSection({
+  settings = DEFAULT_CLIENT_SITE_SETTINGS,
+  siteContent = DEFAULT_EXTENDED_SITE_CONTENT,
   onOpenContact,
   onBrowseAllServices,
   onSelectService,
@@ -194,27 +199,31 @@ export function ServicesSection({
     });
   };
 
+  const headlineLines = (siteContent.servicesHeadline || 'Services\nThat I Do.').split('\n');
+
   return (
     <section id="services" className="pt-12 sm:pt-16 bg-[#0B0C0F]">
       {/* Featured On Strip */}
-      <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={MOBILE_SAFE_VIEWPORT}
-          transition={{ duration: 0.45 }}
-          className="pb-14 sm:pb-16 text-center"
-        >
-          <p className="text-sm font-medium text-white/50">
-            My work has been featured on:
-          </p>
-          <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 items-center">
-            {FEATURED_BRANDS.map((brand) => (
-              <BrandGlyph key={brand} name={brand} />
-            ))}
-          </div>
-        </motion.div>
-      </div>
+      {siteContent.sectionVisibility.featuredBrands && siteContent.featuredBrands.length > 0 && (
+        <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={MOBILE_SAFE_VIEWPORT}
+            transition={{ duration: 0.45 }}
+            className="pb-14 sm:pb-16 text-center"
+          >
+            <p className="text-sm font-medium text-white/50">
+              My work has been featured on:
+            </p>
+            <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 items-center">
+              {siteContent.featuredBrands.map((brand, idx) => (
+                <BrandGlyph key={`${brand}-${idx}`} name={brand} />
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      )}
 
       {/* Obsidian Dark Premium Services Band with Vibrant Orange Accents */}
       <div className="relative overflow-hidden bg-[#0B0C0F] text-white border-y border-white/[0.06] py-16 sm:py-24 lg:py-28">
@@ -244,12 +253,22 @@ export function ServicesSection({
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             >
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7DE917]">
-                Capabilities &amp; Craft
+                {siteContent.servicesBadge}
               </p>
               <h2 className="mt-3 font-display text-[44px] sm:text-[60px] lg:text-[72px] font-medium leading-[0.98] tracking-[-0.04em] text-white">
-                Services
-                <br />
-                That I Do<span className="text-[#7DE917]">.</span>
+                {headlineLines.map((line, i) => (
+                  <React.Fragment key={i}>
+                    {i > 0 && <br />}
+                    {i === headlineLines.length - 1 ? (
+                      <>
+                        {line.replace(/\.$/, '')}
+                        <span className="text-[#7DE917]">.</span>
+                      </>
+                    ) : (
+                      line
+                    )}
+                  </React.Fragment>
+                ))}
               </h2>
             </motion.div>
 
@@ -261,13 +280,12 @@ export function ServicesSection({
               className="max-w-[420px] lg:pt-8"
             >
               <p className="text-[15px] leading-[1.72] tracking-[0.005em] text-white/70">
-                Independent product design, UX research, brand systems, and scalable
-                Webflow execution tailored for high-growth digital teams.
+                {siteContent.servicesSummary}
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-4 sm:gap-6">
                 <motion.a
-                  href={`mailto:${CONTACT_INFO.email}`}
+                  href={`mailto:${settings.email}`}
                   whileHover={isDesktopMotion ? { x: 2 } : undefined}
                   className="inline-flex items-center gap-2 text-sm font-medium text-white/90 transition-colors hover:text-[#7DE917]"
                 >
@@ -293,7 +311,7 @@ export function ServicesSection({
 
           {/* 4-Column Responsive Service Cards (1 col mobile, 2x2 tablet, 4 col desktop) */}
           <div className="mt-12 sm:mt-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 xl:gap-5 items-stretch">
-            {CORE_SERVICES.map((col, idx) => (
+            {siteContent.coreServices.map((col, idx) => (
               <DarkServiceCard
                 key={col.id}
                 col={col}

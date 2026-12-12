@@ -20,6 +20,8 @@ import {
   BLOG_POSTS,
   BlogPost,
   DEFAULT_CLIENT_SITE_SETTINGS,
+  DEFAULT_EXTENDED_SITE_CONTENT,
+  ExtendedSiteContent,
   PROJECTS,
   ProjectItem,
   ServiceDetail,
@@ -172,6 +174,9 @@ export default function App() {
   const [siteSettings, setSiteSettings] = useState<SiteSettingsRecord>(
     DEFAULT_CLIENT_SITE_SETTINGS
   );
+  const [siteContent, setSiteContent] = useState<ExtendedSiteContent>(
+    DEFAULT_EXTENDED_SITE_CONTENT
+  );
   const [liveProjects, setLiveProjects] = useState<ProjectItem[]>(PROJECTS);
   const [livePosts, setLivePosts] = useState<BlogPost[]>(BLOG_POSTS);
   const [liveTrustedCompanies, setLiveTrustedCompanies] = useState<TrustedCompanyRecord[]>([]);
@@ -221,11 +226,13 @@ export default function App() {
       if (!res.ok) return;
       const data = (await res.json()) as {
         settings?: SiteSettingsRecord;
+        extendedContent?: ExtendedSiteContent;
         projects?: ProjectItem[];
         posts?: BlogPost[];
         trustedCompanies?: TrustedCompanyRecord[];
       };
       if (data.settings) setSiteSettings(data.settings);
+      if (data.extendedContent) setSiteContent(data.extendedContent);
       if (Array.isArray(data.trustedCompanies)) {
         setLiveTrustedCompanies(data.trustedCompanies);
       }
@@ -402,12 +409,13 @@ export default function App() {
           className="fixed top-0 left-0 right-0 z-50 h-[3px] origin-left bg-[#7DE917] will-change-transform"
         />
         <Navbar
+          settings={siteSettings}
+          siteContent={siteContent}
           onOpenContact={() => handleOpenContact()}
           onOpenServices={handleOpenServicesPage}
           onOpenProjects={handleOpenWorkPage}
           onOpenAbout={handleOpenAboutPage}
           onOpenBlog={handleOpenBlogPage}
-          onOpenAdmin={handleOpenAdminPage}
           onNavigate={handleNavigate}
         />
 
@@ -422,31 +430,44 @@ export default function App() {
                 <>
                   <HeroSection
                     settings={siteSettings}
+                    siteContent={siteContent}
                     onSelectShowcase={(item) => setSelectedShowcase(item)}
                   />
 
-                  <AboutSection
-                    settings={siteSettings}
+                  {siteContent.sectionVisibility.about && (
+                    <AboutSection
+                      settings={siteSettings}
+                      siteContent={siteContent}
+                      onOpenContact={() => handleOpenContact()}
+                      onOpenAboutModal={handleOpenAboutPage}
+                    />
+                  )}
+
+                  {siteContent.sectionVisibility.projects && (
+                    <ProjectsSection
+                      projects={liveProjects}
+                      onSelectProject={handleOpenProjectDetail}
+                      onBrowseAllProjects={handleOpenWorkPage}
+                    />
+                  )}
+
+                  {siteContent.sectionVisibility.services && (
+                    <ServicesSection
+                      settings={siteSettings}
+                      siteContent={siteContent}
+                      onOpenContact={(service) => handleOpenContact(service)}
+                      onBrowseAllServices={handleOpenServicesPage}
+                      onSelectService={(category, item) => {
+                        setHighlightedService({ category, item });
+                        setServicesModalOpen(true);
+                      }}
+                    />
+                  )}
+
+                  <TestimonialsAndCta
+                    siteContent={siteContent}
                     onOpenContact={() => handleOpenContact()}
-                    onOpenAboutModal={handleOpenAboutPage}
                   />
-
-                  <ProjectsSection
-                    projects={liveProjects}
-                    onSelectProject={handleOpenProjectDetail}
-                    onBrowseAllProjects={handleOpenWorkPage}
-                  />
-
-                  <ServicesSection
-                    onOpenContact={(service) => handleOpenContact(service)}
-                    onBrowseAllServices={handleOpenServicesPage}
-                    onSelectService={(category, item) => {
-                      setHighlightedService({ category, item });
-                      setServicesModalOpen(true);
-                    }}
-                  />
-
-                  <TestimonialsAndCta onOpenContact={() => handleOpenContact()} />
                 </>
               ) : (
                 <RouteErrorBoundary
@@ -463,16 +484,19 @@ export default function App() {
                       <ContactPage
                         initialService={contactService}
                         settings={siteSettings}
+                        siteContent={siteContent}
                         onNavigateHome={() => handleNavigate('top')}
                       />
                     ) : activePage === 'services' ? (
                       <ServicesPage
+                        siteContent={siteContent}
                         onOpenContact={(service) => handleOpenContact(service)}
                         onNavigateHome={() => handleNavigate('top')}
                       />
                     ) : activePage === 'about' ? (
                       <AboutPage
                         settings={siteSettings}
+                        siteContent={siteContent}
                         projects={liveProjects}
                         onOpenContact={(service) => handleOpenContact(service)}
                         onSelectProject={handleOpenProjectDetail}
@@ -522,12 +546,14 @@ export default function App() {
 
       <Footer
         settings={siteSettings}
+        siteContent={siteContent}
         onOpenContact={() => handleOpenContact()}
         onNavigate={handleNavigate}
         onOpenProjects={handleOpenWorkPage}
         onOpenServices={handleOpenServicesPage}
         onOpenAbout={handleOpenAboutPage}
         onOpenBlog={handleOpenBlogPage}
+        onOpenAdmin={handleOpenAdminPage}
       />
 
       {/* Interactive Modals & Drawers */}

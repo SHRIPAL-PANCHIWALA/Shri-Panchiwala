@@ -1,9 +1,9 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import {
-  ASSETS,
   DEFAULT_CLIENT_SITE_SETTINGS,
-  HERO_SHOWCASES,
+  DEFAULT_EXTENDED_SITE_CONTENT,
+  ExtendedSiteContent,
   ShowcasePreview,
   safeExternalUrl,
 } from '../data/portfolioData';
@@ -14,11 +14,13 @@ import { ResponsiveImage } from './ResponsiveImage';
 
 interface HeroSectionProps {
   settings?: SiteSettingsRecord;
+  siteContent?: ExtendedSiteContent;
   onSelectShowcase: (item: ShowcasePreview) => void;
 }
 
 export function HeroSection({
   settings = DEFAULT_CLIENT_SITE_SETTINGS,
+  siteContent = DEFAULT_EXTENDED_SITE_CONTENT,
   onSelectShowcase,
 }: HeroSectionProps) {
   const heroRef = useRef<HTMLElement | null>(null);
@@ -32,6 +34,9 @@ export function HeroSection({
   const cardRotate = useTransform(heroScroll, [0, 1], [2.5, -1.5]);
   const stripX = useTransform(stripScroll, [0, 1], [22, -32]);
 
+  const stickers = siteContent.heroStickers;
+  const showcases = siteContent.heroShowcases;
+
   const socialItems = [
     { name: 'Dribbble', url: settings.dribbbleUrl },
     { name: 'Behance', url: settings.behanceUrl },
@@ -44,7 +49,7 @@ export function HeroSection({
       id="top"
       className="relative pt-10 sm:pt-16 pb-12 overflow-x-clip bg-[#0B0C0F]"
     >
-      {/* Subtle architectural orange radial aura behind right portrait card (desktop only) */}
+      {/* Subtle architectural lime aura behind right portrait card (desktop only) */}
       <div
         aria-hidden="true"
         className="hidden sm:block pointer-events-none absolute top-6 right-[8%] h-[420px] w-[420px] rounded-full opacity-[0.12] blur-3xl"
@@ -87,65 +92,73 @@ export function HeroSection({
               style={isDesktopMotion ? { y: cardY } : undefined}
               className="relative mx-auto w-full max-w-[360px] py-6 sm:px-4"
             >
-              {/* 1. UX Design — Top Left Sky-Blue Glass Sticker */}
-              <motion.div
-                animate={isDesktopMotion ? { y: [0, -5, 0] } : undefined}
-                transition={
-                  isDesktopMotion
-                    ? { y: { repeat: Infinity, duration: 4.5, ease: 'easeInOut' } }
-                    : undefined
-                }
-                whileHover={isDesktopMotion ? { scale: 1.07, rotate: -6 } : undefined}
-                className="absolute -left-2 sm:-left-10 top-6 z-30 -rotate-[4deg] inline-flex items-center gap-2 rounded-xl border border-[#38BDF8]/40 bg-[#142030]/95 backdrop-blur-md px-4 py-2 text-sm sm:text-base font-medium tracking-[-0.02em] text-[#7DD3FC] shadow-[0_14px_30px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]"
-              >
-                <span className="h-2 w-2 rounded-full bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]" aria-hidden="true" />
-                <span>UX Design</span>
-              </motion.div>
+              {/* 1. Sticker 1 — Top Left Sky-Blue Glass Sticker */}
+              {stickers[0] && (
+                <motion.div
+                  animate={isDesktopMotion ? { y: [0, -5, 0] } : undefined}
+                  transition={
+                    isDesktopMotion
+                      ? { y: { repeat: Infinity, duration: 4.5, ease: 'easeInOut' } }
+                      : undefined
+                  }
+                  whileHover={isDesktopMotion ? { scale: 1.07, rotate: -6 } : undefined}
+                  className="absolute -left-2 sm:-left-10 top-6 z-30 -rotate-[4deg] inline-flex items-center gap-2 rounded-xl border border-[#38BDF8]/40 bg-[#142030]/95 backdrop-blur-md px-4 py-2 text-sm sm:text-base font-medium tracking-[-0.02em] text-[#7DD3FC] shadow-[0_14px_30px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]"
+                >
+                  <span className="h-2 w-2 rounded-full bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]" aria-hidden="true" />
+                  <span>{stickers[0]}</span>
+                </motion.div>
+              )}
 
-              {/* 2. Icons — Right Upper Signal-Lime Sticker */}
-              <motion.div
-                animate={isDesktopMotion ? { y: [0, 4, 0] } : undefined}
-                transition={
-                  isDesktopMotion
-                    ? { y: { repeat: Infinity, duration: 5.2, ease: 'easeInOut', delay: 0.4 } }
-                    : undefined
-                }
-                whileHover={isDesktopMotion ? { scale: 1.07, rotate: -2 } : undefined}
-                className="hidden sm:inline-flex absolute -right-12 top-24 z-10 -rotate-[7deg] items-center gap-2 rounded-xl border border-[#7DE917]/50 bg-[#14260A]/95 backdrop-blur-md px-4 py-2 text-base font-medium tracking-[-0.02em] text-[#A8F65E] shadow-[0_14px_30px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]"
-              >
-                <span className="h-2 w-2 rounded-full bg-[#7DE917] shadow-[0_0_8px_#7DE917]" aria-hidden="true" />
-                <span>Icons</span>
-              </motion.div>
+              {/* 2. Sticker 2 — Right Upper Signal-Lime Sticker */}
+              {stickers[1] && (
+                <motion.div
+                  animate={isDesktopMotion ? { y: [0, 4, 0] } : undefined}
+                  transition={
+                    isDesktopMotion
+                      ? { y: { repeat: Infinity, duration: 5.2, ease: 'easeInOut', delay: 0.4 } }
+                      : undefined
+                  }
+                  whileHover={isDesktopMotion ? { scale: 1.07, rotate: -2 } : undefined}
+                  className="hidden sm:inline-flex absolute -right-12 top-24 z-10 -rotate-[7deg] items-center gap-2 rounded-xl border border-[#7DE917]/50 bg-[#14260A]/95 backdrop-blur-md px-4 py-2 text-base font-medium tracking-[-0.02em] text-[#A8F65E] shadow-[0_14px_30px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]"
+                >
+                  <span className="h-2 w-2 rounded-full bg-[#7DE917] shadow-[0_0_8px_#7DE917]" aria-hidden="true" />
+                  <span>{stickers[1]}</span>
+                </motion.div>
+              )}
 
-              {/* 3. Branding — Right Mid Amber Sticker */}
-              <motion.div
-                animate={isDesktopMotion ? { y: [0, -4, 0] } : undefined}
-                transition={
-                  isDesktopMotion
-                    ? { y: { repeat: Infinity, duration: 4.8, ease: 'easeInOut', delay: 0.8 } }
-                    : undefined
-                }
-                whileHover={isDesktopMotion ? { scale: 1.07, rotate: 1 } : undefined}
-                className="hidden sm:inline-flex absolute -right-16 top-44 z-10 -rotate-[3deg] items-center gap-2 rounded-xl border border-[#FBBF24]/45 bg-[#292110]/95 backdrop-blur-md px-4 py-2 text-base font-medium tracking-[-0.02em] text-[#FDE047] shadow-[0_14px_30px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]"
-              >
-                <span className="h-2 w-2 rounded-full bg-[#FBBF24] shadow-[0_0_8px_#FBBF24]" aria-hidden="true" />
-                <span>Branding</span>
-              </motion.div>
+              {/* 3. Sticker 3 — Right Mid Amber Sticker */}
+              {stickers[2] && (
+                <motion.div
+                  animate={isDesktopMotion ? { y: [0, -4, 0] } : undefined}
+                  transition={
+                    isDesktopMotion
+                      ? { y: { repeat: Infinity, duration: 4.8, ease: 'easeInOut', delay: 0.8 } }
+                      : undefined
+                  }
+                  whileHover={isDesktopMotion ? { scale: 1.07, rotate: 1 } : undefined}
+                  className="hidden sm:inline-flex absolute -right-16 top-44 z-10 -rotate-[3deg] items-center gap-2 rounded-xl border border-[#FBBF24]/45 bg-[#292110]/95 backdrop-blur-md px-4 py-2 text-base font-medium tracking-[-0.02em] text-[#FDE047] shadow-[0_14px_30px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]"
+                >
+                  <span className="h-2 w-2 rounded-full bg-[#FBBF24] shadow-[0_0_8px_#FBBF24]" aria-hidden="true" />
+                  <span>{stickers[2]}</span>
+                </motion.div>
+              )}
 
-              {/* 4. Web Design — Bottom Right Violet Sticker */}
-              <motion.div
-                animate={isDesktopMotion ? { y: [0, 5, 0] } : undefined}
-                transition={
-                  isDesktopMotion
-                    ? { y: { repeat: Infinity, duration: 5.5, ease: 'easeInOut', delay: 0.2 } }
-                    : undefined
-                }
-                whileHover={isDesktopMotion ? { scale: 1.07, rotate: 11 } : undefined}
-                className="absolute -right-2 sm:-right-12 bottom-10 z-30 rotate-[7deg] inline-flex items-center gap-2 rounded-xl border border-[#C084FC]/45 bg-[#221633]/95 backdrop-blur-md px-4 py-2 text-sm sm:text-base font-medium tracking-[-0.02em] text-[#D8B4FE] shadow-[0_14px_30px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]"
-              >
-                <span className="h-2 w-2 rounded-full bg-[#C084FC] shadow-[0_0_8px_#C084FC]" aria-hidden="true" />
-                <span>Web Design</span>
-              </motion.div>
+              {/* 4. Sticker 4 — Bottom Right Violet Sticker */}
+              {stickers[3] && (
+                <motion.div
+                  animate={isDesktopMotion ? { y: [0, 5, 0] } : undefined}
+                  transition={
+                    isDesktopMotion
+                      ? { y: { repeat: Infinity, duration: 5.5, ease: 'easeInOut', delay: 0.2 } }
+                      : undefined
+                  }
+                  whileHover={isDesktopMotion ? { scale: 1.07, rotate: 11 } : undefined}
+                  className="absolute -right-2 sm:-right-12 bottom-10 z-30 rotate-[7deg] inline-flex items-center gap-2 rounded-xl border border-[#C084FC]/45 bg-[#221633]/95 backdrop-blur-md px-4 py-2 text-sm sm:text-base font-medium tracking-[-0.02em] text-[#D8B4FE] shadow-[0_14px_30px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.12)]"
+                >
+                  <span className="h-2 w-2 rounded-full bg-[#C084FC] shadow-[0_0_8px_#C084FC]" aria-hidden="true" />
+                  <span>{stickers[3]}</span>
+                </motion.div>
+              )}
 
               {/* Tilted Obsidian Lanyard Card with Top-Right Punch Hole */}
               <motion.div
@@ -161,8 +174,8 @@ export function HeroSection({
 
                 <div className="aspect-square overflow-hidden rounded-[20px] bg-[#1B1E25]">
                   <ResponsiveImage
-                    src={ASSETS.johnPortrait}
-                    alt="Shripal Panchiwala - Product Designer from India"
+                    src={siteContent.heroPortraitUrl}
+                    alt={`${settings.fullName} - ${settings.roleTitle}`}
                     width={1024}
                     height={1024}
                     priority
@@ -171,11 +184,13 @@ export function HeroSection({
                   />
                 </div>
                 <div className="flex items-center justify-center gap-2.5 pt-3.5 pb-1 text-sm font-normal tracking-[-0.01em] text-white/75">
-                  <span
-                    className="h-3.5 w-3.5 rounded-full bg-gradient-to-br from-[#6EE7B7] via-[#22C55E] to-[#15803D] shadow-[0_0_10px_rgba(34,197,94,0.6)] shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span>Available for new projects</span>
+                  {siteContent.showAvailabilityDot && (
+                    <span
+                      className="h-3.5 w-3.5 rounded-full bg-gradient-to-br from-[#6EE7B7] via-[#22C55E] to-[#15803D] shadow-[0_0_10px_rgba(34,197,94,0.6)] shrink-0"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{siteContent.availabilityText}</span>
                 </div>
               </motion.div>
             </motion.div>
@@ -184,34 +199,36 @@ export function HeroSection({
       </div>
 
       {/* Horizontal Overlapping Showcase Strip with Scroll Parallax Drift (desktop only) */}
-      <div ref={stripRef} className="relative z-10 mt-14 sm:mt-16 overflow-hidden py-3">
-        <motion.div
-          style={isDesktopMotion ? { x: stripX } : undefined}
-          className="mx-auto max-w-[1380px] px-4 sm:px-6"
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {HERO_SHOWCASES.map((item, idx) => (
-              <motion.button
-                key={item.id}
-                type="button"
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={MOBILE_SAFE_VIEWPORT}
-                transition={{
-                  duration: 0.38,
-                  delay: isDesktopMotion ? idx * 0.06 : 0,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                whileHover={isDesktopMotion ? { y: -8, scale: 1.015 } : undefined}
-                onClick={() => onSelectShowcase(item)}
-                className="group relative h-[250px] w-full text-left rounded-[26px] bg-[#14161B] p-2 border border-white/[0.08] shadow-[0_14px_35px_rgba(0,0,0,0.45)] transition-colors hover:border-[#7DE917]/45 hover:shadow-[0_22px_50px_rgba(0,0,0,0.65)] cursor-pointer"
-              >
-                <ShowcaseCardVisual item={item} />
-              </motion.button>
-            ))}
-          </div>
-        </motion.div>
-      </div>
+      {siteContent.sectionVisibility.heroShowcases && showcases.length > 0 && (
+        <div ref={stripRef} className="relative z-10 mt-14 sm:mt-16 overflow-hidden py-3">
+          <motion.div
+            style={isDesktopMotion ? { x: stripX } : undefined}
+            className="mx-auto max-w-[1380px] px-4 sm:px-6"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {showcases.map((item, idx) => (
+                <motion.button
+                  key={item.id}
+                  type="button"
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={MOBILE_SAFE_VIEWPORT}
+                  transition={{
+                    duration: 0.38,
+                    delay: isDesktopMotion ? idx * 0.06 : 0,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  whileHover={isDesktopMotion ? { y: -8, scale: 1.015 } : undefined}
+                  onClick={() => onSelectShowcase(item)}
+                  className="group relative h-[250px] w-full text-left rounded-[26px] bg-[#14161B] p-2 border border-white/[0.08] shadow-[0_14px_35px_rgba(0,0,0,0.45)] transition-colors hover:border-[#7DE917]/45 hover:shadow-[0_22px_50px_rgba(0,0,0,0.65)] cursor-pointer"
+                >
+                  <ShowcaseCardVisual item={item} />
+                </motion.button>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      )}
 
       {/* Social Links Bar */}
       <motion.div

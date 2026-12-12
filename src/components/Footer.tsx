@@ -3,6 +3,8 @@ import { ArrowUp, ArrowUpRight, Check, Copy } from 'lucide-react';
 import { motion } from 'motion/react';
 import {
   DEFAULT_CLIENT_SITE_SETTINGS,
+  DEFAULT_EXTENDED_SITE_CONTENT,
+  ExtendedSiteContent,
   safeExternalUrl,
 } from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
@@ -10,22 +12,26 @@ import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
 
 interface FooterProps {
   settings?: SiteSettingsRecord;
+  siteContent?: ExtendedSiteContent;
   onOpenContact: () => void;
   onNavigate: (id: string) => void;
   onOpenProjects: () => void;
   onOpenServices: () => void;
   onOpenAbout: () => void;
   onOpenBlog: () => void;
+  onOpenAdmin?: () => void;
 }
 
 export function Footer({
   settings = DEFAULT_CLIENT_SITE_SETTINGS,
+  siteContent = DEFAULT_EXTENDED_SITE_CONTENT,
   onOpenContact,
   onNavigate,
   onOpenProjects,
   onOpenServices,
   onOpenAbout,
   onOpenBlog,
+  onOpenAdmin,
 }: FooterProps) {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const isDesktopMotion = useIsDesktopMotion();
@@ -78,13 +84,11 @@ export function Footer({
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
             <div className="lg:col-span-7">
               <p className="text-xs sm:text-[13px] font-medium text-[#9CA2AF] tracking-wide">
-                Product Design <span aria-hidden="true">·</span> UX/UI Design{' '}
-                <span aria-hidden="true">·</span> Graphic &amp; Brand Design{' '}
-                <span aria-hidden="true">·</span> No-Code Development
+                {siteContent.footerServicesLine}
               </p>
 
               <h2 className="mt-4 max-w-[600px] text-balance font-display text-[34px] sm:text-[48px] lg:text-[56px] font-medium leading-[1.06] tracking-[-0.032em] text-white">
-                Let&apos;s build something unmistakable
+                {siteContent.footerInviteTitle}
                 <span className="text-[#7DE917]">.</span>
               </h2>
 
@@ -160,8 +164,8 @@ export function Footer({
               className="inline-flex items-center rounded-xl p-0.5 transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7DE917] cursor-pointer"
             >
               <img
-                src="/assets/aistudio/image_59957de9.png"
-                alt="Brand Logo"
+                src={siteContent.logoUrl || '/assets/aistudio/image_59957de9.png'}
+                alt={`${settings.brandName} Logo`}
                 width={512}
                 height={475}
                 className="h-9 w-auto object-contain"
@@ -172,9 +176,7 @@ export function Footer({
               {settings.fullName}
             </h3>
             <p className="mt-2 max-w-[360px] text-sm leading-[1.7] text-[#9CA2AF]">
-              Independent Product Designer and UX Researcher crafting intuitive
-              interfaces, scalable component systems, and crisp digital experiences
-              from India.
+              {siteContent.footerBio}
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-white/55">
@@ -251,12 +253,24 @@ export function Footer({
           </div>
         </div>
 
-        {/* 3. Quiet Copyright Strip */}
+        {/* 3. Quiet Copyright Strip with discreet Studio System entry */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-white/[0.08] pt-7 text-xs text-white/50">
           <div>
             Copyright © {new Date().getFullYear()} {settings.fullName}
           </div>
-          <div>{settings.roleTitle}</div>
+          <div className="flex items-center gap-4">
+            <span>{settings.roleTitle}</span>
+            {onOpenAdmin && (
+              <button
+                type="button"
+                onClick={onOpenAdmin}
+                aria-label="Colophon and studio index"
+                className="text-white/25 transition-colors hover:text-white/70 cursor-pointer"
+              >
+                Colophon
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </footer>

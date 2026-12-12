@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { put } from '@vercel/blob';
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
-import express, { NextFunction, Request, Response } from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import nodemailer from 'nodemailer';
@@ -14,7 +14,9 @@ import {
   createContactEnquiry,
   createProjectRecord,
   createTrustedCompanyRecord,
+  deleteBlogPostRecord,
   deleteEnquiryRecord,
+  deleteNewsletterSubscriberRecord,
   deleteProjectRecord,
   deleteTrustedCompanyRecord,
   ensureInitialSeedData,
@@ -23,17 +25,32 @@ import {
   getSitemapSourceData,
   hashClientIp,
   toggleBlogPublishedRecord,
+  updateBlogPostRecord,
   updateEnquiryStatusRecord,
+  updateExtendedSiteContentRecord,
   updateProjectRecord,
   updateSiteSettingsRecord,
 } from './db/repository.ts';
-import { writeAuditLog } from './db/users.ts';
+import {
+  claimOwnerPasswordAtomically,
+  getClaimedOwnerCredential,
+  getOrCreateUser,
+  isConfiguredAdminEmail,
+  updateClaimedOwnerPassword,
+  writeAuditLog,
+} from './db/users.ts';
+import {
+  constantTimeEquals,
+  hashOwnerPassword,
+  signOwnerSessionToken,
+  verifyOwnerPasswordHash,
+} from './lib/ownerAuth.ts';
 import {
   buildSitemapArtifacts,
   writeSitemapFilesToDir,
 } from './lib/sitemapGenerator.ts';
 import {
-  AuthRequest,
+  type AuthRequest,
   requireAdmin,
   verifyAdminFromAuthHeader,
 } from './middleware/auth.ts';
@@ -454,11 +471,120 @@ const blogCreateSchema = z.object({
   excerpt: z.string().min(15).max(400),
   category: z.enum(['Articles', 'Resources', 'News']),
   readTime: z.string().min(3).max(40),
-  image: z.string().min(5).max(500),
-  bodyParagraph: z.string().min(20).max(4000),
-  pullQuote: z.string().min(10).max(400),
+  image: safeImagePathSchema.refine((v) => v.length >= 5, {
+    message: 'Image URL is required.',
+  }),
+  bodyParagraph: z.string().min(20).max(6000),
+  pullQuote: z.string().min(5).max(400),
+  takeaways: z.array(z.string().min(1).max(300)).max(12).optional(),
   seoTitle: z.string().max(140).optional(),
   seoDescription: z.string().max(260).optional(),
+  published: z.boolean().optional(),
+});
+
+const serviceDetailSchema = z.object({
+  name: z.string().min(1).max(120),
+  summary: z.string().min(1).max(400),
+  timeline: z.string().min(1).max(80),
+});
+
+const coreServiceSchema = z.object({
+  id: z.enum(['product-design', 'ux-ui-design', 'graphic-brand-design', 'nocode-development']),
+  number: z.string().min(1).max(10),
+  title: z.string().min(1).max(80),
+  titleTop: z.string().max(40).optional().default(''),
+  titleBottom: z.string().max(40).optional().default(''),
+  description: z.string().min(5).max(500),
+  timeline: z.string().min(1).max(80),
+  idealFor: z.string().min(1).max(180),
+  icon: z.enum(['product', 'uxui', 'brand', 'nocode']),
+  deliverables: z.array(serviceDetailSchema).min(1).max(12),
+});
+
+const testimonialSchema = z.object({
+  id: z.string().min(1).max(80),
+  quote: z.string().min(5).max(800),
+  name: z.string().min(1).max(120),
+  role: z.string().min(1).max(140),
+  avatar: safeImagePathSchema.refine((v) => v.length > 0, {
+    message: 'Avatar image is required.',
+  }),
+});
+
+const showcasePreviewSchema = z.object({
+  id: z.string().min(1).max(80),
+  title: z.string().min(1).max(100),
+  subtitle: z.string().min(1).max(140),
+  category: z.string().min(1).max(60),
+  theme: z.enum(['light', 'dark', 'violet', 'lime']),
+  metrics: z.array(z.string().min(1).max(40)).max(6),
+  description: z.string().min(5).max(500),
+});
+
+const careerTrackSchema = z.object({
+  org: z.string().min(1).max(120),
+  role: z.string().min(1).max(120),
+  period: z.string().min(1).max(120),
+  badgeType: z.enum(['studio', 'brand', 'research']),
+  summary: z.string().min(5).max(1200),
+  focusAreas: z.array(z.string().min(1).max(60)).max(12),
+});
+
+const extendedSiteContentSchema = z.object({
+  logoUrl: safeImagePathSchema.optional(),
+  availabilityText: z.string().min(2).max(120).optional(),
+  showAvailabilityDot: z.boolean().optional(),
+  heroPortraitUrl: safeImagePathSchema.optional(),
+  deskWorkspaceUrl: safeImagePathSchema.optional(),
+  heroStickers: z.array(z.string().min(1).max(40)).max(6).optional(),
+  heroShowcases: z.array(showcasePreviewSchema).max(6).optional(),
+  aboutIntro: z.string().min(5).max(600).optional(),
+  aboutHighlights: z.array(z.string().min(1).max(80)).max(12).optional(),
+  aboutOutro: z.string().min(5).max(600).optional(),
+  yearsExperience: z.number().int().min(1).max(60).optional(),
+  aboutSkills: z
+    .array(
+      z.object({
+        title: z.string().min(1).max(80),
+        description: z.string().min(5).max(400),
+      })
+    )
+    .max(12)
+    .optional(),
+  careerTracks: z.array(careerTrackSchema).max(12).optional(),
+  servicesBadge: z.string().min(1).max(80).optional(),
+  servicesHeadline: z.string().min(2).max(120).optional(),
+  servicesSummary: z.string().min(5).max(500).optional(),
+  featuredBrands: z.array(z.string().min(1).max(60)).max(12).optional(),
+  coreServices: z.array(coreServiceSchema).min(1).max(8).optional(),
+  testimonialsHeading: z.string().min(2).max(140).optional(),
+  testimonials: z.array(testimonialSchema).max(20).optional(),
+  ctaTitle: z.string().min(2).max(120).optional(),
+  ctaDescription: z.string().min(5).max(500).optional(),
+  ctaButtonText: z.string().min(1).max(50).optional(),
+  footerServicesLine: z.string().min(2).max(220).optional(),
+  footerInviteTitle: z.string().min(2).max(160).optional(),
+  footerBio: z.string().min(5).max(500).optional(),
+  faqs: z
+    .array(
+      z.object({
+        question: z.string().min(3).max(200),
+        answer: z.string().min(5).max(800),
+      })
+    )
+    .max(20)
+    .optional(),
+  sectionVisibility: z
+    .object({
+      heroShowcases: z.boolean(),
+      about: z.boolean(),
+      projects: z.boolean(),
+      featuredBrands: z.boolean(),
+      services: z.boolean(),
+      testimonials: z.boolean(),
+      ctaBanner: z.boolean(),
+    })
+    .optional(),
 });
 
 const trustedCompanyWriteSchema = z.object({
@@ -524,7 +650,10 @@ export function createApp() {
             'https://identitytoolkit.googleapis.com',
             'https://securetoken.googleapis.com',
             'https://www.googleapis.com',
+            'https://www.googletagmanager.com',
             'https://www.google-analytics.com',
+            'https://*.google-analytics.com',
+            'https://*.analytics.google.com',
             'https://*.firebaseapp.com',
             'https://vercel.com',
             'https://*.vercel-storage.com',
@@ -881,6 +1010,165 @@ export function createApp() {
     }
   });
 
+  // Auth mode discovery (no secrets exposed)
+  app.get('/api/auth/options', adminLimiter, async (_req: Request, res: Response) => {
+    const envPasscode = process.env.ADMIN_PASSCODE?.trim();
+    if (envPasscode) {
+      return res.json({ mode: 'env-passcode' as const });
+    }
+    const claimed = await getClaimedOwnerCredential();
+    return res.json({
+      mode: claimed ? ('password' as const) : ('setup-required' as const),
+    });
+  });
+
+  // First-time atomic Owner Password claim (locks automatically once claimed or when ADMIN_PASSCODE is set)
+  app.post('/api/auth/setup', formLimiter, adminLimiter, async (req: Request, res: Response) => {
+    if (process.env.ADMIN_PASSCODE?.trim()) {
+      return res.status(403).json({
+        error: 'Owner passcode is managed by server environment configuration.',
+      });
+    }
+
+    const setupSchema = z.object({
+      email: z.string().email().max(180),
+      password: z.string().min(8).max(128),
+      confirmPassword: z.string().min(8).max(128),
+    });
+    const parsed = setupSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: 'Enter your owner email and a password of at least 8 characters.',
+      });
+    }
+
+    if (parsed.data.password !== parsed.data.confirmPassword) {
+      return res.status(400).json({ error: 'Passwords do not match.' });
+    }
+
+    const normalizedEmail = parsed.data.email.trim().toLowerCase();
+    if (!isConfiguredAdminEmail(normalizedEmail)) {
+      await writeAuditLog({
+        actorEmail: normalizedEmail,
+        action: 'BLOCKED_ADMIN_SETUP',
+        targetResource: '/api/auth/setup',
+        ipHash: hashClientIp(req.ip || 'unknown'),
+      });
+      return res.status(403).json({
+        error: 'Access denied: Only the site owner email can claim this workspace.',
+      });
+    }
+
+    try {
+      const passwordHash = hashOwnerPassword(parsed.data.password);
+      const claimed = await claimOwnerPasswordAtomically(normalizedEmail, passwordHash);
+      if (!claimed) {
+        return res.status(409).json({
+          error: 'Owner password is already configured. Please sign in instead.',
+        });
+      }
+
+      const dbUser = await getOrCreateUser('owner-password-admin', normalizedEmail);
+      const token = signOwnerSessionToken({
+        uid: dbUser.uid,
+        email: dbUser.email,
+      });
+
+      await writeAuditLog({
+        actorUid: dbUser.uid,
+        actorEmail: dbUser.email,
+        action: 'OWNER_PASSWORD_CLAIMED',
+        targetResource: 'users',
+        ipHash: hashClientIp(req.ip || 'unknown'),
+      });
+
+      return res.status(201).json({
+        token,
+        uid: dbUser.uid,
+        email: dbUser.email,
+        role: dbUser.role,
+      });
+    } catch (error) {
+      console.error('Owner setup error:', error);
+      return res.status(500).json({ error: 'Unable to save owner password.' });
+    }
+  });
+
+  // Server-verified Owner Password / Passcode Login
+  app.post('/api/auth/login', formLimiter, adminLimiter, async (req: Request, res: Response) => {
+    const loginSchema = z.object({
+      email: z.string().email().max(180),
+      password: z.string().min(1).max(128),
+    });
+    const parsed = loginSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: 'Please enter a valid owner email and password.',
+      });
+    }
+
+    const normalizedEmail = parsed.data.email.trim().toLowerCase();
+    if (!isConfiguredAdminEmail(normalizedEmail)) {
+      await writeAuditLog({
+        actorEmail: normalizedEmail,
+        action: 'BLOCKED_ADMIN_LOGIN',
+        targetResource: '/api/auth/login',
+        ipHash: hashClientIp(req.ip || 'unknown'),
+      });
+      return res.status(403).json({
+        error: 'Access denied: This workspace is private and restricted to the site owner.',
+      });
+    }
+
+    const envPasscode = process.env.ADMIN_PASSCODE?.trim();
+    let verified = false;
+
+    if (envPasscode) {
+      verified = constantTimeEquals(parsed.data.password, envPasscode);
+    } else {
+      const claimed = await getClaimedOwnerCredential();
+      if (!claimed) {
+        return res.status(400).json({
+          error: 'No owner password is set yet. Create your owner password first.',
+        });
+      }
+      if (claimed.email === normalizedEmail) {
+        verified = verifyOwnerPasswordHash(parsed.data.password, claimed.passwordHash);
+      }
+    }
+
+    if (!verified) {
+      await writeAuditLog({
+        actorEmail: normalizedEmail,
+        action: 'FAILED_OWNER_PASSWORD_LOGIN',
+        targetResource: '/api/auth/login',
+        ipHash: hashClientIp(req.ip || 'unknown'),
+      });
+      return res.status(401).json({ error: 'Incorrect owner password or passcode.' });
+    }
+
+    const dbUser = await getOrCreateUser('owner-password-admin', normalizedEmail);
+    const token = signOwnerSessionToken({
+      uid: dbUser.uid,
+      email: dbUser.email,
+    });
+
+    await writeAuditLog({
+      actorUid: dbUser.uid,
+      actorEmail: dbUser.email,
+      action: 'OWNER_PASSWORD_LOGIN',
+      targetResource: 'users',
+      ipHash: hashClientIp(req.ip || 'unknown'),
+    });
+
+    return res.json({
+      token,
+      uid: dbUser.uid,
+      email: dbUser.email,
+      role: dbUser.role,
+    });
+  });
+
   // Session Identity Inspection (Owner-only)
   app.get('/api/auth/me', requireAdmin, async (req: AuthRequest, res: Response) => {
     await writeAuditLog({
@@ -897,6 +1185,36 @@ export function createApp() {
       email: req.dbUser?.email,
       role: req.dbUser?.role,
     });
+  });
+
+  // Update Owner Password (for signed-in owner)
+  app.post('/api/admin/security/password', requireAdmin, async (req: AuthRequest, res: Response) => {
+    if (process.env.ADMIN_PASSCODE?.trim()) {
+      return res.status(400).json({
+        error: 'ADMIN_PASSCODE environment variable overrides database password.',
+      });
+    }
+    const schema = z.object({
+      newPassword: z.string().min(8).max(128),
+      confirmPassword: z.string().min(8).max(128),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success || parsed.data.newPassword !== parsed.data.confirmPassword) {
+      return res.status(400).json({
+        error: 'Passwords must match and be at least 8 characters.',
+      });
+    }
+    const ownerEmail = req.dbUser?.email || '';
+    const passwordHash = hashOwnerPassword(parsed.data.newPassword);
+    await updateClaimedOwnerPassword(ownerEmail, passwordHash);
+    await writeAuditLog({
+      actorUid: req.dbUser?.uid,
+      actorEmail: ownerEmail,
+      action: 'UPDATE_OWNER_PASSWORD',
+      targetResource: 'users',
+      ipHash: hashClientIp(req.ip || 'unknown'),
+    });
+    res.json({ updated: true });
   });
 
   // Protected Admin Routes (Firebase Auth + RBAC 'admin' required)
@@ -968,6 +1286,128 @@ export function createApp() {
     } catch (error) {
       console.error('Settings update error:', error);
       res.status(500).json({ error: 'Failed to update settings.' });
+    }
+  });
+
+  app.put('/api/admin/site-content', requireAdmin, async (req: AuthRequest, res: Response) => {
+    const parsed = extendedSiteContentSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Invalid website content configuration.' });
+    }
+
+    const d = parsed.data;
+    const sanitizedPayload: Record<string, unknown> = {};
+    if (d.logoUrl !== undefined && d.logoUrl !== '') sanitizedPayload.logoUrl = d.logoUrl.trim();
+    if (d.availabilityText !== undefined) sanitizedPayload.availabilityText = sanitizePlainText(d.availabilityText);
+    if (d.showAvailabilityDot !== undefined) sanitizedPayload.showAvailabilityDot = d.showAvailabilityDot;
+    if (d.heroPortraitUrl !== undefined && d.heroPortraitUrl !== '') sanitizedPayload.heroPortraitUrl = d.heroPortraitUrl.trim();
+    if (d.deskWorkspaceUrl !== undefined && d.deskWorkspaceUrl !== '') sanitizedPayload.deskWorkspaceUrl = d.deskWorkspaceUrl.trim();
+    if (d.heroStickers !== undefined) {
+      sanitizedPayload.heroStickers = d.heroStickers.map((s) => sanitizePlainText(s)).filter(Boolean);
+    }
+    if (d.heroShowcases !== undefined) {
+      sanitizedPayload.heroShowcases = d.heroShowcases.map((s) => ({
+        ...s,
+        id: sanitizePlainText(s.id),
+        title: sanitizePlainText(s.title),
+        subtitle: sanitizePlainText(s.subtitle),
+        category: sanitizePlainText(s.category),
+        metrics: s.metrics.map((m) => sanitizePlainText(m)).filter(Boolean),
+        description: sanitizePlainText(s.description),
+      }));
+    }
+    if (d.aboutIntro !== undefined) sanitizedPayload.aboutIntro = sanitizePlainText(d.aboutIntro);
+    if (d.aboutHighlights !== undefined) {
+      sanitizedPayload.aboutHighlights = d.aboutHighlights.map((h) => sanitizePlainText(h)).filter(Boolean);
+    }
+    if (d.aboutOutro !== undefined) sanitizedPayload.aboutOutro = sanitizePlainText(d.aboutOutro);
+    if (d.yearsExperience !== undefined) sanitizedPayload.yearsExperience = d.yearsExperience;
+    if (d.aboutSkills !== undefined) {
+      sanitizedPayload.aboutSkills = d.aboutSkills.map((sk) => ({
+        title: sanitizePlainText(sk.title),
+        description: sanitizePlainText(sk.description),
+      }));
+    }
+    if (d.careerTracks !== undefined) {
+      sanitizedPayload.careerTracks = d.careerTracks.map((tr) => ({
+        ...tr,
+        org: sanitizePlainText(tr.org),
+        role: sanitizePlainText(tr.role),
+        period: sanitizePlainText(tr.period),
+        summary: sanitizePlainText(tr.summary),
+        focusAreas: tr.focusAreas.map((f) => sanitizePlainText(f)).filter(Boolean),
+      }));
+    }
+    if (d.servicesBadge !== undefined) sanitizedPayload.servicesBadge = sanitizePlainText(d.servicesBadge);
+    if (d.servicesHeadline !== undefined) {
+      sanitizedPayload.servicesHeadline = d.servicesHeadline
+        .replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, ' ')
+        .replace(/[<>]/g, '')
+        .trim();
+    }
+    if (d.servicesSummary !== undefined) sanitizedPayload.servicesSummary = sanitizePlainText(d.servicesSummary);
+    if (d.featuredBrands !== undefined) {
+      sanitizedPayload.featuredBrands = d.featuredBrands.map((b) => sanitizePlainText(b)).filter(Boolean);
+    }
+    if (d.coreServices !== undefined) {
+      sanitizedPayload.coreServices = d.coreServices.map((svc) => ({
+        ...svc,
+        number: sanitizePlainText(svc.number),
+        title: sanitizePlainText(svc.title),
+        titleTop: sanitizePlainText(svc.titleTop || svc.title.split(' ')[0] || svc.title),
+        titleBottom: sanitizePlainText(svc.titleBottom || svc.title.split(' ').slice(1).join(' ')),
+        description: sanitizePlainText(svc.description),
+        timeline: sanitizePlainText(svc.timeline),
+        idealFor: sanitizePlainText(svc.idealFor),
+        deliverables: svc.deliverables.map((del) => ({
+          name: sanitizePlainText(del.name),
+          summary: sanitizePlainText(del.summary),
+          timeline: sanitizePlainText(del.timeline),
+        })),
+      }));
+    }
+    if (d.testimonialsHeading !== undefined) {
+      sanitizedPayload.testimonialsHeading = sanitizePlainText(d.testimonialsHeading);
+    }
+    if (d.testimonials !== undefined) {
+      sanitizedPayload.testimonials = d.testimonials.map((t) => ({
+        id: sanitizePlainText(t.id),
+        quote: sanitizePlainText(t.quote),
+        name: sanitizePlainText(t.name),
+        role: sanitizePlainText(t.role),
+        avatar: t.avatar.trim(),
+      }));
+    }
+    if (d.ctaTitle !== undefined) sanitizedPayload.ctaTitle = sanitizePlainText(d.ctaTitle);
+    if (d.ctaDescription !== undefined) sanitizedPayload.ctaDescription = sanitizePlainText(d.ctaDescription);
+    if (d.ctaButtonText !== undefined) sanitizedPayload.ctaButtonText = sanitizePlainText(d.ctaButtonText);
+    if (d.footerServicesLine !== undefined) sanitizedPayload.footerServicesLine = sanitizePlainText(d.footerServicesLine);
+    if (d.footerInviteTitle !== undefined) sanitizedPayload.footerInviteTitle = sanitizePlainText(d.footerInviteTitle);
+    if (d.footerBio !== undefined) sanitizedPayload.footerBio = sanitizePlainText(d.footerBio);
+    if (d.faqs !== undefined) {
+      sanitizedPayload.faqs = d.faqs.map((fq) => ({
+        question: sanitizePlainText(fq.question),
+        answer: sanitizePlainText(fq.answer),
+      }));
+    }
+    if (d.sectionVisibility !== undefined) {
+      sanitizedPayload.sectionVisibility = d.sectionVisibility;
+    }
+
+    try {
+      const updated = await updateExtendedSiteContentRecord(sanitizedPayload);
+      await writeAuditLog({
+        actorUid: req.dbUser?.uid,
+        actorEmail: req.dbUser?.email,
+        action: 'UPDATE_SITE_CONTENT',
+        targetResource: 'site_content',
+        ipHash: hashClientIp(req.ip || 'unknown'),
+        details: `Updated sections: ${Object.keys(sanitizedPayload).join(', ')}`,
+      });
+      res.json(updated);
+    } catch (error) {
+      console.error('Extended site content update error:', error);
+      res.status(500).json({ error: 'Failed to update website sections.' });
     }
   });
 
@@ -1199,6 +1639,112 @@ export function createApp() {
       } catch (error) {
         console.error('Post visibility toggle error:', error);
         res.status(500).json({ error: 'Failed to update article.' });
+      }
+    }
+  );
+
+  app.put(
+    '/api/admin/posts/:id',
+    requireAdmin,
+    async (req: AuthRequest, res: Response) => {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ error: 'Invalid post identifier.' });
+      }
+      const parsed = blogCreateSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: 'Invalid blog article update details.' });
+      }
+      try {
+        const updated = await updateBlogPostRecord(id, {
+          title: sanitizePlainText(parsed.data.title),
+          excerpt: sanitizePlainText(parsed.data.excerpt),
+          category: parsed.data.category,
+          readTime: sanitizePlainText(parsed.data.readTime),
+          image: parsed.data.image.trim(),
+          bodyParagraph: sanitizePlainText(parsed.data.bodyParagraph),
+          pullQuote: sanitizePlainText(parsed.data.pullQuote),
+          takeaways: parsed.data.takeaways?.map((t) => sanitizePlainText(t)).filter(Boolean),
+          seoTitle: parsed.data.seoTitle ? sanitizePlainText(parsed.data.seoTitle) : undefined,
+          seoDescription: parsed.data.seoDescription
+            ? sanitizePlainText(parsed.data.seoDescription)
+            : undefined,
+          published: parsed.data.published,
+        });
+        if (!updated) {
+          return res.status(404).json({ error: 'Article not found.' });
+        }
+        await writeAuditLog({
+          actorUid: req.dbUser?.uid,
+          actorEmail: req.dbUser?.email,
+          action: 'UPDATE_BLOG_POST',
+          targetResource: `blog_posts/${updated.id}`,
+          ipHash: hashClientIp(req.ip || 'unknown'),
+          details: updated.title,
+        });
+        void syncStaticSitemapsInBackground(req);
+        res.json(updated);
+      } catch (error) {
+        console.error('Blog update error:', error);
+        res.status(500).json({ error: 'Failed to update article.' });
+      }
+    }
+  );
+
+  app.delete(
+    '/api/admin/posts/:id',
+    requireAdmin,
+    async (req: AuthRequest, res: Response) => {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ error: 'Invalid post identifier.' });
+      }
+      try {
+        const deleted = await deleteBlogPostRecord(id);
+        if (!deleted) {
+          return res.status(404).json({ error: 'Article not found.' });
+        }
+        await writeAuditLog({
+          actorUid: req.dbUser?.uid,
+          actorEmail: req.dbUser?.email,
+          action: 'DELETE_BLOG_POST',
+          targetResource: `blog_posts/${deleted.slug}`,
+          ipHash: hashClientIp(req.ip || 'unknown'),
+          details: deleted.title,
+        });
+        void syncStaticSitemapsInBackground(req);
+        res.json({ deleted: true });
+      } catch (error) {
+        console.error('Blog delete error:', error);
+        res.status(500).json({ error: 'Failed to delete article.' });
+      }
+    }
+  );
+
+  app.delete(
+    '/api/admin/subscribers/:id',
+    requireAdmin,
+    async (req: AuthRequest, res: Response) => {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ error: 'Invalid subscriber identifier.' });
+      }
+      try {
+        const deleted = await deleteNewsletterSubscriberRecord(id);
+        if (!deleted) {
+          return res.status(404).json({ error: 'Subscriber not found.' });
+        }
+        await writeAuditLog({
+          actorUid: req.dbUser?.uid,
+          actorEmail: req.dbUser?.email,
+          action: 'DELETE_SUBSCRIBER',
+          targetResource: `newsletter_subscribers/${id}`,
+          ipHash: hashClientIp(req.ip || 'unknown'),
+        });
+        res.json({ deleted: true });
+      } catch (error) {
+        console.error('Subscriber delete error:', error);
+        res.status(500).json({ error: 'Failed to delete subscriber.' });
       }
     }
   );

@@ -21,6 +21,8 @@ import {
 import {
   ASSETS,
   DEFAULT_CLIENT_SITE_SETTINGS,
+  DEFAULT_EXTENDED_SITE_CONTENT,
+  ExtendedSiteContent,
   FEATURED_BRANDS,
   PROJECTS,
   ProjectItem,
@@ -33,12 +35,15 @@ import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
 
 interface AboutPageProps {
   settings?: SiteSettingsRecord;
+  siteContent?: ExtendedSiteContent;
   projects?: ProjectItem[];
   onOpenContact: (preselectedService?: string) => void;
   onSelectProject: (project: ProjectItem) => void;
   onOpenAllProjects: () => void;
   onNavigateHome?: () => void;
 }
+
+const SKILL_ICONS = [Palette, PenTool, Code2, Smartphone, Layers, Compass];
 
 const SKILLS_LIST = [
   {
@@ -219,6 +224,7 @@ function PracticeMark({ type }: { type: 'studio' | 'brand' | 'research' }) {
 
 export function AboutPage({
   settings = DEFAULT_CLIENT_SITE_SETTINGS,
+  siteContent = DEFAULT_EXTENDED_SITE_CONTENT,
   projects = PROJECTS,
   onOpenContact,
   onSelectProject,
@@ -226,7 +232,24 @@ export function AboutPage({
   onNavigateHome,
 }: AboutPageProps) {
   const [skillOffset, setSkillOffset] = useState(0);
-  const maxSkillOffset = Math.max(0, SKILLS_LIST.length - 3);
+  const activeSkills = (
+    siteContent.aboutSkills.length > 0 ? siteContent.aboutSkills : SKILLS_LIST
+  ).map((skill, idx) => ({
+    title: skill.title,
+    description: skill.description,
+    icon: SKILL_ICONS[idx % SKILL_ICONS.length],
+  }));
+  const activeCareerTracks =
+    siteContent.careerTracks.length > 0
+      ? siteContent.careerTracks
+      : EXPERIENCE_TRACKS;
+  const activeBrands =
+    siteContent.featuredBrands.length > 0
+      ? siteContent.featuredBrands
+      : FEATURED_BRANDS;
+  const portraitSrc = siteContent.heroPortraitUrl || ASSETS.johnPortrait;
+  const workspaceSrc = siteContent.deskWorkspaceUrl || ASSETS.deskWorkspace;
+  const maxSkillOffset = Math.max(0, activeSkills.length - 3);
   const activeProjects = projects.length > 0 ? projects : PROJECTS;
   const isDesktopMotion = useIsDesktopMotion();
 
@@ -313,8 +336,8 @@ export function AboutPage({
               <div className="aspect-[4/4.6] overflow-hidden rounded-[20px] bg-[#1B1E25]">
                 <ResponsiveImage
                   priority
-                  src={ASSETS.johnPortrait}
-                  alt="Shripal Panchiwala portrait"
+                  src={portraitSrc}
+                  alt={`${settings.fullName} portrait`}
                   width={1024}
                   height={1024}
                   sizes="(max-width: 640px) 90vw, 390px"
@@ -391,9 +414,9 @@ export function AboutPage({
             My work has been featured on:
           </motion.p>
           <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 items-center">
-            {FEATURED_BRANDS.map((brand, idx) => (
+            {activeBrands.map((brand, idx) => (
               <motion.div
-                key={brand}
+                key={`${brand}-${idx}`}
                 initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={MOBILE_SAFE_VIEWPORT}
@@ -422,10 +445,7 @@ export function AboutPage({
                 About me<span className="text-[#7DE917]">.</span>
               </h2>
               <p className="mt-4 max-w-[460px] text-[15px] leading-[1.7] text-[#9CA2AF]">
-                Hello! I&apos;m a passionate Product Designer, with over 3 years of
-                experience, based in Ahmedabad, India. I combine Graphic design, Brand
-                Design, Webflow development, and Ux Research to craft cohesive digital
-                products.
+                {settings.aboutHeadline || siteContent.aboutIntro}
               </p>
               <motion.button
                 type="button"
@@ -477,8 +497,8 @@ export function AboutPage({
 
                   <div className="relative z-20 h-28 w-28 overflow-hidden rounded-[26px] border-4 border-[#1B1E25] bg-[#0B0C0F] shadow-xl transition-transform duration-500 ease-out group-hover:scale-110">
                     <ResponsiveImage
-                      src={ASSETS.johnPortrait}
-                      alt="Shripal Panchiwala Studio Badge"
+                      src={portraitSrc}
+                      alt={`${settings.fullName} Studio Badge`}
                       width={112}
                       height={112}
                       sizes="112px"
@@ -523,16 +543,16 @@ export function AboutPage({
                 />
                 <div className="relative aspect-square overflow-hidden rounded-[20px] bg-[#1B1E25]">
                   <ResponsiveImage
-                    src={ASSETS.deskWorkspace}
-                    alt="Shripal Panchiwala working at desk in Ahmedabad, India"
+                    src={workspaceSrc}
+                    alt={`${settings.fullName} working at desk in ${settings.location}`}
                     width={1024}
                     height={1024}
                     sizes="(max-width: 640px) 90vw, 320px"
                     className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-108"
                   />
                   <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between rounded-xl border border-white/10 bg-[#0B0C0F]/90 px-3 py-2 text-[11px] font-medium text-white opacity-0 translate-y-2 backdrop-blur-md transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0">
-                    <span>Ahmedabad, India</span>
-                    <span className="text-[#7DE917]">Shri Design</span>
+                    <span>{settings.location}</span>
+                    <span className="text-[#7DE917]">{settings.brandName}</span>
                   </div>
                 </div>
               </motion.div>
@@ -566,7 +586,7 @@ export function AboutPage({
                   whileHover={isDesktopMotion ? { y: -4, scale: 1.02 } : undefined}
                   className="rounded-2xl border border-white/[0.08] bg-[#14161B] p-4 shadow-2xs transition-colors hover:border-[#7DE917]/50"
                 >
-                  <AnimatedCounter target={3} suffix="+" />
+                  <AnimatedCounter target={siteContent.yearsExperience || 3} suffix="+" />
                   <div className="mt-1 text-xs font-medium text-white/50">
                     Years of experience
                   </div>
@@ -634,11 +654,11 @@ export function AboutPage({
               transition={{ type: 'spring', stiffness: 220, damping: 28 }}
               className="flex gap-5"
             >
-              {SKILLS_LIST.map((skill, idx) => {
+              {activeSkills.map((skill, idx) => {
                 const Icon = skill.icon;
                 return (
                   <motion.div
-                    key={skill.title}
+                    key={`${skill.title}-${idx}`}
                     initial={{ opacity: 0, y: 14 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={MOBILE_SAFE_VIEWPORT}
@@ -685,9 +705,9 @@ export function AboutPage({
           </div>
 
           <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {EXPERIENCE_TRACKS.map((item, idx) => (
+            {activeCareerTracks.map((item, idx) => (
               <motion.div
-                key={item.org}
+                key={`${item.org}-${idx}`}
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={MOBILE_SAFE_VIEWPORT}

@@ -8,15 +8,20 @@ import {
 import {
   ArrowDown,
   ArrowUp,
+  Briefcase,
   Check,
+  Download,
   Edit3,
   ExternalLink,
+  Eye,
   FileText,
   FolderPlus,
   Globe,
   Image as ImageIcon,
   Inbox,
+  Layers,
   LogOut,
+  MessageSquareQuote,
   Plus,
   RefreshCw,
   Shield,
@@ -24,14 +29,27 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { BlogPost, CaseStudyMediaItem, ProjectItem } from '../data/portfolioData';
-import type { SiteSettingsRecord } from '../db/repository';
-import { auth, googleAuthProvider } from '../lib/firebase';
+import {
+  BlogPost,
+  CaseStudyMediaItem,
+  DEFAULT_EXTENDED_SITE_CONTENT,
+  ExtendedSiteContent,
+  ProjectItem,
+} from '../data/portfolioData';
+import type { SiteSettingsRecord, TrustedCompanyRecord } from '../db/repository';
+import { OWNER_ADMIN_EMAIL, auth, googleAuthProvider } from '../lib/firebase';
 import {
   formatFileSize,
   uploadLargeCaseImage,
   UploadProgressInfo,
 } from '../lib/mediaUpload';
+import {
+  OwnerMemorySession,
+  clearOwnerMemorySession,
+  getOwnerMemorySession,
+  setOwnerMemorySession,
+  subscribeOwnerMemorySession,
+} from '../lib/ownerSession';
 
 interface EnquiryRecord {
   id: number;
@@ -67,7 +85,15 @@ interface AdminDashboardPageProps {
   onNavigateHome: () => void;
 }
 
-type AdminTab = 'enquiries' | 'profile' | 'projects' | 'blog' | 'trusted' | 'seo' | 'security';
+type AdminTab =
+  | 'enquiries'
+  | 'profile'
+  | 'projects'
+  | 'services'
+  | 'testimonials'
+  | 'blog'
+  | 'seo'
+  | 'security';
 
 interface ProjectFormState {
   title: string;
@@ -168,19 +194,35 @@ export function AdminDashboardPage({
   onNavigateHome,
 }: AdminDashboardPageProps) {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [ownerSession, setOwnerSession] = useState<OwnerMemorySession | null>(
+    getOwnerMemorySession()
+  );
   const [authChecking, setAuthChecking] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
   const [userRole, setUserRole] = useState<string | null>(null);
+  const [authMode, setAuthMode] = useState<'loading' | 'setup-required' | 'password' | 'env-passcode'>('loading');
+  const [ownerEmailInput, setOwnerEmailInput] = useState(OWNER_ADMIN_EMAIL);
+  const [ownerPasswordInput, setOwnerPasswordInput] = useState('');
+  const [ownerConfirmInput, setOwnerConfirmInput] = useState('');
+  const [submittingAuth, setSubmittingAuth] = useState(false);
+  const [newSecurityPassword, setNewSecurityPassword] = useState('');
+  const [confirmSecurityPassword, setConfirmSecurityPassword] = useState('');
+  const [updatingPassword, setUpdatingPassword] = useState(false);
 
   const [activeTab, setActiveTab] = useState<AdminTab>('enquiries');
   const [loadingData, setLoadingData] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   const [settingsForm, setSettingsForm] = useState<SiteSettingsRecord | null>(null);
+  const [siteContentForm, setSiteContentForm] = useState<ExtendedSiteContent>(
+    DEFAULT_EXTENDED_SITE_CONTENT
+  );
+  const [savingSiteContent, setSavingSiteContent] = useState(false);
   const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([]);
   const [subscribers, setSubscribers] = useState<SubscriberRecord[]>([]);
   const [projects, setProjects] = useState<(ProjectItem & { dbId?: number })[]>([]);
   const [posts, setPosts] = useState<(BlogPost & { dbId?: number; published?: boolean })[]>([]);
+  const [trustedCompanies, setTrustedCompanies] = useState<TrustedCompanyRecord[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
   const [storageInfo, setStorageInfo] = useState<{
     provider: 'vercel-blob' | 'supabase-storage' | 'local-disk';
@@ -188,6 +230,7 @@ export function AdminDashboardPage({
     runtime: 'vercel' | 'node';
   } | null>(null);
   const [syncingDb, setSyncingDb] = useState(false);
+  const [uploadingAssetField, setUploadingAssetField] = useState<string | null>(null);
 
   // Full project / case study form state (create & edit)
   const [editingProjectId, setEditingProjectId] = useState<number | null>(null);
@@ -202,7 +245,10 @@ export function AdminDashboardPage({
     progress: UploadProgressInfo;
   } | null>(null);
 
-  // New blog article state
+  // Blog article state (create & edit)
+  const [editingPostId, setEditingPostId] = useState<number | null>(null);
+  const [confirmDeletePostId, setConfirmDeletePostId] = useState<number | null>(null);
+  const [savingPost, setSavingPost] = useState(false);
   const [newPost, setNewPost] = useState({
     title: '',
     category: 'Articles' as 'Articles' | 'Resources' | 'News',
@@ -211,19 +257,31 @@ export function AdminDashboardPage({
     excerpt: '',
     bodyParagraph: '',
     pullQuote: '',
+    takeawaysText: '',
     seoTitle: '',
     seoDescription: '',
+    published: true,
   });
   const [uploadingImage, setUploadingImage] = useState(false);
   const [blogUploadProgress, setBlogUploadProgress] = useState<UploadProgressInfo | null>(null);
 
+  // Trusted company add form state
+  const [newTrustedCompany, setNewTrustedCompany] = useState({
+    name: '',
+    logoUrl: '',
+    websiteUrl: '',
+    category: 'Partner',
+  });
+  const [savingTrusted, setSavingTrusted] = useState(false);
+
   const authorizedFetch = useCallback(
-    async (url: string, options: RequestInit = {}) => {
+    async <T = any>(url: string, options: RequestInit = {}): Promise<T> => {
+      const memoryToken = getOwnerMemorySession()?.token;
       const current = auth.currentUser;
-      if (!current) {
+      if (!memoryToken && !current) {
         throw new Error('Please sign in first.');
       }
-      const idToken = await current.getIdToken();
+      const idToken = memoryToken || (await current!.getIdToken());
       const response = await fetch(url, {
         ...options,
         headers: {
@@ -232,23 +290,53 @@ export function AdminDashboardPage({
           Authorization: `Bearer ${idToken}`,
         },
       });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(data.error || 'Request failed.');
+      const rawText = await response.text().catch(() => '');
+      let data: Record<string, unknown> = {};
+      if (rawText) {
+        try {
+          data = JSON.parse(rawText) as Record<string, unknown>;
+        } catch {
+          data = {};
+        }
       }
-      return data;
+      if (!response.ok) {
+        const serverError = typeof data.error === 'string' && data.error.trim() ? data.error : '';
+        const err = new Error(
+          serverError || `Server error (${response.status}) while calling ${url}.`
+        ) as Error & { status?: number };
+        err.status = response.status;
+        throw err;
+      }
+      return data as T;
     },
     []
   );
+
+  const loadAuthOptions = useCallback(async () => {
+    try {
+      const res = await fetch('/api/auth/options');
+      if (!res.ok) {
+        setAuthMode('password');
+        return;
+      }
+      const json = (await res.json()) as {
+        mode?: 'setup-required' | 'password' | 'env-passcode';
+      };
+      setAuthMode(json.mode || 'password');
+    } catch {
+      setAuthMode('password');
+    }
+  }, []);
 
   const loadDashboard = useCallback(async () => {
     setLoadingData(true);
     setAuthError(null);
     try {
-      const me = await authorizedFetch('/api/auth/me');
-      setUserRole(me.role);
+      const me = (await authorizedFetch('/api/auth/me')) as { role?: string };
+      setUserRole(me.role || null);
       if (me.role !== 'admin') {
-        await signOut(auth);
+        clearOwnerMemorySession();
+        await signOut(auth).catch(() => {});
         setUserRole(null);
         setAuthError(
           'Access denied. This private CMS is restricted exclusively to the site owner.'
@@ -256,52 +344,165 @@ export function AdminDashboardPage({
         return;
       }
 
-      const data = await authorizedFetch('/api/admin/overview');
+      const data = (await authorizedFetch('/api/admin/overview')) as {
+        settings: SiteSettingsRecord;
+        extendedContent?: ExtendedSiteContent;
+        enquiries?: EnquiryRecord[];
+        subscribers?: SubscriberRecord[];
+        projects?: (ProjectItem & { dbId?: number })[];
+        posts?: (BlogPost & { dbId?: number; published?: boolean })[];
+        trustedCompanies?: TrustedCompanyRecord[];
+        auditLogs?: AuditLogRecord[];
+        storageInfo?: {
+          provider: 'vercel-blob' | 'supabase-storage' | 'local-disk';
+          database: 'supabase-postgres' | 'vercel-postgres' | 'cloud-sql';
+          runtime: 'vercel' | 'node';
+        } | null;
+      };
       setSettingsForm(data.settings);
+      if (data.extendedContent) {
+        setSiteContentForm(data.extendedContent);
+      }
       setEnquiries(data.enquiries || []);
       setSubscribers(data.subscribers || []);
       setProjects(data.projects || []);
       setPosts(data.posts || []);
+      setTrustedCompanies(data.trustedCompanies || []);
       setAuditLogs(data.auditLogs || []);
       setStorageInfo(data.storageInfo || null);
     } catch (err) {
-      await signOut(auth).catch(() => {});
+      const status = (err as { status?: number })?.status;
+      if (status === 401 || status === 403) {
+        clearOwnerMemorySession();
+        await signOut(auth).catch(() => {});
+      }
       setUserRole(null);
       setSettingsForm(null);
-      setAuthError(err instanceof Error ? err.message : 'Access denied.');
+      setAuthError(err instanceof Error ? err.message : 'Unable to verify owner session.');
     } finally {
       setLoadingData(false);
     }
   }, [authorizedFetch]);
 
   useEffect(() => {
+    void loadAuthOptions();
+    const unsubOwner = subscribeOwnerMemorySession((session) => {
+      setOwnerSession(session);
+      if (session?.token) {
+        setAuthChecking(false);
+        void loadDashboard();
+      }
+    });
     const unsub = onAuthStateChanged(auth, (user) => {
       setFirebaseUser(user);
       setAuthChecking(false);
-      if (user) {
-        loadDashboard();
+      if (user || getOwnerMemorySession()?.token) {
+        void loadDashboard();
       } else {
         setUserRole(null);
       }
     });
-    return () => unsub();
-  }, [loadDashboard]);
+    return () => {
+      unsubOwner();
+      unsub();
+    };
+  }, [loadAuthOptions, loadDashboard]);
+
+  const handlePasswordAuthSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    setSubmittingAuth(true);
+    const endpoint = authMode === 'setup-required' ? '/api/auth/setup' : '/api/auth/login';
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(
+          authMode === 'setup-required'
+            ? {
+                email: ownerEmailInput.trim(),
+                password: ownerPasswordInput,
+                confirmPassword: ownerConfirmInput,
+              }
+            : {
+                email: ownerEmailInput.trim(),
+                password: ownerPasswordInput,
+              }
+        ),
+      });
+      const rawText = await res.text().catch(() => '');
+      let json: { token?: string; email?: string; error?: string } = {};
+      if (rawText) {
+        try {
+          json = JSON.parse(rawText) as { token?: string; email?: string; error?: string };
+        } catch {
+          json = {};
+        }
+      }
+      if (!res.ok || !json.token) {
+        const fallbackHint = rawText && !rawText.trim().startsWith('<') ? `: ${rawText.slice(0, 120)}` : '';
+        throw new Error(json.error || `Login failed (${res.status})${fallbackHint}.`);
+      }
+      setOwnerPasswordInput('');
+      setOwnerConfirmInput('');
+      setAuthMode(authMode === 'setup-required' ? 'password' : authMode);
+      setOwnerMemorySession({
+        token: json.token,
+        email: json.email || ownerEmailInput.trim().toLowerCase(),
+      });
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Authentication failed.');
+    } finally {
+      setSubmittingAuth(false);
+    }
+  };
+
+  const handleUpdateOwnerPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    setUpdatingPassword(true);
+    try {
+      await authorizedFetch('/api/admin/security/password', {
+        method: 'POST',
+        body: JSON.stringify({
+          newPassword: newSecurityPassword,
+          confirmPassword: confirmSecurityPassword,
+        }),
+      });
+      setNewSecurityPassword('');
+      setConfirmSecurityPassword('');
+      notifySaved('Owner dashboard password updated.');
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Unable to update password.');
+    } finally {
+      setUpdatingPassword(false);
+    }
+  };
 
   const handleGoogleSignIn = async () => {
     setAuthError(null);
     try {
       await signInWithPopup(auth, googleAuthProvider);
     } catch (err) {
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/unauthorized-domain') {
+        setAuthError(
+          `Google Sign-In needs "${window.location.hostname}" added in Firebase Authorized Domains — or sign in directly above using your Owner Email & Password.`
+        );
+        return;
+      }
       setAuthError(
-        err instanceof Error ? err.message : 'Google Sign-In was cancelled or failed.'
+        err instanceof Error ? err.message : 'Google Sign-In was cancelled or blocked. Use Owner Email & Password above.'
       );
     }
   };
 
   const handleSignOut = async () => {
-    await signOut(auth);
+    clearOwnerMemorySession();
+    await signOut(auth).catch(() => {});
     setSettingsForm(null);
     setUserRole(null);
+    void loadAuthOptions();
   };
 
   const notifySaved = (msg: string) => {
@@ -340,16 +541,97 @@ export function AdminDashboardPage({
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!settingsForm) return;
+    setAuthError(null);
+    setSavingSiteContent(true);
     try {
-      const updated = await authorizedFetch('/api/admin/settings', {
-        method: 'PUT',
-        body: JSON.stringify(settingsForm),
-      });
-      setSettingsForm(updated);
+      const [updatedSettings, updatedContent] = await Promise.all([
+        authorizedFetch<SiteSettingsRecord>('/api/admin/settings', {
+          method: 'PUT',
+          body: JSON.stringify(settingsForm),
+        }),
+        authorizedFetch<ExtendedSiteContent>('/api/admin/site-content', {
+          method: 'PUT',
+          body: JSON.stringify(siteContentForm),
+        }),
+      ]);
+      setSettingsForm(updatedSettings);
+      setSiteContentForm(updatedContent);
       await onRefreshPublicData();
-      notifySaved('Website content & SEO metadata saved to PostgreSQL.');
+      notifySaved('All website settings, layout, copy & SEO saved to PostgreSQL.');
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Failed to save settings.');
+      setAuthError(err instanceof Error ? err.message : 'Failed to save website configuration.');
+    } finally {
+      setSavingSiteContent(false);
+    }
+  };
+
+  const handleSaveExtendedOnly = async (
+    overrideContent?: ExtendedSiteContent,
+    successLabel = 'Website section updated live.'
+  ) => {
+    setAuthError(null);
+    setSavingSiteContent(true);
+    try {
+      const payload = overrideContent || siteContentForm;
+      const updatedContent = await authorizedFetch<ExtendedSiteContent>(
+        '/api/admin/site-content',
+        {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        }
+      );
+      setSiteContentForm(updatedContent);
+      await onRefreshPublicData();
+      notifySaved(successLabel);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Failed to update section.');
+    } finally {
+      setSavingSiteContent(false);
+    }
+  };
+
+  const handleSiteMediaUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    targetField: 'logoUrl' | 'heroPortraitUrl' | 'deskWorkspaceUrl'
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setAuthError(null);
+    setUploadingAssetField(targetField);
+    try {
+      const uploaded = await uploadLargeCaseImage(file);
+      setSiteContentForm((prev) => ({ ...prev, [targetField]: uploaded.url }));
+      notifySaved(`Uploaded image (${formatFileSize(uploaded.sizeBytes)}). Click Save to publish.`);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Asset upload failed.');
+    } finally {
+      setUploadingAssetField(null);
+    }
+  };
+
+  const handleTestimonialAvatarUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    idx: number
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setAuthError(null);
+    setUploadingAssetField(`testimonial-${idx}`);
+    try {
+      const uploaded = await uploadLargeCaseImage(file);
+      setSiteContentForm((prev) => ({
+        ...prev,
+        testimonials: prev.testimonials.map((t, i) =>
+          i === idx ? { ...t, avatar: uploaded.url } : t
+        ),
+      }));
+      notifySaved('Avatar uploaded. Click Save Testimonials to publish.');
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Avatar upload failed.');
+    } finally {
+      setUploadingAssetField(null);
     }
   };
 
@@ -374,6 +656,34 @@ export function AdminDashboardPage({
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Unable to remove enquiry.');
     }
+  };
+
+  const handleDeleteSubscriber = async (id: number) => {
+    try {
+      await authorizedFetch(`/api/admin/subscribers/${id}`, { method: 'DELETE' });
+      setSubscribers((prev) => prev.filter((s) => s.id !== id));
+      notifySaved('Subscriber removed.');
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Unable to remove subscriber.');
+    }
+  };
+
+  const exportCsvFile = (filename: string, headers: string[], rows: string[][]) => {
+    const escapeCell = (val: string) =>
+      `"${String(val ?? '').replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`;
+    const csv = [
+      headers.map(escapeCell).join(','),
+      ...rows.map((r) => r.map(escapeCell).join(',')),
+    ].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
   };
 
   const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -620,29 +930,96 @@ export function AdminDashboardPage({
     }
   };
 
-  const handleCreateBlogPost = async (e: React.FormEvent) => {
+  const resetBlogForm = () => {
+    setEditingPostId(null);
+    setNewPost({
+      title: '',
+      category: 'Articles',
+      readTime: '5 min read',
+      image: '/src/assets/images/blog_design_tool_studio_1796320182393.jpg',
+      excerpt: '',
+      bodyParagraph: '',
+      pullQuote: '',
+      takeawaysText: '',
+      seoTitle: '',
+      seoDescription: '',
+      published: true,
+    });
+  };
+
+  const handleEditBlogPost = (post: BlogPost & { dbId?: number; published?: boolean }) => {
+    if (!post.dbId) return;
+    setEditingPostId(post.dbId);
+    setConfirmDeletePostId(null);
+    setNewPost({
+      title: post.title || '',
+      category: post.category || 'Articles',
+      readTime: post.readTime || '5 min read',
+      image: post.image || '/src/assets/images/blog_design_tool_studio_1796320182393.jpg',
+      excerpt: post.excerpt || '',
+      bodyParagraph: post.paragraphs?.[0] || post.excerpt || '',
+      pullQuote: post.pullQuote || '',
+      takeawaysText: (post.takeaways || []).join('\n'),
+      seoTitle: '',
+      seoDescription: '',
+      published: post.published !== false,
+    });
+    window.scrollTo({ top: 120, behavior: 'smooth' });
+  };
+
+  const handleCreateOrUpdateBlogPost = async (e: React.FormEvent) => {
     e.preventDefault();
+    setAuthError(null);
+    setSavingPost(true);
+    const takeaways = newPost.takeawaysText
+      .split('\n')
+      .map((t) => t.trim())
+      .filter(Boolean)
+      .slice(0, 12);
+    const payload = {
+      title: newPost.title.trim(),
+      category: newPost.category,
+      readTime: newPost.readTime.trim(),
+      image: newPost.image.trim(),
+      excerpt: newPost.excerpt.trim(),
+      bodyParagraph: newPost.bodyParagraph.trim(),
+      pullQuote: newPost.pullQuote.trim(),
+      takeaways: takeaways.length > 0 ? takeaways : undefined,
+      seoTitle: newPost.seoTitle.trim() || undefined,
+      seoDescription: newPost.seoDescription.trim() || undefined,
+      published: newPost.published,
+    };
+
     try {
-      const created = await authorizedFetch('/api/admin/posts', {
-        method: 'POST',
-        body: JSON.stringify(newPost),
-      });
-      setPosts((prev) => [created, ...prev]);
-      setNewPost({
-        title: '',
-        category: 'Articles',
-        readTime: '5 min read',
-        image: '/src/assets/images/blog_design_tool_studio_1796320182393.jpg',
-        excerpt: '',
-        bodyParagraph: '',
-        pullQuote: '',
-        seoTitle: '',
-        seoDescription: '',
-      });
-      await onRefreshPublicData();
-      notifySaved('Blog article published & added to sitemap.');
+      if (editingPostId) {
+        const updated = await authorizedFetch<BlogPost & { dbId?: number; published?: boolean }>(
+          `/api/admin/posts/${editingPostId}`,
+          {
+            method: 'PUT',
+            body: JSON.stringify(payload),
+          }
+        );
+        setPosts((prev) => prev.map((p) => (p.dbId === editingPostId ? updated : p)));
+        resetBlogForm();
+        await onRefreshPublicData();
+        notifySaved('Blog article updated & sitemap synced.');
+      } else {
+        const created = await authorizedFetch<BlogPost & { dbId?: number; published?: boolean }>(
+          '/api/admin/posts',
+          {
+            method: 'POST',
+            body: JSON.stringify(payload),
+          }
+        );
+        setPosts((prev) => [created, ...prev]);
+        resetBlogForm();
+        await onRefreshPublicData();
+        notifySaved('Blog article published & added to sitemap.');
+      }
     } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Unable to publish article.');
+      setAuthError(err instanceof Error ? err.message : 'Unable to save article.');
+    } finally {
+      setSavingPost(false);
     }
   };
 
@@ -663,6 +1040,63 @@ export function AdminDashboardPage({
     }
   };
 
+  const handleDeleteBlogPost = async (dbId?: number) => {
+    if (!dbId) return;
+    try {
+      await authorizedFetch(`/api/admin/posts/${dbId}`, { method: 'DELETE' });
+      setPosts((prev) => prev.filter((p) => p.dbId !== dbId));
+      if (editingPostId === dbId) resetBlogForm();
+      setConfirmDeletePostId(null);
+      await onRefreshPublicData();
+      notifySaved('Blog article deleted.');
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Unable to delete article.');
+    }
+  };
+
+  const handleAddTrustedCompany = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTrustedCompany.name.trim() || !newTrustedCompany.logoUrl.trim()) {
+      setAuthError('Enter company name and upload a logo first.');
+      return;
+    }
+    setSavingTrusted(true);
+    try {
+      const created = await authorizedFetch<TrustedCompanyRecord>(
+        '/api/admin/trusted-companies',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            name: newTrustedCompany.name.trim(),
+            logoUrl: newTrustedCompany.logoUrl.trim(),
+            websiteUrl: newTrustedCompany.websiteUrl.trim(),
+            category: newTrustedCompany.category.trim() || 'Partner',
+            sortOrder: trustedCompanies.length,
+          }),
+        }
+      );
+      setTrustedCompanies((prev) => [...prev, created]);
+      setNewTrustedCompany({ name: '', logoUrl: '', websiteUrl: '', category: 'Partner' });
+      await onRefreshPublicData();
+      notifySaved('Trusted company added.');
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Unable to add trusted company.');
+    } finally {
+      setSavingTrusted(false);
+    }
+  };
+
+  const handleDeleteTrustedCompany = async (id: number) => {
+    try {
+      await authorizedFetch(`/api/admin/trusted-companies/${id}`, { method: 'DELETE' });
+      setTrustedCompanies((prev) => prev.filter((c) => c.id !== id));
+      await onRefreshPublicData();
+      notifySaved('Trusted company removed.');
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Unable to remove company.');
+    }
+  };
+
   if (authChecking) {
     return (
       <div className="mx-auto max-w-[720px] px-5 py-24 text-center">
@@ -673,50 +1107,158 @@ export function AdminDashboardPage({
     );
   }
 
-  if (!firebaseUser || userRole !== 'admin') {
+  const hasActiveAuth = Boolean(ownerSession?.token || firebaseUser);
+  const authenticatedEmail = ownerSession?.email || firebaseUser?.email || OWNER_ADMIN_EMAIL;
+
+  if (!hasActiveAuth || userRole !== 'admin') {
     return (
       <div className="mx-auto max-w-[540px] px-5 py-16 sm:py-24">
-        <div className="rounded-[28px] border border-white/[0.08] bg-[#14161B] p-8 sm:p-10 text-center shadow-[0_24px_65px_rgba(0,0,0,0.45)]">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#7DE917]/25 bg-[#1B1E25] text-[#7DE917]">
-            <Shield className="h-6 w-6" />
+        <div className="rounded-[28px] border border-white/[0.08] bg-[#14161B] p-8 sm:p-10 shadow-[0_24px_65px_rgba(0,0,0,0.45)]">
+          <div className="text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#7DE917]/25 bg-[#1B1E25] text-[#7DE917]">
+              <Shield className="h-6 w-6" />
+            </div>
+            <h1 className="mt-5 font-display text-2xl sm:text-3xl font-medium tracking-tight text-white">
+              Private Owner Workspace
+            </h1>
+            <p className="mt-2.5 text-sm leading-relaxed text-[#9CA2AF]">
+              Restricted solely to Shripal Panchiwala. Sign in with your owner password or Google account.
+            </p>
           </div>
-          <h1 className="mt-5 font-display text-2xl sm:text-3xl font-medium tracking-tight text-white">
-            Private Owner Workspace
-          </h1>
-          <p className="mt-2.5 text-sm leading-relaxed text-[#9CA2AF]">
-            This CMS is private and restricted solely to Shripal Panchiwala. Unauthorized
-            accounts are automatically blocked.
-          </p>
 
           {authError && (
-            <div className="mt-5 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-300">
+            <div className="mt-5 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-300 text-center">
               {authError}
             </div>
           )}
 
-          {!firebaseUser ? (
-            <button
-              type="button"
-              onClick={handleGoogleSignIn}
-              className="mt-7 inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[#7DE917] px-6 py-3.5 text-sm font-semibold text-[#0B0C0F] transition-all hover:bg-[#93F334] hover:scale-[1.01] cursor-pointer"
-            >
-              <span>Owner Sign-In with Google</span>
-            </button>
+          {!hasActiveAuth ? (
+            <div className="mt-6 space-y-5">
+              <form onSubmit={handlePasswordAuthSubmit} className="space-y-3.5 text-left">
+                <div className="rounded-xl border border-[#7DE917]/20 bg-[#1B1E25]/80 px-3.5 py-2.5 text-xs text-[#9CA2AF]">
+                  {authMode === 'setup-required' ? (
+                    <span>
+                      <strong className="text-[#7DE917]">First-Time Setup:</strong> Choose a password (min 8 characters) for{' '}
+                      <span className="text-white">{OWNER_ADMIN_EMAIL}</span> to unlock your CMS immediately.
+                    </span>
+                  ) : authMode === 'env-passcode' ? (
+                    <span>
+                      Enter your owner email and configured <strong className="text-white">ADMIN_PASSCODE</strong>.
+                    </span>
+                  ) : (
+                    <span>
+                      Sign in directly using your owner email &amp; password (works even when popups are blocked).
+                    </span>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-white/75 mb-1">
+                    Owner Email
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={ownerEmailInput}
+                    onChange={(e) => setOwnerEmailInput(e.target.value)}
+                    placeholder={OWNER_ADMIN_EMAIL}
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-white/75 mb-1">
+                    {authMode === 'setup-required'
+                      ? 'Create Owner Password (min 8 chars)'
+                      : authMode === 'env-passcode'
+                      ? 'Owner Passcode'
+                      : 'Owner Password'}
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    minLength={authMode === 'setup-required' ? 8 : 1}
+                    value={ownerPasswordInput}
+                    onChange={(e) => setOwnerPasswordInput(e.target.value)}
+                    placeholder="••••••••••••"
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                  />
+                </div>
+
+                {authMode === 'setup-required' && (
+                  <div>
+                    <label className="block text-[11px] font-semibold text-white/75 mb-1">
+                      Confirm Owner Password
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      minLength={8}
+                      value={ownerConfirmInput}
+                      onChange={(e) => setOwnerConfirmInput(e.target.value)}
+                      placeholder="••••••••••••"
+                      className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                    />
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={submittingAuth || authMode === 'loading'}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#7DE917] px-6 py-3 text-sm font-semibold text-[#0B0C0F] transition-all hover:bg-[#93F334] disabled:opacity-50 cursor-pointer"
+                >
+                  <span>
+                    {submittingAuth
+                      ? 'Verifying...'
+                      : authMode === 'setup-required'
+                      ? 'Set Owner Password & Enter CMS'
+                      : 'Sign In to Owner CMS'}
+                  </span>
+                </button>
+              </form>
+
+              <div className="relative flex items-center py-1">
+                <div className="flex-grow border-t border-white/[0.08]" />
+                <span className="mx-3 text-[11px] font-medium uppercase tracking-wider text-white/40">
+                  or
+                </span>
+                <div className="flex-grow border-t border-white/[0.08]" />
+              </div>
+
+              <button
+                type="button"
+                onClick={handleGoogleSignIn}
+                className="inline-flex w-full items-center justify-center gap-2.5 rounded-full border border-white/[0.14] bg-[#1B1E25] px-6 py-3 text-sm font-semibold text-white transition-all hover:border-[#7DE917]/60 hover:bg-[#222630] cursor-pointer"
+              >
+                <span>Owner Sign-In with Google</span>
+              </button>
+            </div>
           ) : (
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="mt-6 inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-[#1B1E25] px-5 py-2.5 text-xs font-semibold text-white hover:border-[#7DE917]/50 cursor-pointer"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              <span>Sign out</span>
-            </button>
+            <div className="mt-6 flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={loadDashboard}
+                disabled={loadingData}
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#7DE917] px-5 py-2.5 text-xs font-semibold text-[#0B0C0F] hover:bg-[#93F334] disabled:opacity-50 cursor-pointer"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${loadingData ? 'animate-spin' : ''}`} />
+                <span>{loadingData ? 'Connecting...' : 'Retry Connection'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-[#1B1E25] px-5 py-2.5 text-xs font-semibold text-white hover:border-[#7DE917]/50 cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span>Sign out</span>
+              </button>
+            </div>
           )}
 
           <button
             type="button"
             onClick={onNavigateHome}
-            className="mt-5 block w-full text-xs font-semibold text-[#9CA2AF] hover:text-[#7DE917] cursor-pointer"
+            className="mt-6 block w-full text-center text-xs font-semibold text-[#9CA2AF] hover:text-[#7DE917] cursor-pointer"
           >
             ← Return to public portfolio
           </button>
@@ -731,7 +1273,7 @@ export function AdminDashboardPage({
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#7DE917]/30 bg-[#7DE917]/10 px-3 py-1 text-[11px] font-semibold text-[#7DE917]">
             <Shield className="h-3 w-3" />
-            Admin Authenticated ({firebaseUser.email})
+            Admin Authenticated ({authenticatedEmail})
           </span>
           <h1 className="mt-3 font-display text-3xl sm:text-4xl font-medium tracking-tight text-white">
             Shri Design Admin CMS
@@ -776,8 +1318,14 @@ export function AdminDashboardPage({
       <div className="mt-6 flex flex-wrap gap-2">
         {[
           { id: 'enquiries' as const, label: `Enquiries (${enquiries.length})`, icon: Inbox },
-          { id: 'profile' as const, label: 'Profile & Bio', icon: FileText },
+          { id: 'profile' as const, label: 'Full Site Control', icon: FileText },
           { id: 'projects' as const, label: `Projects (${projects.length})`, icon: FolderPlus },
+          { id: 'services' as const, label: 'Services & Brands', icon: Briefcase },
+          {
+            id: 'testimonials' as const,
+            label: `Reviews & FAQs (${siteContentForm.testimonials.length})`,
+            icon: MessageSquareQuote,
+          },
           { id: 'blog' as const, label: `Blog (${posts.length})`, icon: Plus },
           { id: 'seo' as const, label: 'Google SEO', icon: Globe },
           { id: 'security' as const, label: 'Security & Audit', icon: Shield },
@@ -806,9 +1354,38 @@ export function AdminDashboardPage({
       {activeTab === 'enquiries' && (
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-8 space-y-4">
-            <h2 className="font-display text-xl font-medium text-white">
-              Contact Enquiries
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-display text-xl font-medium text-white">
+                Contact Enquiries
+              </h2>
+              {enquiries.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    exportCsvFile(
+                      'enquiries.csv',
+                      ['ID', 'Name', 'Email', 'Phone', 'Company', 'Service', 'Subject', 'Message', 'Status', 'Created'],
+                      enquiries.map((e) => [
+                        String(e.id),
+                        e.fullName,
+                        e.email,
+                        e.phone,
+                        e.company,
+                        e.service,
+                        e.subject,
+                        e.message,
+                        e.status,
+                        e.createdAt,
+                      ])
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-[#14161B] px-3.5 py-1.5 text-xs font-semibold text-white hover:border-[#7DE917]/50 cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5 text-[#7DE917]" />
+                  <span>Export CSV</span>
+                </button>
+              )}
+            </div>
             {enquiries.length === 0 ? (
               <div className="rounded-2xl border border-white/[0.08] bg-[#14161B] p-8 text-center text-sm text-[#9CA2AF]">
                 No enquiries submitted yet.
@@ -827,6 +1404,7 @@ export function AdminDashboardPage({
                       <div className="mt-0.5 text-xs text-[#9CA2AF]">
                         {item.fullName} · {item.email}
                         {item.phone ? ` · ${item.phone}` : ''}
+                        {item.company ? ` · ${item.company}` : ''}
                         {item.service ? ` · ${item.service}` : ''}
                       </div>
                     </div>
@@ -865,9 +1443,27 @@ export function AdminDashboardPage({
           </div>
 
           <div className="lg:col-span-4 space-y-4">
-            <h2 className="font-display text-xl font-medium text-white">
-              Newsletter Subscribers ({subscribers.length})
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-xl font-medium text-white">
+                Subscribers ({subscribers.length})
+              </h2>
+              {subscribers.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    exportCsvFile(
+                      'subscribers.csv',
+                      ['ID', 'Email', 'Subscribed At'],
+                      subscribers.map((s) => [String(s.id), s.email, s.createdAt])
+                    )
+                  }
+                  className="inline-flex items-center gap-1 rounded-full border border-white/[0.1] bg-[#14161B] px-3 py-1 text-[11px] font-semibold text-white hover:border-[#7DE917]/50 cursor-pointer"
+                >
+                  <Download className="h-3 w-3 text-[#7DE917]" />
+                  <span>CSV</span>
+                </button>
+              )}
+            </div>
             <div className="rounded-2xl border border-white/[0.08] bg-[#14161B] p-5 space-y-2.5">
               {subscribers.length === 0 ? (
                 <p className="text-xs text-[#9CA2AF]">No subscribers yet.</p>
@@ -875,12 +1471,22 @@ export function AdminDashboardPage({
                 subscribers.map((sub) => (
                   <div
                     key={sub.id}
-                    className="flex items-center justify-between text-xs border-b border-white/[0.06] pb-2 last:border-none last:pb-0"
+                    className="flex items-center justify-between gap-2 text-xs border-b border-white/[0.06] pb-2 last:border-none last:pb-0"
                   >
-                    <span className="font-medium text-white">{sub.email}</span>
-                    <span className="text-white/45">
-                      {new Date(sub.createdAt).toLocaleDateString()}
-                    </span>
+                    <div className="min-w-0">
+                      <div className="font-medium text-white truncate">{sub.email}</div>
+                      <div className="text-[10px] text-white/45">
+                        {new Date(sub.createdAt).toLocaleDateString()}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteSubscriber(sub.id)}
+                      aria-label={`Remove ${sub.email}`}
+                      className="rounded-full p-1 text-white/40 hover:bg-rose-500/15 hover:text-rose-400 cursor-pointer shrink-0"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
                   </div>
                 ))
               )}
@@ -889,120 +1495,867 @@ export function AdminDashboardPage({
         </div>
       )}
 
-      {/* Tab 2: Profile & Biography Editor */}
+      {/* Tab 2: Full Website Control (Identity, Hero, Media, About, Career, Visibility, CTA & Footer) */}
       {activeTab === 'profile' && settingsForm && (
-        <form
-          onSubmit={handleSaveSettings}
-          className="mt-8 rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 sm:p-8 space-y-5"
-        >
-          <h2 className="font-display text-xl font-medium text-white">
-            Website Content, Biography & Contact Details
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <form onSubmit={handleSaveSettings} className="mt-8 space-y-6">
+          {/* Top Save Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-[#7DE917]/30 bg-[#14161B] px-6 py-4">
+            <div>
+              <h2 className="font-display text-lg font-medium text-white">
+                Complete Website Control
+              </h2>
+              <p className="text-xs text-[#9CA2AF]">
+                Edit branding, photos, hero showcases, about timeline, visibility toggles, CTA banner &amp; footer copy in real time.
+              </p>
+            </div>
+            <button
+              type="submit"
+              disabled={savingSiteContent}
+              className="rounded-full bg-[#7DE917] px-6 py-2.5 text-sm font-semibold text-[#0B0C0F] transition-colors hover:bg-[#93F334] disabled:opacity-50 cursor-pointer"
+            >
+              {savingSiteContent ? 'Saving...' : 'Save All Website Changes'}
+            </button>
+          </div>
+
+          {/* 1. Brand Identity, Contact & Socials */}
+          <div className="rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 sm:p-8 space-y-4">
+            <h3 className="font-display text-base font-semibold text-[#7DE917]">
+              1. Brand Identity, Contact &amp; Social Profiles
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                  Brand / Studio Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={settingsForm.brandName}
+                  onChange={(e) =>
+                    setSettingsForm({ ...settingsForm, brandName: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                  Full Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={settingsForm.fullName}
+                  onChange={(e) =>
+                    setSettingsForm({ ...settingsForm, fullName: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                  Role Title
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={settingsForm.roleTitle}
+                  onChange={(e) =>
+                    setSettingsForm({ ...settingsForm, roleTitle: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                  Contact Email
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={settingsForm.email}
+                  onChange={(e) =>
+                    setSettingsForm({ ...settingsForm, email: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                  Phone Number
+                </label>
+                <input
+                  type="text"
+                  value={settingsForm.phone}
+                  onChange={(e) =>
+                    setSettingsForm({ ...settingsForm, phone: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                  Location
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={settingsForm.location}
+                  onChange={(e) =>
+                    setSettingsForm({ ...settingsForm, location: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                  Dribbble URL
+                </label>
+                <input
+                  type="url"
+                  required
+                  value={settingsForm.dribbbleUrl}
+                  onChange={(e) =>
+                    setSettingsForm({ ...settingsForm, dribbbleUrl: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                  Behance URL
+                </label>
+                <input
+                  type="url"
+                  required
+                  value={settingsForm.behanceUrl}
+                  onChange={(e) =>
+                    setSettingsForm({ ...settingsForm, behanceUrl: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                  LinkedIn URL
+                </label>
+                <input
+                  type="url"
+                  required
+                  value={settingsForm.linkedinUrl}
+                  onChange={(e) =>
+                    setSettingsForm({ ...settingsForm, linkedinUrl: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* 2. Photos & Studio Media Assets */}
+          <div className="rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 sm:p-8 space-y-4">
+            <h3 className="font-display text-base font-semibold text-[#7DE917]">
+              2. Website Photos &amp; Brand Logo
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {(
+                [
+                  { key: 'logoUrl', label: 'Brand Logo Image' },
+                  { key: 'heroPortraitUrl', label: 'Hero Portrait Photo' },
+                  { key: 'deskWorkspaceUrl', label: 'Workspace Desk Photo' },
+                ] as const
+              ).map((asset) => (
+                <div
+                  key={asset.key}
+                  className="rounded-2xl border border-white/[0.08] bg-[#1B1E25] p-4 space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-white">{asset.label}</span>
+                    {uploadingAssetField === asset.key && (
+                      <span className="text-[11px] text-[#7DE917]">Uploading...</span>
+                    )}
+                  </div>
+                  {siteContentForm[asset.key] && (
+                    <img
+                      src={siteContentForm[asset.key]}
+                      alt={asset.label}
+                      className="h-28 w-full rounded-xl object-cover border border-white/10 bg-[#0B0C0F]"
+                    />
+                  )}
+                  <label className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#7DE917]/40 bg-[#14161B] px-3 py-2 text-xs font-semibold text-[#7DE917] hover:bg-[#7DE917]/10 cursor-pointer">
+                    <Upload className="h-3.5 w-3.5" />
+                    <span>Upload / Replace</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/gif"
+                      onChange={(e) => handleSiteMediaUpload(e, asset.key)}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 3. Homepage Section Visibility Switches */}
+          <div className="rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 sm:p-8 space-y-4">
+            <div className="flex items-center gap-2">
+              <Eye className="h-4 w-4 text-[#7DE917]" />
+              <h3 className="font-display text-base font-semibold text-[#7DE917]">
+                3. Homepage Section Visibility Controls
+              </h3>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {(
+                [
+                  ['heroShowcases', 'Hero Showcase Strip'],
+                  ['about', 'About & Story Section'],
+                  ['projects', 'Recent Work Portfolio'],
+                  ['featuredBrands', 'Featured Brands Bar'],
+                  ['services', 'Services Capabilities Grid'],
+                  ['testimonials', 'Client Testimonials'],
+                  ['ctaBanner', 'Bottom Collaboration CTA'],
+                ] as const
+              ).map(([visKey, visLabel]) => (
+                <label
+                  key={visKey}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#1B1E25] px-4 py-3 text-xs font-semibold text-white cursor-pointer"
+                >
+                  <span>{visLabel}</span>
+                  <input
+                    type="checkbox"
+                    checked={siteContentForm.sectionVisibility[visKey]}
+                    onChange={(e) =>
+                      setSiteContentForm({
+                        ...siteContentForm,
+                        sectionVisibility: {
+                          ...siteContentForm.sectionVisibility,
+                          [visKey]: e.target.checked,
+                        },
+                      })
+                    }
+                    className="h-4 w-4 accent-[#7DE917]"
+                  />
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* 4. Hero Section, Availability & Showcase Strip */}
+          <div className="rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 sm:p-8 space-y-4">
+            <h3 className="font-display text-base font-semibold text-[#7DE917]">
+              4. Hero Section, Availability Badge &amp; Showcase Strip
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                  Hero Greeting
+                </label>
+                <input
+                  type="text"
+                  value={settingsForm.heroGreeting}
+                  onChange={(e) =>
+                    setSettingsForm({ ...settingsForm, heroGreeting: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                  Hero Headline
+                </label>
+                <input
+                  type="text"
+                  value={settingsForm.heroHeadline}
+                  onChange={(e) =>
+                    setSettingsForm({ ...settingsForm, heroHeadline: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                  Availability Status Badge
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={siteContentForm.availabilityText}
+                    onChange={(e) =>
+                      setSiteContentForm({
+                        ...siteContentForm,
+                        availabilityText: e.target.value,
+                      })
+                    }
+                    className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3.5 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                  />
+                  <label className="flex items-center gap-1.5 rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2.5 text-xs text-white cursor-pointer shrink-0">
+                    <input
+                      type="checkbox"
+                      checked={siteContentForm.showAvailabilityDot}
+                      onChange={(e) =>
+                        setSiteContentForm({
+                          ...siteContentForm,
+                          showAvailabilityDot: e.target.checked,
+                        })
+                      }
+                      className="accent-[#7DE917]"
+                    />
+                    <span>Dot</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
             <div>
               <label className="block text-xs font-semibold text-white/85 mb-1.5">
-                Hero Greeting
+                Hero Introduction Summary
+              </label>
+              <textarea
+                rows={2}
+                value={settingsForm.heroSummary}
+                onChange={(e) =>
+                  setSettingsForm({ ...settingsForm, heroSummary: e.target.value })
+                }
+                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                Hero Floating Stickers (comma separated, up to 4)
               </label>
               <input
                 type="text"
-                value={settingsForm.heroGreeting}
+                value={siteContentForm.heroStickers.join(', ')}
                 onChange={(e) =>
-                  setSettingsForm({ ...settingsForm, heroGreeting: e.target.value })
+                  setSiteContentForm({
+                    ...siteContentForm,
+                    heroStickers: e.target.value
+                      .split(',')
+                      .map((s) => s.trim())
+                      .filter(Boolean)
+                      .slice(0, 4),
+                  })
                 }
-                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
               />
             </div>
+
+            {/* Hero Showcase Cards */}
+            <div className="pt-2 space-y-3">
+              <div className="text-xs font-semibold text-white/80">
+                Hero Interactive Showcase Cards
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {siteContentForm.heroShowcases.map((card, idx) => (
+                  <div
+                    key={`${card.id}-${idx}`}
+                    className="rounded-xl border border-white/[0.08] bg-[#1B1E25] p-3.5 space-y-2"
+                  >
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        placeholder="Title"
+                        value={card.title}
+                        onChange={(e) => {
+                          const next = [...siteContentForm.heroShowcases];
+                          next[idx] = { ...next[idx], title: e.target.value };
+                          setSiteContentForm({ ...siteContentForm, heroShowcases: next });
+                        }}
+                        className="rounded-lg border border-white/[0.08] bg-[#14161B] px-3 py-1.5 text-xs font-semibold text-white focus:border-[#7DE917] focus:outline-none"
+                      />
+                      <select
+                        value={card.theme}
+                        onChange={(e) => {
+                          const next = [...siteContentForm.heroShowcases];
+                          next[idx] = {
+                            ...next[idx],
+                            theme: e.target.value as 'light' | 'dark' | 'violet' | 'lime',
+                          };
+                          setSiteContentForm({ ...siteContentForm, heroShowcases: next });
+                        }}
+                        className="rounded-lg border border-white/[0.08] bg-[#14161B] px-3 py-1.5 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                      >
+                        <option value="light">Light Theme</option>
+                        <option value="dark">Dark Theme</option>
+                        <option value="violet">Violet Theme</option>
+                        <option value="lime">Lime Theme</option>
+                      </select>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        placeholder="Subtitle"
+                        value={card.subtitle}
+                        onChange={(e) => {
+                          const next = [...siteContentForm.heroShowcases];
+                          next[idx] = { ...next[idx], subtitle: e.target.value };
+                          setSiteContentForm({ ...siteContentForm, heroShowcases: next });
+                        }}
+                        className="rounded-lg border border-white/[0.08] bg-[#14161B] px-3 py-1.5 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Category"
+                        value={card.category}
+                        onChange={(e) => {
+                          const next = [...siteContentForm.heroShowcases];
+                          next[idx] = { ...next[idx], category: e.target.value };
+                          setSiteContentForm({ ...siteContentForm, heroShowcases: next });
+                        }}
+                        className="rounded-lg border border-white/[0.08] bg-[#14161B] px-3 py-1.5 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Metrics (comma separated)"
+                      value={card.metrics.join(', ')}
+                      onChange={(e) => {
+                        const next = [...siteContentForm.heroShowcases];
+                        next[idx] = {
+                          ...next[idx],
+                          metrics: e.target.value
+                            .split(',')
+                            .map((m) => m.trim())
+                            .filter(Boolean)
+                            .slice(0, 6),
+                        };
+                        setSiteContentForm({ ...siteContentForm, heroShowcases: next });
+                      }}
+                      className="w-full rounded-lg border border-white/[0.08] bg-[#14161B] px-3 py-1.5 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                    />
+                    <textarea
+                      rows={2}
+                      placeholder="Description"
+                      value={card.description}
+                      onChange={(e) => {
+                        const next = [...siteContentForm.heroShowcases];
+                        next[idx] = { ...next[idx], description: e.target.value };
+                        setSiteContentForm({ ...siteContentForm, heroShowcases: next });
+                      }}
+                      className="w-full rounded-lg border border-white/[0.08] bg-[#14161B] px-3 py-1.5 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* 5. About Content, Skills & Career Timeline */}
+          <div className="rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 sm:p-8 space-y-4">
+            <h3 className="font-display text-base font-semibold text-[#7DE917]">
+              5. About Copy, Skills &amp; Career Timeline
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+              <div className="sm:col-span-3">
+                <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                  About Headline
+                </label>
+                <input
+                  type="text"
+                  value={settingsForm.aboutHeadline}
+                  onChange={(e) =>
+                    setSettingsForm({ ...settingsForm, aboutHeadline: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                  Years Experience
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={50}
+                  value={siteContentForm.yearsExperience}
+                  onChange={(e) =>
+                    setSiteContentForm({
+                      ...siteContentForm,
+                      yearsExperience: Math.max(1, Number(e.target.value) || 1),
+                    })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+            </div>
+
             <div>
               <label className="block text-xs font-semibold text-white/85 mb-1.5">
-                Hero Headline
+                Biography / Story
+              </label>
+              <textarea
+                rows={2}
+                value={settingsForm.aboutStory}
+                onChange={(e) =>
+                  setSettingsForm({ ...settingsForm, aboutStory: e.target.value })
+                }
+                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                  Homepage About Intro Paragraph
+                </label>
+                <textarea
+                  rows={2}
+                  value={siteContentForm.aboutIntro}
+                  onChange={(e) =>
+                    setSiteContentForm({ ...siteContentForm, aboutIntro: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                  Homepage About Outro Paragraph
+                </label>
+                <textarea
+                  rows={2}
+                  value={siteContentForm.aboutOutro}
+                  onChange={(e) =>
+                    setSiteContentForm({ ...siteContentForm, aboutOutro: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                Homepage About Highlight Pills (comma separated)
               </label>
               <input
                 type="text"
-                value={settingsForm.heroHeadline}
+                value={siteContentForm.aboutHighlights.join(', ')}
                 onChange={(e) =>
-                  setSettingsForm({ ...settingsForm, heroHeadline: e.target.value })
+                  setSiteContentForm({
+                    ...siteContentForm,
+                    aboutHighlights: e.target.value
+                      .split(',')
+                      .map((s) => s.trim())
+                      .filter(Boolean)
+                      .slice(0, 12),
+                  })
                 }
-                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
               />
+            </div>
+
+            {/* About Skills Cards */}
+            <div className="pt-2 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-white/85">
+                  About Page Skill Cards ({siteContentForm.aboutSkills.length})
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSiteContentForm({
+                      ...siteContentForm,
+                      aboutSkills: [
+                        ...siteContentForm.aboutSkills,
+                        { title: 'New Skill', description: 'Describe capability and deliverable.' },
+                      ],
+                    })
+                  }
+                  className="text-xs font-semibold text-[#7DE917] hover:underline cursor-pointer"
+                >
+                  + Add Skill Card
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {siteContentForm.aboutSkills.map((sk, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-xl border border-white/[0.08] bg-[#1B1E25] p-3 space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <input
+                        type="text"
+                        value={sk.title}
+                        onChange={(e) => {
+                          const next = [...siteContentForm.aboutSkills];
+                          next[idx] = { ...next[idx], title: e.target.value };
+                          setSiteContentForm({ ...siteContentForm, aboutSkills: next });
+                        }}
+                        className="w-full rounded-lg border border-white/[0.08] bg-[#14161B] px-2.5 py-1.5 text-xs font-semibold text-white focus:border-[#7DE917] focus:outline-none"
+                      />
+                      {siteContentForm.aboutSkills.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSiteContentForm({
+                              ...siteContentForm,
+                              aboutSkills: siteContentForm.aboutSkills.filter((_, i) => i !== idx),
+                            })
+                          }
+                          className="text-white/40 hover:text-rose-400 cursor-pointer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                    <textarea
+                      rows={2}
+                      value={sk.description}
+                      onChange={(e) => {
+                        const next = [...siteContentForm.aboutSkills];
+                        next[idx] = { ...next[idx], description: e.target.value };
+                        setSiteContentForm({ ...siteContentForm, aboutSkills: next });
+                      }}
+                      className="w-full rounded-lg border border-white/[0.08] bg-[#14161B] px-2.5 py-1.5 text-[11px] text-white focus:border-[#7DE917] focus:outline-none"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Career Timeline */}
+            <div className="pt-2 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-white/85">
+                  Career Timeline ({siteContentForm.careerTracks.length})
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSiteContentForm({
+                      ...siteContentForm,
+                      careerTracks: [
+                        ...siteContentForm.careerTracks,
+                        {
+                          org: 'Company Name',
+                          role: 'Product Designer',
+                          period: '2025 – Present',
+                          badgeType: 'studio',
+                          summary: 'Key responsibilities and shipped product impact.',
+                          focusAreas: ['Product Design', 'UX Research'],
+                        },
+                      ],
+                    })
+                  }
+                  className="text-xs font-semibold text-[#7DE917] hover:underline cursor-pointer"
+                >
+                  + Add Role
+                </button>
+              </div>
+              <div className="space-y-3">
+                {siteContentForm.careerTracks.map((track, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-xl border border-white/[0.08] bg-[#1B1E25] p-4 space-y-2.5"
+                  >
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                      <input
+                        type="text"
+                        placeholder="Organization"
+                        value={track.org}
+                        onChange={(e) => {
+                          const next = [...siteContentForm.careerTracks];
+                          next[idx] = { ...next[idx], org: e.target.value };
+                          setSiteContentForm({ ...siteContentForm, careerTracks: next });
+                        }}
+                        className="rounded-lg border border-white/[0.08] bg-[#14161B] px-3 py-1.5 text-xs font-semibold text-white focus:border-[#7DE917] focus:outline-none"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Role Title"
+                        value={track.role}
+                        onChange={(e) => {
+                          const next = [...siteContentForm.careerTracks];
+                          next[idx] = { ...next[idx], role: e.target.value };
+                          setSiteContentForm({ ...siteContentForm, careerTracks: next });
+                        }}
+                        className="rounded-lg border border-white/[0.08] bg-[#14161B] px-3 py-1.5 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Period & Location"
+                        value={track.period}
+                        onChange={(e) => {
+                          const next = [...siteContentForm.careerTracks];
+                          next[idx] = { ...next[idx], period: e.target.value };
+                          setSiteContentForm({ ...siteContentForm, careerTracks: next });
+                        }}
+                        className="rounded-lg border border-white/[0.08] bg-[#14161B] px-3 py-1.5 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                      />
+                      <div className="flex items-center gap-2">
+                        <select
+                          value={track.badgeType}
+                          onChange={(e) => {
+                            const next = [...siteContentForm.careerTracks];
+                            next[idx] = {
+                              ...next[idx],
+                              badgeType: e.target.value as 'studio' | 'brand' | 'research',
+                            };
+                            setSiteContentForm({ ...siteContentForm, careerTracks: next });
+                          }}
+                          className="w-full rounded-lg border border-white/[0.08] bg-[#14161B] px-2.5 py-1.5 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                        >
+                          <option value="studio">Studio Icon</option>
+                          <option value="brand">Brand Icon</option>
+                          <option value="research">Research Icon</option>
+                        </select>
+                        {siteContentForm.careerTracks.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSiteContentForm({
+                                ...siteContentForm,
+                                careerTracks: siteContentForm.careerTracks.filter((_, i) => i !== idx),
+                              })
+                            }
+                            className="rounded-lg p-1.5 text-rose-400 hover:bg-rose-500/15 cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <textarea
+                      rows={2}
+                      value={track.summary}
+                      onChange={(e) => {
+                        const next = [...siteContentForm.careerTracks];
+                        next[idx] = { ...next[idx], summary: e.target.value };
+                        setSiteContentForm({ ...siteContentForm, careerTracks: next });
+                      }}
+                      className="w-full rounded-lg border border-white/[0.08] bg-[#14161B] px-3 py-1.5 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Focus areas (comma separated)"
+                      value={track.focusAreas.join(', ')}
+                      onChange={(e) => {
+                        const next = [...siteContentForm.careerTracks];
+                        next[idx] = {
+                          ...next[idx],
+                          focusAreas: e.target.value
+                            .split(',')
+                            .map((f) => f.trim())
+                            .filter(Boolean)
+                            .slice(0, 12),
+                        };
+                        setSiteContentForm({ ...siteContentForm, careerTracks: next });
+                      }}
+                      className="w-full rounded-lg border border-white/[0.08] bg-[#14161B] px-3 py-1.5 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-white/85 mb-1.5">
-              Hero Introduction Summary
-            </label>
-            <textarea
-              rows={2}
-              value={settingsForm.heroSummary}
-              onChange={(e) =>
-                setSettingsForm({ ...settingsForm, heroSummary: e.target.value })
-              }
-              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-white/85 mb-1.5">
-              About Headline
-            </label>
-            <input
-              type="text"
-              value={settingsForm.aboutHeadline}
-              onChange={(e) =>
-                setSettingsForm({ ...settingsForm, aboutHeadline: e.target.value })
-              }
-              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-white/85 mb-1.5">
-              Biography / Story
-            </label>
-            <textarea
-              rows={3}
-              value={settingsForm.aboutStory}
-              onChange={(e) =>
-                setSettingsForm({ ...settingsForm, aboutStory: e.target.value })
-              }
-              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-white/85 mb-1.5">
-                Contact Email
-              </label>
-              <input
-                type="email"
-                value={settingsForm.email}
-                onChange={(e) =>
-                  setSettingsForm({ ...settingsForm, email: e.target.value })
-                }
-                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
-              />
+          {/* 6. CTA Banner & Footer Copy */}
+          <div className="rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 sm:p-8 space-y-4">
+            <h3 className="font-display text-base font-semibold text-[#7DE917]">
+              6. Collaboration CTA Banner &amp; Footer Copy
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                  CTA Headline
+                </label>
+                <input
+                  type="text"
+                  value={siteContentForm.ctaTitle}
+                  onChange={(e) =>
+                    setSiteContentForm({ ...siteContentForm, ctaTitle: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                  CTA Button Label
+                </label>
+                <input
+                  type="text"
+                  value={siteContentForm.ctaButtonText}
+                  onChange={(e) =>
+                    setSiteContentForm({ ...siteContentForm, ctaButtonText: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
             </div>
             <div>
               <label className="block text-xs font-semibold text-white/85 mb-1.5">
-                Location
+                CTA Description
               </label>
-              <input
-                type="text"
-                value={settingsForm.location}
+              <textarea
+                rows={2}
+                value={siteContentForm.ctaDescription}
                 onChange={(e) =>
-                  setSettingsForm({ ...settingsForm, location: e.target.value })
+                  setSiteContentForm({ ...siteContentForm, ctaDescription: e.target.value })
                 }
-                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                  Footer Headline
+                </label>
+                <input
+                  type="text"
+                  value={siteContentForm.footerInviteTitle}
+                  onChange={(e) =>
+                    setSiteContentForm({
+                      ...siteContentForm,
+                      footerInviteTitle: e.target.value,
+                    })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                  Footer Top Services Strip
+                </label>
+                <input
+                  type="text"
+                  value={siteContentForm.footerServicesLine}
+                  onChange={(e) =>
+                    setSiteContentForm({
+                      ...siteContentForm,
+                      footerServicesLine: e.target.value,
+                    })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                Footer Brand Bio
+              </label>
+              <textarea
+                rows={2}
+                value={siteContentForm.footerBio}
+                onChange={(e) =>
+                  setSiteContentForm({ ...siteContentForm, footerBio: e.target.value })
+                }
+                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
               />
             </div>
           </div>
 
           <button
             type="submit"
-            className="rounded-full bg-[#7DE917] px-6 py-2.5 text-sm font-semibold text-[#0B0C0F] transition-colors hover:bg-[#93F334] cursor-pointer"
+            disabled={savingSiteContent}
+            className="rounded-full bg-[#7DE917] px-8 py-3 text-sm font-semibold text-[#0B0C0F] transition-colors hover:bg-[#93F334] disabled:opacity-50 cursor-pointer"
           >
-            Save Website Content
+            {savingSiteContent ? 'Saving Changes...' : 'Save All Website Changes'}
           </button>
         </form>
       )}
@@ -1772,19 +3125,595 @@ export function AdminDashboardPage({
         </div>
       )}
 
-      {/* Tab 4: Blog Publisher + Validated Image Upload */}
+      {/* Tab 4: Services, Capabilities & Brands */}
+      {activeTab === 'services' && (
+        <div className="mt-8 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-[#7DE917]/30 bg-[#14161B] px-6 py-4">
+            <div>
+              <h2 className="font-display text-lg font-medium text-white">
+                Services, Deliverables &amp; Featured Brands
+              </h2>
+              <p className="text-xs text-[#9CA2AF]">
+                Customize your homepage &amp; services page capabilities, timelines, and deliverables.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={savingSiteContent}
+              onClick={() =>
+                handleSaveExtendedOnly(
+                  siteContentForm,
+                  'Services & featured brands saved to PostgreSQL.'
+                )
+              }
+              className="rounded-full bg-[#7DE917] px-6 py-2.5 text-sm font-semibold text-[#0B0C0F] hover:bg-[#93F334] disabled:opacity-50 cursor-pointer"
+            >
+              {savingSiteContent ? 'Saving...' : 'Save Services & Brands'}
+            </button>
+          </div>
+
+          <div className="rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                  Section Badge
+                </label>
+                <input
+                  type="text"
+                  value={siteContentForm.servicesBadge}
+                  onChange={(e) =>
+                    setSiteContentForm({ ...siteContentForm, servicesBadge: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                  Section Headline (use newline for line break)
+                </label>
+                <textarea
+                  rows={2}
+                  value={siteContentForm.servicesHeadline}
+                  onChange={(e) =>
+                    setSiteContentForm({
+                      ...siteContentForm,
+                      servicesHeadline: e.target.value,
+                    })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                Services Intro Summary
+              </label>
+              <textarea
+                rows={2}
+                value={siteContentForm.servicesSummary}
+                onChange={(e) =>
+                  setSiteContentForm({ ...siteContentForm, servicesSummary: e.target.value })
+                }
+                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                Featured On Strip Labels (comma separated)
+              </label>
+              <input
+                type="text"
+                value={siteContentForm.featuredBrands.join(', ')}
+                onChange={(e) =>
+                  setSiteContentForm({
+                    ...siteContentForm,
+                    featuredBrands: e.target.value
+                      .split(',')
+                      .map((b) => b.trim())
+                      .filter(Boolean)
+                      .slice(0, 12),
+                  })
+                }
+                className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          {/* Core Services Cards */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {siteContentForm.coreServices.map((svc, sIdx) => (
+              <div
+                key={svc.id}
+                className="rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 space-y-4"
+              >
+                <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
+                  <div className="flex items-center gap-2">
+                    <Layers className="h-4 w-4 text-[#7DE917]" />
+                    <span className="font-display text-base font-semibold text-white">
+                      {svc.number} — {svc.title}
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-mono text-white/45">{svc.id}</span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input
+                    type="text"
+                    placeholder="Service Title"
+                    value={svc.title}
+                    onChange={(e) => {
+                      const next = [...siteContentForm.coreServices];
+                      next[sIdx] = { ...next[sIdx], title: e.target.value };
+                      setSiteContentForm({ ...siteContentForm, coreServices: next });
+                    }}
+                    className="rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3.5 py-2 text-xs font-semibold text-white focus:border-[#7DE917] focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Timeline (e.g. 2 – 6 weeks)"
+                    value={svc.timeline}
+                    onChange={(e) => {
+                      const next = [...siteContentForm.coreServices];
+                      next[sIdx] = { ...next[sIdx], timeline: e.target.value };
+                      setSiteContentForm({ ...siteContentForm, coreServices: next });
+                    }}
+                    className="rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3.5 py-2 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                  />
+                </div>
+
+                <input
+                  type="text"
+                  placeholder="Ideal For note"
+                  value={svc.idealFor}
+                  onChange={(e) => {
+                    const next = [...siteContentForm.coreServices];
+                    next[sIdx] = { ...next[sIdx], idealFor: e.target.value };
+                    setSiteContentForm({ ...siteContentForm, coreServices: next });
+                  }}
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3.5 py-2 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                />
+
+                <textarea
+                  rows={2}
+                  value={svc.description}
+                  onChange={(e) => {
+                    const next = [...siteContentForm.coreServices];
+                    next[sIdx] = { ...next[sIdx], description: e.target.value };
+                    setSiteContentForm({ ...siteContentForm, coreServices: next });
+                  }}
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3.5 py-2 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                />
+
+                {/* Deliverables list */}
+                <div className="space-y-2 pt-2 border-t border-white/[0.06]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#7DE917]">
+                      Deliverables ({svc.deliverables.length})
+                    </span>
+                    {svc.deliverables.length < 12 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = [...siteContentForm.coreServices];
+                          next[sIdx] = {
+                            ...next[sIdx],
+                            deliverables: [
+                              ...next[sIdx].deliverables,
+                              {
+                                name: 'New deliverable',
+                                timeline: '1 – 2 weeks',
+                                summary: 'Deliverable scope and outcome.',
+                              },
+                            ],
+                          };
+                          setSiteContentForm({ ...siteContentForm, coreServices: next });
+                        }}
+                        className="text-[11px] font-semibold text-[#7DE917] hover:underline cursor-pointer"
+                      >
+                        + Add Deliverable
+                      </button>
+                    )}
+                  </div>
+                  {svc.deliverables.map((del, dIdx) => (
+                    <div
+                      key={dIdx}
+                      className="rounded-xl border border-white/[0.06] bg-[#1B1E25] p-3 space-y-2"
+                    >
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={del.name}
+                          onChange={(e) => {
+                            const next = [...siteContentForm.coreServices];
+                            const nextDels = [...next[sIdx].deliverables];
+                            nextDels[dIdx] = { ...nextDels[dIdx], name: e.target.value };
+                            next[sIdx] = { ...next[sIdx], deliverables: nextDels };
+                            setSiteContentForm({ ...siteContentForm, coreServices: next });
+                          }}
+                          className="flex-1 rounded-lg border border-white/[0.08] bg-[#14161B] px-2.5 py-1.5 text-xs font-medium text-white focus:border-[#7DE917] focus:outline-none"
+                        />
+                        <input
+                          type="text"
+                          value={del.timeline}
+                          onChange={(e) => {
+                            const next = [...siteContentForm.coreServices];
+                            const nextDels = [...next[sIdx].deliverables];
+                            nextDels[dIdx] = { ...nextDels[dIdx], timeline: e.target.value };
+                            next[sIdx] = { ...next[sIdx], deliverables: nextDels };
+                            setSiteContentForm({ ...siteContentForm, coreServices: next });
+                          }}
+                          className="w-28 rounded-lg border border-white/[0.08] bg-[#14161B] px-2.5 py-1.5 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                        />
+                        {svc.deliverables.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = [...siteContentForm.coreServices];
+                              next[sIdx] = {
+                                ...next[sIdx],
+                                deliverables: next[sIdx].deliverables.filter((_, i) => i !== dIdx),
+                              };
+                              setSiteContentForm({ ...siteContentForm, coreServices: next });
+                            }}
+                            className="text-white/40 hover:text-rose-400 cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
+                      <input
+                        type="text"
+                        value={del.summary}
+                        onChange={(e) => {
+                          const next = [...siteContentForm.coreServices];
+                          const nextDels = [...next[sIdx].deliverables];
+                          nextDels[dIdx] = { ...nextDels[dIdx], summary: e.target.value };
+                          next[sIdx] = { ...next[sIdx], deliverables: nextDels };
+                          setSiteContentForm({ ...siteContentForm, coreServices: next });
+                        }}
+                        className="w-full rounded-lg border border-white/[0.08] bg-[#14161B] px-2.5 py-1.5 text-[11px] text-white/80 focus:border-[#7DE917] focus:outline-none"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Trusted Companies DB Records */}
+          <div className="rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 space-y-4">
+            <h3 className="font-display text-base font-medium text-white">
+              Trusted Companies &amp; Partner Logos ({trustedCompanies.length})
+            </h3>
+            <form onSubmit={handleAddTrustedCompany} className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-center">
+              <input
+                type="text"
+                placeholder="Company name"
+                value={newTrustedCompany.name}
+                onChange={(e) =>
+                  setNewTrustedCompany({ ...newTrustedCompany, name: e.target.value })
+                }
+                className="rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3.5 py-2 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+              />
+              <input
+                type="url"
+                placeholder="Website URL (optional)"
+                value={newTrustedCompany.websiteUrl}
+                onChange={(e) =>
+                  setNewTrustedCompany({ ...newTrustedCompany, websiteUrl: e.target.value })
+                }
+                className="rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3.5 py-2 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+              />
+              <label className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-white/[0.2] bg-[#1B1E25] px-3.5 py-2 text-xs text-white cursor-pointer">
+                <Upload className="h-3.5 w-3.5 text-[#7DE917]" />
+                <span>{newTrustedCompany.logoUrl ? 'Logo Uploaded ✓' : 'Upload Logo'}</span>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = '';
+                    if (!file) return;
+                    try {
+                      const uploaded = await uploadLargeCaseImage(file);
+                      setNewTrustedCompany((prev) => ({ ...prev, logoUrl: uploaded.url }));
+                    } catch (err) {
+                      setAuthError(err instanceof Error ? err.message : 'Logo upload failed.');
+                    }
+                  }}
+                  className="hidden"
+                />
+              </label>
+              <button
+                type="submit"
+                disabled={savingTrusted}
+                className="rounded-full bg-[#7DE917] px-4 py-2 text-xs font-semibold text-[#0B0C0F] hover:bg-[#93F334] cursor-pointer"
+              >
+                {savingTrusted ? 'Adding...' : '+ Add Company'}
+              </button>
+            </form>
+            {trustedCompanies.length > 0 && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                {trustedCompanies.map((comp) => (
+                  <div
+                    key={comp.id}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-[#1B1E25] px-3 py-2"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <img
+                        src={comp.logoUrl}
+                        alt={comp.name}
+                        className="h-6 w-6 rounded object-contain bg-black"
+                      />
+                      <span className="text-xs font-medium text-white truncate">
+                        {comp.name}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteTrustedCompany(comp.id)}
+                      className="text-white/40 hover:text-rose-400 cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Tab 5: Client Testimonials & Contact Page FAQs */}
+      {activeTab === 'testimonials' && (
+        <div className="mt-8 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-[#7DE917]/30 bg-[#14161B] px-6 py-4">
+            <div>
+              <h2 className="font-display text-lg font-medium text-white">
+                Client Testimonials &amp; Contact FAQs
+              </h2>
+              <p className="text-xs text-[#9CA2AF]">
+                Manage homepage client reviews, avatars, and contact page frequently asked questions.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={savingSiteContent}
+              onClick={() =>
+                handleSaveExtendedOnly(
+                  siteContentForm,
+                  'Testimonials & FAQs saved to PostgreSQL.'
+                )
+              }
+              className="rounded-full bg-[#7DE917] px-6 py-2.5 text-sm font-semibold text-[#0B0C0F] hover:bg-[#93F334] disabled:opacity-50 cursor-pointer"
+            >
+              {savingSiteContent ? 'Saving...' : 'Save Reviews & FAQs'}
+            </button>
+          </div>
+
+          <div className="rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex-1 min-w-[240px]">
+                <label className="block text-xs font-semibold text-white/85 mb-1">
+                  Testimonials Section Heading
+                </label>
+                <input
+                  type="text"
+                  value={siteContentForm.testimonialsHeading}
+                  onChange={(e) =>
+                    setSiteContentForm({
+                      ...siteContentForm,
+                      testimonialsHeading: e.target.value,
+                    })
+                  }
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setSiteContentForm({
+                    ...siteContentForm,
+                    testimonials: [
+                      ...siteContentForm.testimonials,
+                      {
+                        id: `client-${Date.now()}`,
+                        quote: '"Shripal delivered high-impact product UX ahead of launch."',
+                        name: 'New Client',
+                        role: 'Founder',
+                        avatar:
+                          siteContentForm.testimonials[0]?.avatar ||
+                          '/src/assets/images/avatar_sophie_moore_1796320182393.jpg',
+                      },
+                    ],
+                  })
+                }
+                className="rounded-full border border-[#7DE917]/40 bg-[#7DE917]/10 px-4 py-2 text-xs font-semibold text-[#7DE917] hover:bg-[#7DE917] hover:text-[#0B0C0F] cursor-pointer"
+              >
+                + Add Testimonial
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {siteContentForm.testimonials.map((t, idx) => (
+                <div
+                  key={`${t.id}-${idx}`}
+                  className="rounded-2xl border border-white/[0.08] bg-[#1B1E25] p-4 space-y-3"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={t.avatar}
+                        alt={t.name}
+                        className="h-10 w-10 rounded-full object-cover border border-white/10"
+                      />
+                      <label className="rounded-full border border-white/[0.12] bg-[#14161B] px-3 py-1 text-[11px] font-semibold text-[#7DE917] cursor-pointer hover:border-[#7DE917]">
+                        {uploadingAssetField === `testimonial-${idx}`
+                          ? 'Uploading...'
+                          : 'Change Avatar'}
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp,image/gif"
+                          onChange={(e) => handleTestimonialAvatarUpload(e, idx)}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+                    {siteContentForm.testimonials.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSiteContentForm({
+                            ...siteContentForm,
+                            testimonials: siteContentForm.testimonials.filter((_, i) => i !== idx),
+                          })
+                        }
+                        className="text-white/40 hover:text-rose-400 cursor-pointer"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      placeholder="Client Name"
+                      value={t.name}
+                      onChange={(e) => {
+                        const next = [...siteContentForm.testimonials];
+                        next[idx] = { ...next[idx], name: e.target.value };
+                        setSiteContentForm({ ...siteContentForm, testimonials: next });
+                      }}
+                      className="rounded-xl border border-white/[0.08] bg-[#14161B] px-3.5 py-2 text-xs font-semibold text-white focus:border-[#7DE917] focus:outline-none"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Client Role & Company"
+                      value={t.role}
+                      onChange={(e) => {
+                        const next = [...siteContentForm.testimonials];
+                        next[idx] = { ...next[idx], role: e.target.value };
+                        setSiteContentForm({ ...siteContentForm, testimonials: next });
+                      }}
+                      className="rounded-xl border border-white/[0.08] bg-[#14161B] px-3.5 py-2 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                    />
+                  </div>
+                  <textarea
+                    rows={2}
+                    placeholder="Client quote"
+                    value={t.quote}
+                    onChange={(e) => {
+                      const next = [...siteContentForm.testimonials];
+                      next[idx] = { ...next[idx], quote: e.target.value };
+                      setSiteContentForm({ ...siteContentForm, testimonials: next });
+                    }}
+                    className="w-full rounded-xl border border-white/[0.08] bg-[#14161B] px-3.5 py-2 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Contact Page FAQs */}
+          <div className="rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="font-display text-base font-medium text-white">
+                Contact Page FAQs ({siteContentForm.faqs.length})
+              </h3>
+              <button
+                type="button"
+                onClick={() =>
+                  setSiteContentForm({
+                    ...siteContentForm,
+                    faqs: [
+                      ...siteContentForm.faqs,
+                      {
+                        question: 'New FAQ Question?',
+                        answer: 'Provide clear helpful details about process, pricing, or timelines.',
+                      },
+                    ],
+                  })
+                }
+                className="rounded-full border border-[#7DE917]/40 bg-[#7DE917]/10 px-4 py-1.5 text-xs font-semibold text-[#7DE917] hover:bg-[#7DE917] hover:text-[#0B0C0F] cursor-pointer"
+              >
+                + Add FAQ
+              </button>
+            </div>
+            <div className="space-y-3">
+              {siteContentForm.faqs.map((faq, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-white/[0.08] bg-[#1B1E25] p-4 space-y-2"
+                >
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={faq.question}
+                      onChange={(e) => {
+                        const next = [...siteContentForm.faqs];
+                        next[idx] = { ...next[idx], question: e.target.value };
+                        setSiteContentForm({ ...siteContentForm, faqs: next });
+                      }}
+                      className="flex-1 rounded-lg border border-white/[0.08] bg-[#14161B] px-3 py-1.5 text-xs font-semibold text-white focus:border-[#7DE917] focus:outline-none"
+                    />
+                    {siteContentForm.faqs.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSiteContentForm({
+                            ...siteContentForm,
+                            faqs: siteContentForm.faqs.filter((_, i) => i !== idx),
+                          })
+                        }
+                        className="text-white/40 hover:text-rose-400 cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={faq.answer}
+                    onChange={(e) => {
+                      const next = [...siteContentForm.faqs];
+                      next[idx] = { ...next[idx], answer: e.target.value };
+                      setSiteContentForm({ ...siteContentForm, faqs: next });
+                    }}
+                    className="w-full rounded-lg border border-white/[0.08] bg-[#14161B] px-3 py-1.5 text-xs text-white/85 focus:border-[#7DE917] focus:outline-none"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tab 6: Blog Publisher & Full Article CRUD */}
       {activeTab === 'blog' && (
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
           <form
-            onSubmit={handleCreateBlogPost}
+            onSubmit={handleCreateOrUpdateBlogPost}
             className="lg:col-span-6 rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 space-y-4 h-fit"
           >
-            <h2 className="font-display text-lg font-medium text-white">
-              Publish Blog Article
-            </h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display text-lg font-medium text-white">
+                {editingPostId ? 'Edit Blog Article' : 'Publish Blog Article'}
+              </h2>
+              {editingPostId && (
+                <button
+                  type="button"
+                  onClick={resetBlogForm}
+                  className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#1B1E25] px-3 py-1 text-xs font-semibold text-white hover:border-[#7DE917] cursor-pointer"
+                >
+                  <X className="h-3 w-3" />
+                  <span>Cancel Edit</span>
+                </button>
+              )}
+            </div>
             <input
               type="text"
               required
+              minLength={5}
               placeholder="Article headline"
               value={newPost.title}
               onChange={(e) => setNewPost({ ...newPost, title: e.target.value })}
@@ -1808,6 +3737,7 @@ export function AdminDashboardPage({
               <input
                 type="text"
                 required
+                minLength={3}
                 placeholder="Read time (e.g. 6 min read)"
                 value={newPost.readTime}
                 onChange={(e) => setNewPost({ ...newPost, readTime: e.target.value })}
@@ -1838,7 +3768,8 @@ export function AdminDashboardPage({
             <textarea
               rows={2}
               required
-              placeholder="Short summary / excerpt..."
+              minLength={15}
+              placeholder="Short summary / excerpt (min 15 chars)..."
               value={newPost.excerpt}
               onChange={(e) => setNewPost({ ...newPost, excerpt: e.target.value })}
               className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
@@ -1846,7 +3777,8 @@ export function AdminDashboardPage({
             <textarea
               rows={4}
               required
-              placeholder="Main editorial body..."
+              minLength={20}
+              placeholder="Main editorial body (min 20 chars)..."
               value={newPost.bodyParagraph}
               onChange={(e) => setNewPost({ ...newPost, bodyParagraph: e.target.value })}
               className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
@@ -1854,46 +3786,116 @@ export function AdminDashboardPage({
             <input
               type="text"
               required
+              minLength={5}
               placeholder="Featured pull quote"
               value={newPost.pullQuote}
               onChange={(e) => setNewPost({ ...newPost, pullQuote: e.target.value })}
               className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
             />
+            <textarea
+              rows={2}
+              placeholder="Key Takeaways (one bullet per line, optional)"
+              value={newPost.takeawaysText}
+              onChange={(e) => setNewPost({ ...newPost, takeawaysText: e.target.value })}
+              className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2 text-xs text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input
+                type="text"
+                placeholder="SEO Title override (optional)"
+                value={newPost.seoTitle}
+                onChange={(e) => setNewPost({ ...newPost, seoTitle: e.target.value })}
+                className="rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3.5 py-2 text-xs text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+              />
+              <input
+                type="text"
+                placeholder="SEO Meta Description (optional)"
+                value={newPost.seoDescription}
+                onChange={(e) => setNewPost({ ...newPost, seoDescription: e.target.value })}
+                className="rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3.5 py-2 text-xs text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+              />
+            </div>
+
             <button
               type="submit"
-              className="w-full rounded-full bg-[#7DE917] py-2.5 text-sm font-semibold text-[#0B0C0F] transition-colors hover:bg-[#93F334] cursor-pointer"
+              disabled={savingPost || uploadingImage}
+              className="w-full rounded-full bg-[#7DE917] py-2.5 text-sm font-semibold text-[#0B0C0F] transition-colors hover:bg-[#93F334] disabled:opacity-50 cursor-pointer"
             >
-              Publish Article
+              {savingPost
+                ? 'Saving Article...'
+                : editingPostId
+                ? 'Save Article Changes'
+                : 'Publish Article'}
             </button>
           </form>
 
           <div className="lg:col-span-6 space-y-3">
-            {posts.map((post) => (
-              <div
-                key={post.id}
-                className="flex items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#14161B] p-4"
-              >
-                <div className="min-w-0">
-                  <div className="font-display text-sm font-semibold text-white truncate">
-                    {post.title}
-                  </div>
-                  <div className="mt-0.5 text-xs text-[#9CA2AF]">
-                    {post.category} · {post.date}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleTogglePostVisibility(post.dbId, post.published)}
-                  className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold cursor-pointer ${
-                    post.published !== false
-                      ? 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
-                      : 'border border-white/10 bg-[#1B1E25] text-white/60'
+            {posts.map((post) => {
+              const isEditing = editingPostId === post.dbId;
+              const isConfirming = confirmDeletePostId === post.dbId;
+              return (
+                <div
+                  key={post.id}
+                  className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 transition-colors ${
+                    isEditing
+                      ? 'border-[#7DE917] bg-[#1B1E25]'
+                      : 'border-white/[0.08] bg-[#14161B]'
                   }`}
                 >
-                  {post.published !== false ? 'Published' : 'Draft'}
-                </button>
-              </div>
-            ))}
+                  <div className="min-w-0 flex-1">
+                    <div className="font-display text-sm font-semibold text-white truncate">
+                      {post.title}
+                    </div>
+                    <div className="mt-0.5 text-xs text-[#9CA2AF]">
+                      {post.category} · {post.date}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleTogglePostVisibility(post.dbId, post.published)}
+                      className={`rounded-full px-3 py-1 text-[11px] font-semibold cursor-pointer ${
+                        post.published !== false
+                          ? 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
+                          : 'border border-white/10 bg-[#1B1E25] text-white/60'
+                      }`}
+                    >
+                      {post.published !== false ? 'Published' : 'Draft'}
+                    </button>
+                    {post.dbId && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleEditBlogPost(post)}
+                          className="inline-flex items-center gap-1 rounded-full border border-white/[0.12] bg-[#1B1E25] px-2.5 py-1 text-[11px] font-semibold text-white hover:border-[#7DE917] hover:text-[#7DE917] cursor-pointer"
+                        >
+                          <Edit3 className="h-3 w-3" />
+                          <span>Edit</span>
+                        </button>
+                        {isConfirming ? (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteBlogPost(post.dbId)}
+                            className="rounded-full bg-rose-500 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-rose-400 cursor-pointer"
+                          >
+                            Confirm
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeletePostId(post.dbId ?? null)}
+                            aria-label={`Delete ${post.title}`}
+                            className="rounded-full p-1 text-white/45 hover:bg-rose-500/15 hover:text-rose-400 cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
@@ -2092,6 +4094,49 @@ export function AdminDashboardPage({
                 </div>
               </div>
             </div>
+          )}
+
+          {authMode !== 'env-passcode' && (
+            <form
+              onSubmit={handleUpdateOwnerPassword}
+              className="rounded-2xl border border-white/[0.08] bg-[#14161B] p-5 space-y-4"
+            >
+              <div>
+                <h3 className="font-display text-base font-medium text-white">
+                  Owner Dashboard Password
+                </h3>
+                <p className="mt-1 text-xs text-[#9CA2AF]">
+                  Set or rotate your direct CMS password for {OWNER_ADMIN_EMAIL} (stored securely with scrypt hashing).
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  placeholder="New password (min 8 chars)"
+                  value={newSecurityPassword}
+                  onChange={(e) => setNewSecurityPassword(e.target.value)}
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                />
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  placeholder="Confirm new password"
+                  value={confirmSecurityPassword}
+                  onChange={(e) => setConfirmSecurityPassword(e.target.value)}
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={updatingPassword}
+                className="rounded-full bg-[#7DE917] px-5 py-2 text-xs font-semibold text-[#0B0C0F] hover:bg-[#93F334] disabled:opacity-50 cursor-pointer"
+              >
+                {updatingPassword ? 'Updating...' : 'Save Owner Password'}
+              </button>
+            </form>
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3">

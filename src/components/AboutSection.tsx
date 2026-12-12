@@ -1,19 +1,25 @@
 import React, { useRef } from 'react';
 import { ArrowUpRight, Check, MapPin } from 'lucide-react';
 import { motion, useScroll, useTransform } from 'motion/react';
-import { ASSETS, DEFAULT_CLIENT_SITE_SETTINGS } from '../data/portfolioData';
+import {
+  DEFAULT_CLIENT_SITE_SETTINGS,
+  DEFAULT_EXTENDED_SITE_CONTENT,
+  ExtendedSiteContent,
+} from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
 import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
 import { ResponsiveImage } from './ResponsiveImage';
 
 interface AboutSectionProps {
   settings?: SiteSettingsRecord;
+  siteContent?: ExtendedSiteContent;
   onOpenContact: () => void;
   onOpenAboutModal: () => void;
 }
 
 export function AboutSection({
   settings = DEFAULT_CLIENT_SITE_SETTINGS,
+  siteContent = DEFAULT_EXTENDED_SITE_CONTENT,
   onOpenContact,
   onOpenAboutModal,
 }: AboutSectionProps) {
@@ -25,12 +31,8 @@ export function AboutSection({
   const photoRotate = useTransform(scrollYProgress, [0, 0.5, 1], [-5, -2.5, 0.5]);
   const photoY = useTransform(scrollYProgress, [0, 1], [20, -20]);
 
-  const highlights = [
-    'Graphic design',
-    'Brand Design',
-    'Webflow development',
-    'Ux Research',
-  ];
+  const highlights = siteContent.aboutHighlights;
+  const locationCountry = settings.location.split(',').pop()?.trim() || settings.location;
 
   return (
     <section ref={sectionRef} id="about" className="relative py-16 sm:py-24 overflow-x-clip bg-[#0B0C0F]">
@@ -65,7 +67,7 @@ export function AboutSection({
               />
               <div className="aspect-[4/4.3] overflow-hidden rounded-[20px] bg-[#1B1E25]">
                 <ResponsiveImage
-                  src={ASSETS.deskWorkspace}
+                  src={siteContent.deskWorkspaceUrl}
                   alt={`${settings.fullName} working at studio desk in ${settings.location}`}
                   width={1024}
                   height={1024}
@@ -92,20 +94,18 @@ export function AboutSection({
                 className="ml-1 inline-flex rotate-[3deg] items-center gap-1 rounded-xl border border-white/[0.12] bg-[#1B1E25] px-2.5 py-1 align-middle font-display text-sm sm:text-base font-bold text-white shadow-[0_8px_22px_rgba(0,0,0,0.45)]"
               >
                 <MapPin className="h-3.5 w-3.5 fill-[#7DE917] text-[#7DE917]" />
-                <span>India</span>
+                <span>{locationCountry}</span>
               </motion.span>
             </h2>
 
             <p className="mt-5 text-[15px] sm:text-base leading-[1.7] text-[#9CA2AF]">
-              My skills are diverse and work together so I can approach product challenges
-              from multiple angles, ensuring strategic clarity alongside crisp execution.
-              My core strengths correspond to:
+              {siteContent.aboutIntro}
             </p>
 
             <ul className="mt-6 space-y-3.5">
               {highlights.map((item, idx) => (
                 <motion.li
-                  key={item}
+                  key={`${item}-${idx}`}
                   initial={{ opacity: 0 }}
                   whileInView={{ opacity: 1 }}
                   viewport={MOBILE_SAFE_VIEWPORT}
@@ -121,9 +121,7 @@ export function AboutSection({
             </ul>
 
             <p className="mt-6 text-[15px] sm:text-base leading-[1.7] text-[#9CA2AF]">
-              Specializing in creating SaaS products for mobile and desktop platforms, my
-              goal is to deliver innovative solutions that are not only functional and
-              intuitive, but effortless to adopt.
+              {siteContent.aboutOutro}
             </p>
 
             <div className="mt-8 border-t border-white/[0.08] pt-7 flex flex-wrap items-center gap-6">

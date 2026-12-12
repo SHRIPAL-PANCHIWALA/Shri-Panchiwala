@@ -14,6 +14,8 @@ import {
   CONTACT_FAQ_ITEMS,
   CORE_SERVICES,
   DEFAULT_CLIENT_SITE_SETTINGS,
+  DEFAULT_EXTENDED_SITE_CONTENT,
+  ExtendedSiteContent,
   SOCIAL_LINKS,
   safeExternalUrl,
 } from '../data/portfolioData';
@@ -24,17 +26,9 @@ import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
 interface ContactPageProps {
   initialService?: string;
   settings?: SiteSettingsRecord;
+  siteContent?: ExtendedSiteContent;
   onNavigateHome?: () => void;
 }
-
-const SERVICE_OPTIONS = Array.from(
-  new Set([
-    ...CORE_SERVICES.flatMap((s) => [s.title, ...s.deliverables.map((d) => d.name)]),
-    'Webflow development',
-    'Custom development',
-    'AI consultation',
-  ])
-);
 
 function createChallengePair(): [number, number] {
   const a = Math.floor(Math.random() * 6) + 2;
@@ -45,8 +39,25 @@ function createChallengePair(): [number, number] {
 export function ContactPage({
   initialService,
   settings = DEFAULT_CLIENT_SITE_SETTINGS,
+  siteContent = DEFAULT_EXTENDED_SITE_CONTENT,
   onNavigateHome,
 }: ContactPageProps) {
+  const activeServicesList =
+    siteContent.coreServices.length > 0 ? siteContent.coreServices : CORE_SERVICES;
+  const serviceOptions = Array.from(
+    new Set([
+      ...activeServicesList.flatMap((s) => [
+        s.title,
+        ...s.deliverables.map((d) => d.name),
+      ]),
+      'Webflow development',
+      'Custom development',
+      'AI consultation',
+    ])
+  );
+  const activeFaqs =
+    siteContent.faqs.length > 0 ? siteContent.faqs : CONTACT_FAQ_ITEMS;
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -373,12 +384,12 @@ export function ContactPage({
                           <option value="" className="bg-[#14161B] text-white/60">
                             ex. Graphic design
                           </option>
-                          {service && !SERVICE_OPTIONS.includes(service) && (
+                          {service && !serviceOptions.includes(service) && (
                             <option value={service} className="bg-[#14161B] text-white">
                               {service}
                             </option>
                           )}
-                          {SERVICE_OPTIONS.map((opt) => (
+                          {serviceOptions.map((opt) => (
                             <option key={opt} value={opt} className="bg-[#14161B] text-white">
                               {opt}
                             </option>
@@ -560,11 +571,11 @@ export function ContactPage({
             </motion.div>
 
             <div className="lg:col-span-8 space-y-4">
-              {CONTACT_FAQ_ITEMS.map((faq, idx) => {
+              {activeFaqs.map((faq, idx) => {
                 const isOpen = openFaqIndex === idx;
                 return (
                   <motion.div
-                    key={faq.question}
+                    key={`${faq.question}-${idx}`}
                     initial={{ opacity: 0, y: 14 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={MOBILE_SAFE_VIEWPORT}

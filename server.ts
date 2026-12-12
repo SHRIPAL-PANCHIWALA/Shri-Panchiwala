@@ -1,5 +1,5 @@
 import path from 'node:path';
-import express, { NextFunction, Request, Response } from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import { createServer as createViteServer } from 'vite';
 import { createApp, UPLOAD_DIR } from './src/serverApp.ts';
 

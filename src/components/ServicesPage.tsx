@@ -11,12 +11,15 @@ import { motion } from 'motion/react';
 import {
   CORE_SERVICES,
   CoreServiceSpec,
+  DEFAULT_EXTENDED_SITE_CONTENT,
+  ExtendedSiteContent,
   ServiceDetail,
 } from '../data/portfolioData';
 import { BreadcrumbNav } from './BreadcrumbNav';
 import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
 
 interface ServicesPageProps {
+  siteContent?: ExtendedSiteContent;
   onOpenContact: (preselectedService?: string) => void;
   onNavigateHome?: () => void;
 }
@@ -29,12 +32,18 @@ function CoreServiceGlyph({ icon }: { icon: CoreServiceSpec['icon'] }) {
   return <SquareCode className={cls} strokeWidth={2.1} />;
 }
 
-export function ServicesPage({ onOpenContact, onNavigateHome }: ServicesPageProps) {
+export function ServicesPage({
+  siteContent = DEFAULT_EXTENDED_SITE_CONTENT,
+  onOpenContact,
+  onNavigateHome,
+}: ServicesPageProps) {
   const [selectedDetail, setSelectedDetail] = useState<{
     category: string;
     item: ServiceDetail;
   } | null>(null);
   const isDesktopMotion = useIsDesktopMotion();
+  const activeServices =
+    siteContent.coreServices.length > 0 ? siteContent.coreServices : CORE_SERVICES;
 
   return (
     <div className="pt-10 sm:pt-16 pb-20 sm:pb-28 overflow-x-clip bg-[#0B0C0F]">
@@ -50,19 +59,19 @@ export function ServicesPage({ onOpenContact, onNavigateHome }: ServicesPageProp
         {/* Centered Title */}
         <div className="text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7DE917]">
-            Capabilities &amp; Craft
+            {siteContent.servicesBadge}
           </p>
           <h1 className="mt-3 font-display text-[40px] sm:text-[58px] lg:text-[68px] font-medium leading-[1.06] tracking-[-0.036em] text-white">
             My services<span className="text-[#7DE917]">.</span>
           </h1>
           <p className="mx-auto mt-4 max-w-[560px] text-sm sm:text-[15px] leading-[1.7] text-[#9CA2AF]">
-            Tap any capability below to inspect timelines, deliverables, and how each engagement ships.
+            {siteContent.servicesSummary}
           </p>
         </div>
 
         {/* Responsive 4 Core Services Grid (1-col mobile, 2-col tablet/desktop) */}
         <div className="mt-10 sm:mt-14 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-          {CORE_SERVICES.map((category, idx) => (
+          {activeServices.map((category, idx) => (
             <motion.article
               key={category.id}
               initial={{ opacity: 0, y: 16 }}
@@ -205,11 +214,11 @@ export function ServicesPage({ onOpenContact, onNavigateHome }: ServicesPageProp
             🤝🏼
           </motion.div>
           <h2 className="relative z-10 mt-3 font-display text-3xl sm:text-[44px] font-medium tracking-[-0.03em] text-white">
-            Let&apos;s work together<span className="text-[#7DE917]">!</span>
+            {siteContent.ctaTitle}
+            <span className="text-[#7DE917]">!</span>
           </h2>
           <p className="relative z-10 mx-auto mt-3.5 max-w-[460px] text-sm sm:text-[15px] leading-[1.7] text-[#9CA2AF]">
-            Have a specific project scope, redesign sprint, or product roadmap in mind?
-            Reach out and let&apos;s craft something clear and enduring together.
+            {siteContent.ctaDescription}
           </p>
           <div className="relative z-10 mt-7 flex justify-center">
             <motion.button
@@ -219,7 +228,7 @@ export function ServicesPage({ onOpenContact, onNavigateHome }: ServicesPageProp
               onClick={() => onOpenContact()}
               className="inline-flex w-full sm:w-auto items-center justify-center gap-3 rounded-full bg-[#7DE917] py-2 pl-6 pr-2 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_32px_rgba(125,233,23,0.3)] transition-colors hover:bg-[#93F334] cursor-pointer"
             >
-              <span>Contact me</span>
+              <span>{siteContent.ctaButtonText}</span>
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] text-[#7DE917]">
                 <ArrowUpRight className="h-4 w-4" />
               </span>
