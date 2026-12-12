@@ -130,7 +130,10 @@ function DarkServiceCard({
           </span>
         </div>
 
-        <h3 className="mt-6 sm:mt-7 font-display text-[clamp(14.5px,6cqi,21px)] font-medium leading-[1.2] tracking-[-0.025em] text-white whitespace-nowrap">
+        <h3
+          id={`service-${col.id}`}
+          className="mt-6 sm:mt-7 font-display text-[clamp(14.5px,6cqi,21px)] font-medium leading-[1.2] tracking-[-0.025em] text-white whitespace-nowrap"
+        >
           {col.title}
         </h3>
 
@@ -255,7 +258,10 @@ export function ServicesSection({
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7DE917]">
                 {siteContent.servicesBadge}
               </p>
-              <h2 className="mt-3 font-display text-[44px] sm:text-[60px] lg:text-[72px] font-medium leading-[0.98] tracking-[-0.04em] text-white">
+              <h2
+                id="services-heading"
+                className="mt-3 font-display text-[44px] sm:text-[60px] lg:text-[72px] font-medium leading-[0.98] tracking-[-0.04em] text-white"
+              >
                 {headlineLines.map((line, i) => (
                   <React.Fragment key={i}>
                     {i > 0 && <br />}
@@ -295,16 +301,19 @@ export function ServicesSection({
                   </span>
                 </motion.a>
 
-                <motion.button
-                  type="button"
+                <motion.a
+                  href="/contact"
                   whileHover={isDesktopMotion ? { scale: 1.03 } : undefined}
                   whileTap={{ scale: 0.97 }}
-                  onClick={() => onOpenContact()}
-                  className="group/btn inline-flex items-center gap-2.5 rounded-full bg-[#7DE917] px-6 py-3 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_32px_rgba(125,233,23,0.34)] transition-colors hover:bg-[#93F334] cursor-pointer whitespace-nowrap"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onOpenContact();
+                  }}
+                  className="group/btn inline-flex items-center gap-2.5 rounded-full bg-[#7DE917] px-6 py-3 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_32px_rgba(125,233,23,0.34)] transition-colors hover:bg-[#93F334] whitespace-nowrap"
                 >
                   <span>Contact via Form</span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-1" />
-                </motion.button>
+                </motion.a>
               </div>
             </motion.div>
           </div>
@@ -331,24 +340,30 @@ export function ServicesSection({
             className="mt-4 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 rounded-[18px] border border-white/[0.08] bg-[#14161B] px-6 py-4 text-center text-[13.5px] text-white/65"
           >
             <span>Don&apos;t find what you are looking for?</span>
-            <button
-              type="button"
-              onClick={() => onOpenContact()}
-              className="font-semibold text-[#7DE917] underline underline-offset-4 decoration-[#7DE917]/50 hover:text-[#A1F54C] hover:decoration-[#A1F54C] transition-colors cursor-pointer"
+            <a
+              href="/contact"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenContact();
+              }}
+              className="font-semibold text-[#7DE917] underline underline-offset-4 decoration-[#7DE917]/50 hover:text-[#A1F54C] hover:decoration-[#A1F54C] transition-colors"
             >
               Contact Me.
-            </button>
+            </a>
             <span aria-hidden="true" className="text-white/25">
               ·
             </span>
-            <button
-              type="button"
-              onClick={onBrowseAllServices}
-              className="inline-flex items-center gap-1 font-semibold text-white hover:text-[#7DE917] transition-colors cursor-pointer"
+            <a
+              href="/services"
+              onClick={(e) => {
+                e.preventDefault();
+                onBrowseAllServices();
+              }}
+              className="inline-flex items-center gap-1 font-semibold text-white hover:text-[#7DE917] transition-colors"
             >
               <span>Browse all services</span>
               <ArrowUpRight className="h-3.5 w-3.5 text-[#7DE917]" />
-            </button>
+            </a>
           </motion.div>
         </div>
       </div>

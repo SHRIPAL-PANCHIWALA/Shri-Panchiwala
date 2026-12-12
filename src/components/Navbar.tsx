@@ -9,6 +9,7 @@ import {
   safeExternalUrl,
 } from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
+import { toOptimizedAssetSrc } from './ResponsiveImage';
 
 interface NavbarProps {
   settings?: SiteSettingsRecord;
@@ -57,16 +58,18 @@ export function Navbar({
     onNavigate(id);
   };
 
-  const pageLinks = [
-    { label: 'Home', action: () => handleNavClick('top') },
+  const primaryLinks = [
+    { href: '/', label: 'Home', action: () => handleNavClick('top') },
     {
-      label: 'About me',
+      href: '/about',
+      label: 'About',
       action: () => {
         setMenuOpen(false);
         onOpenAbout();
       },
     },
     {
+      href: '/work',
       label: 'Work',
       action: () => {
         setMenuOpen(false);
@@ -74,10 +77,27 @@ export function Navbar({
       },
     },
     {
+      href: '/services',
+      label: 'Services',
+      action: () => {
+        setMenuOpen(false);
+        onOpenServices();
+      },
+    },
+    {
+      href: '/blog',
       label: 'Blog',
       action: () => {
         setMenuOpen(false);
         onOpenBlog();
+      },
+    },
+    {
+      href: '/contact',
+      label: 'Contact',
+      action: () => {
+        setMenuOpen(false);
+        onOpenContact();
       },
     },
   ];
@@ -88,25 +108,53 @@ export function Navbar({
     { name: 'LinkedIn', url: settings.linkedinUrl || SOCIAL_LINKS[2].url },
   ];
 
+  const logoSrc = toOptimizedAssetSrc(
+    siteContent.logoUrl || '/assets/aistudio/logo_shri.webp'
+  );
+
   return (
     <header className="sticky top-4 z-40 px-4 sm:px-6">
       <div ref={wrapperRef} className="relative mx-auto max-w-[940px]">
-        {/* Floating Frosted Obsidian Header Bar (Public-only, no admin controls) */}
-        <div className="flex items-center justify-between rounded-[20px] border border-white/[0.09] bg-[#14161B]/90 px-4 py-2.5 shadow-[0_14px_38px_rgba(0,0,0,0.45)] backdrop-blur-md">
-          <button
-            type="button"
-            onClick={() => handleNavClick('top')}
-            aria-label="Go to home"
+        {/* Floating Frosted Obsidian Header Bar with persistent semantic nav */}
+        <div className="flex items-center justify-between gap-4 rounded-[20px] border border-white/[0.09] bg-[#14161B]/90 px-4 py-2.5 shadow-[0_14px_38px_rgba(0,0,0,0.45)] backdrop-blur-md">
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavClick('top');
+            }}
+            aria-label={`${settings.brandName} home`}
             className="flex items-center rounded-xl p-1 transition-opacity hover:opacity-90 shrink-0 cursor-pointer"
           >
             <img
-              src={siteContent.logoUrl || '/assets/aistudio/image_59957de9.png'}
+              src={logoSrc}
               alt={`${settings.brandName} Logo`}
               width={512}
               height={475}
+              loading="eager"
+              decoding="async"
               className="h-8 sm:h-9 w-auto object-contain"
             />
-          </button>
+          </a>
+
+          <nav
+            aria-label="Primary navigation"
+            className="hidden md:flex items-center gap-6"
+          >
+            {primaryLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  link.action();
+                }}
+                className="text-sm font-medium text-white/75 transition-colors hover:text-[#7DE917]"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
 
           <button
             type="button"
@@ -134,7 +182,7 @@ export function Navbar({
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.97 }}
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              aria-label="Primary navigation"
+              aria-label="Extended navigation menu"
               className="absolute right-0 top-[calc(100%+12px)] z-50 w-full max-w-[370px] origin-top-right rounded-[26px] border border-white/[0.1] bg-[#14161B] p-7 sm:p-8 text-white shadow-[0_32px_80px_rgba(0,0,0,0.6)]"
             >
               {/* Availability status & close icon */}
@@ -160,28 +208,30 @@ export function Navbar({
 
               {/* Quick action links */}
               <div className="mt-6 flex items-center gap-6">
-                <button
-                  type="button"
-                  onClick={() => {
+                <a
+                  href="/contact"
+                  onClick={(e) => {
+                    e.preventDefault();
                     setMenuOpen(false);
                     onOpenContact();
                   }}
-                  className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-white transition-colors hover:text-[#7DE917] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-white transition-colors hover:text-[#7DE917]"
                 >
                   <ArrowUpRight className="h-4 w-4 text-[#7DE917]" />
                   <span>Contact</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
+                </a>
+                <a
+                  href="/services"
+                  onClick={(e) => {
+                    e.preventDefault();
                     setMenuOpen(false);
                     onOpenServices();
                   }}
-                  className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-white transition-colors hover:text-[#7DE917] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-white transition-colors hover:text-[#7DE917]"
                 >
                   <ArrowUpRight className="h-4 w-4 text-[#7DE917]" />
                   <span>Services</span>
-                </button>
+                </a>
               </div>
 
               {/* Pages Accordion (CSS Grid 0fr -> 1fr) */}
@@ -206,15 +256,18 @@ export function Navbar({
                 >
                   <div className="overflow-hidden">
                     <div className="mt-3.5 flex flex-col gap-3">
-                      {pageLinks.map((link) => (
-                        <button
+                      {primaryLinks.slice(0, 5).map((link) => (
+                        <a
                           key={link.label}
-                          type="button"
-                          onClick={link.action}
-                          className="text-left text-[15px] font-medium text-white/80 transition-transform duration-150 hover:translate-x-1 hover:text-[#7DE917] cursor-pointer"
+                          href={link.href}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            link.action();
+                          }}
+                          className="text-left text-[15px] font-medium text-white/80 transition-transform duration-150 hover:translate-x-1 hover:text-[#7DE917]"
                         >
-                          {link.label}
-                        </button>
+                          {link.label === 'About' ? 'About me' : link.label}
+                        </a>
                       ))}
                     </div>
                   </div>

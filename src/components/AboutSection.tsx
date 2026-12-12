@@ -86,7 +86,10 @@ export function AboutSection({
             transition={{ duration: 0.45, delay: isDesktopMotion ? 0.08 : 0, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-7"
           >
-            <h2 className="font-display text-2xl sm:text-[32px] font-medium leading-[1.32] tracking-[-0.025em] text-white">
+            <h2
+              id="about-heading"
+              className="font-display text-2xl sm:text-[32px] font-medium leading-[1.32] tracking-[-0.025em] text-white"
+            >
               {settings.aboutHeadline}{' '}
               <motion.span
                 whileHover={isDesktopMotion ? { rotate: -4, scale: 1.08 } : undefined}
@@ -125,27 +128,33 @@ export function AboutSection({
             </p>
 
             <div className="mt-8 border-t border-white/[0.08] pt-7 flex flex-wrap items-center gap-6">
-              <motion.button
-                type="button"
+              <motion.a
+                href="/contact"
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.98 }}
-                onClick={onOpenContact}
-                className="inline-flex items-center gap-2.5 rounded-full bg-[#7DE917] py-2 pl-6 pr-2 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_30px_rgba(125,233,23,0.28)] transition-colors hover:bg-[#93F334] cursor-pointer"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onOpenContact();
+                }}
+                className="inline-flex items-center gap-2.5 rounded-full bg-[#7DE917] py-2 pl-6 pr-2 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_30px_rgba(125,233,23,0.28)] transition-colors hover:bg-[#93F334]"
               >
                 <span>Let&apos;s talk</span>
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] text-[#7DE917]">
                   <ArrowUpRight className="h-4 w-4" />
                 </span>
-              </motion.button>
+              </motion.a>
 
-              <button
-                type="button"
-                onClick={onOpenAboutModal}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-white transition-colors hover:text-[#7DE917] cursor-pointer"
+              <a
+                href="/about"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onOpenAboutModal();
+                }}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-white transition-colors hover:text-[#7DE917]"
               >
                 <ArrowUpRight className="h-4 w-4 text-[#7DE917]" />
                 <span>More about me</span>
-              </button>
+              </a>
             </div>
           </motion.div>
         </div>

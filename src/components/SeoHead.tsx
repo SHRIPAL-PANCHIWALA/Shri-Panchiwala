@@ -3,10 +3,12 @@ import {
   BlogPost,
   CONTACT_FAQ_ITEMS,
   CORE_SERVICES,
+  FaqItem,
   ProjectItem,
   safeExternalUrl,
 } from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
+import { toOptimizedAssetSrc } from './ResponsiveImage';
 
 export type ActiveRoutePage =
   | 'home'
@@ -17,11 +19,14 @@ export type ActiveRoutePage =
   | 'work-detail'
   | 'blog'
   | 'blog-detail'
+  | 'privacy'
+  | 'terms'
   | 'admin';
 
 interface SeoHeadProps {
   activePage: ActiveRoutePage;
   settings: SiteSettingsRecord;
+  faqs?: FaqItem[];
   detailProject?: ProjectItem;
   detailPost?: BlogPost;
 }
@@ -36,7 +41,7 @@ function setMetaTag(attr: 'name' | 'property', key: string, value: string) {
   el.setAttribute('content', value);
 }
 
-function setLinkTag(rel: string, href: string, hreflang?: string) {
+function setLinkTag(rel: string, href: string, hreflang?: string, type?: string) {
   const selector = hreflang
     ? `link[rel="${rel}"][hreflang="${hreflang}"]`
     : `link[rel="${rel}"]:not([hreflang])`;
@@ -47,12 +52,14 @@ function setLinkTag(rel: string, href: string, hreflang?: string) {
     if (hreflang) link.setAttribute('hreflang', hreflang);
     document.head.appendChild(link);
   }
+  if (type) link.setAttribute('type', type);
   link.setAttribute('href', href);
 }
 
 export function SeoHead({
   activePage,
   settings,
+  faqs = CONTACT_FAQ_ITEMS,
   detailProject,
   detailPost,
 }: SeoHeadProps) {
@@ -71,6 +78,8 @@ export function SeoHead({
         ? `/blog/${encodeURIComponent(detailPost.id)}`
         : '/blog',
       contact: '/contact',
+      privacy: '/privacy',
+      terms: '/terms',
       admin: '/admin',
     };
 
@@ -83,7 +92,7 @@ export function SeoHead({
     let ogType = 'website';
 
     if (activePage === 'about') {
-      title = `About ${settings.fullName} — Biography, UX Research & Product Design`;
+      title = `About ${settings.fullName} — UX Research & Product Design`;
       description = `Learn about ${settings.fullName} (${settings.brandName}), Product Designer, UX/UI Designer & UX Researcher in ${settings.location}.`;
       ogType = 'profile';
     } else if (activePage === 'work') {
@@ -93,8 +102,8 @@ export function SeoHead({
       title = `${detailProject.title} Case Study — ${settings.fullName} Portfolio`;
       description = detailProject.summary;
     } else if (activePage === 'services') {
-      title = `Product Design, UX/UI, Brand & No-Code Services — ${settings.fullName}`;
-      description = `Explore Product Design, UX/UI Design, Graphic & Brand Design, and No-Code Framer Development services by ${settings.fullName} in ${settings.location}.`;
+      title = `Product Design, UX/UI & Brand Services — ${settings.fullName}`;
+      description = `Explore Product Design, UX/UI Design, Brand Design, and No-Code Framer Development services by ${settings.fullName} in ${settings.location}.`;
     } else if (activePage === 'blog') {
       title = `Blog & Design Insights — ${settings.fullName} | ${settings.brandName}`;
       description = `Practical essays on Product Design, UI/UX workflows, design systems, and Framer builds by ${settings.fullName}.`;
@@ -103,8 +112,14 @@ export function SeoHead({
       description = detailPost.excerpt;
       ogType = 'article';
     } else if (activePage === 'contact') {
-      title = `Contact ${settings.fullName} — Start a Product Design or Framer Project`;
-      description = `Get in touch with ${settings.fullName} in ${settings.location} (${settings.email}) for Product Design, UX/UI Design, Brand Design, or No-Code Development.`;
+      title = `Contact ${settings.fullName} — Start a Product Design Project`;
+      description = `Get in touch with ${settings.fullName} in ${settings.location} (${settings.email}) for Product Design, UX/UI Design, Brand Design, or Framer sites.`;
+    } else if (activePage === 'privacy') {
+      title = `Privacy Policy — ${settings.fullName} | ${settings.brandName}`;
+      description = `Privacy policy and enquiry data handling guidelines for ${settings.fullName} (${settings.brandName}).`;
+    } else if (activePage === 'terms') {
+      title = `Terms of Service — ${settings.fullName} | ${settings.brandName}`;
+      description = `Terms of use and design collaboration guidelines for ${settings.fullName} (${settings.brandName}).`;
     } else if (activePage === 'admin') {
       title = `Private Workspace — ${settings.brandName}`;
       description = 'Private owner workspace.';
@@ -115,10 +130,11 @@ export function SeoHead({
       activePage === 'work-detail' && detailProject
         ? detailProject.coverImage?.trim() || detailProject.caseStudyImages?.[0]?.url
         : undefined;
-    const shareImagePath =
+    const rawShareImagePath =
       activePage === 'blog-detail' && detailPost
         ? detailPost.image
-        : customProjectImage || '/src/assets/images/john_carter_portrait_1796313607221.jpg';
+        : customProjectImage || '/assets/aistudio/shripal_portrait-960w.webp';
+    const shareImagePath = toOptimizedAssetSrc(rawShareImagePath);
     const shareImageUrl = shareImagePath.startsWith('http')
       ? shareImagePath
       : `${origin}${shareImagePath}`;
@@ -127,6 +143,9 @@ export function SeoHead({
     setMetaTag('name', 'description', description);
     setMetaTag('name', 'keywords', settings.seoKeywords);
     setMetaTag('name', 'author', settings.fullName);
+    setMetaTag('name', 'last-modified', '2026-12-12');
+    setMetaTag('property', 'article:published_time', '2024-06-18T00:00:00Z');
+    setMetaTag('property', 'article:modified_time', '2026-12-12T00:00:00Z');
     setMetaTag('name', 'robots', robots);
     setMetaTag('name', 'googlebot', robots);
     setMetaTag(
@@ -163,6 +182,7 @@ export function SeoHead({
     setLinkTag('canonical', canonicalUrl);
     setLinkTag('alternate', canonicalUrl, 'en');
     setLinkTag('alternate', canonicalUrl, 'x-default');
+    setLinkTag('sitemap', `${origin}/sitemap.xml`, undefined, 'application/xml');
 
     const verifiedSameAs = Array.from(
       new Set([
@@ -181,14 +201,17 @@ export function SeoHead({
       ])
     );
 
-    // Structured JSON-LD Schema.org graph tailored for Search, GEO, and AEO
+    const portraitUrl = `${origin}/assets/aistudio/shripal_portrait-960w.webp`;
+
+    // Structured JSON-LD Schema.org graph tailored for Search, GEO, AEO & Voice
     const personEntity = {
       '@type': 'Person',
       '@id': `${origin}/#person`,
       name: settings.fullName,
       alternateName: [settings.brandName, `${settings.fullName} - Product Designer`],
       jobTitle: 'Product Designer, UX/UI Designer & UX Researcher',
-      url: origin,
+      url: `${origin}/`,
+      image: portraitUrl,
       email: `mailto:${settings.email}`,
       address: {
         '@type': 'PostalAddress',
@@ -215,8 +238,14 @@ export function SeoHead({
       '@id': `${origin}/#website`,
       name: `${settings.fullName} Official Portfolio`,
       alternateName: settings.brandName,
-      url: origin,
+      description: settings.seoDescription,
+      url: `${origin}/`,
       publisher: { '@id': `${origin}/#person` },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${origin}/work?q={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
     };
 
     const breadcrumbItems: Array<{ name: string; item: string }> = [
@@ -244,6 +273,10 @@ export function SeoHead({
       });
     } else if (activePage === 'contact') {
       breadcrumbItems.push({ name: 'Contact', item: `${origin}/contact` });
+    } else if (activePage === 'privacy') {
+      breadcrumbItems.push({ name: 'Privacy', item: `${origin}/privacy` });
+    } else if (activePage === 'terms') {
+      breadcrumbItems.push({ name: 'Terms', item: `${origin}/terms` });
     }
 
     const graph: Record<string, unknown>[] = [
@@ -266,6 +299,13 @@ export function SeoHead({
         mainEntity: { '@id': `${origin}/#person` },
         url: canonicalUrl,
         name: title,
+        description,
+        dateCreated: '2024-06-18',
+        dateModified: '2026-12-12',
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['h1', '.speakable-summary', '#faq h3', '#faq p'],
+        },
       });
     }
 
@@ -294,14 +334,16 @@ export function SeoHead({
     }
 
     if (activePage === 'work-detail' && detailProject) {
-      const workImage =
+      const workImageRaw =
         detailProject.coverImage?.trim() || detailProject.caseStudyImages?.[0]?.url;
+      const workImage = workImageRaw ? toOptimizedAssetSrc(workImageRaw) : undefined;
       graph.push({
         '@type': 'CreativeWork',
         name: detailProject.title,
         headline: detailProject.tagline,
         description: detailProject.summary,
         genre: detailProject.category,
+        datePublished: '2025-10-01',
         ...(workImage
           ? {
               image: workImage.startsWith('http')
@@ -315,24 +357,25 @@ export function SeoHead({
     }
 
     if (activePage === 'blog-detail' && detailPost) {
+      const postImage = toOptimizedAssetSrc(detailPost.image);
       graph.push({
         '@type': 'Article',
         headline: detailPost.title,
         description: detailPost.excerpt,
-        image: detailPost.image.startsWith('http')
-          ? detailPost.image
-          : `${origin}${detailPost.image}`,
+        image: postImage.startsWith('http') ? postImage : `${origin}${postImage}`,
         datePublished: detailPost.date,
+        dateModified: '2026-12-12',
         author: { '@id': `${origin}/#person` },
         publisher: { '@id': `${origin}/#person` },
         mainEntityOfPage: canonicalUrl,
       });
     }
 
-    if (activePage === 'contact') {
+    if (activePage === 'home' || activePage === 'contact') {
+      const activeFaqs = faqs.length > 0 ? faqs : CONTACT_FAQ_ITEMS;
       graph.push({
         '@type': 'FAQPage',
-        mainEntity: CONTACT_FAQ_ITEMS.map((faq) => ({
+        mainEntity: activeFaqs.map((faq) => ({
           '@type': 'Question',
           name: faq.question,
           acceptedAnswer: {
@@ -354,7 +397,7 @@ export function SeoHead({
       '@context': 'https://schema.org',
       '@graph': graph,
     });
-  }, [activePage, settings, detailProject, detailPost]);
+  }, [activePage, settings, faqs, detailProject, detailPost]);
 
   // Inject GA4 or GTM only if configured with strictly validated public IDs
   useEffect(() => {

@@ -130,6 +130,8 @@ function parseLocationRoute(
   const cleanPath = pathname.replace(/\/+$/, '') || '/';
 
   if (cleanPath === '/admin') return { page: 'admin' };
+  if (cleanPath === '/privacy') return { page: 'privacy' };
+  if (cleanPath === '/terms') return { page: 'terms' };
   if (cleanPath === '/contact') return { page: 'contact' };
   if (cleanPath === '/services') return { page: 'services' };
   if (cleanPath === '/about') return { page: 'about' };
@@ -146,6 +148,8 @@ function parseLocationRoute(
 
   // Backward-compatible fallback for legacy #hash links
   if (hash === '#admin') return { page: 'admin' };
+  if (hash === '#privacy') return { page: 'privacy' };
+  if (hash === '#terms') return { page: 'terms' };
   if (hash === '#contact') return { page: 'contact' };
   if (hash === '#services') return { page: 'services' };
   if (hash === '#about') return { page: 'about' };
@@ -387,6 +391,18 @@ export default function App() {
     resetPageScroll();
   };
 
+  const handleOpenPrivacyPage = () => {
+    setActivePage('privacy');
+    pushCleanRoute('/privacy');
+    resetPageScroll();
+  };
+
+  const handleOpenTermsPage = () => {
+    setActivePage('terms');
+    pushCleanRoute('/terms');
+    resetPageScroll();
+  };
+
   const routeViewKey =
     activePage === 'work-detail'
       ? `work-detail-${detailProject.id}`
@@ -397,9 +413,17 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#0B0C0F] text-white">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:bg-[#7DE917] focus:px-5 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-[#0B0C0F] focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
+
         <SeoHead
           activePage={activePage}
           settings={siteSettings}
+          faqs={siteContent.faqs}
           detailProject={detailProject}
           detailPost={detailPost}
         />
@@ -419,7 +443,7 @@ export default function App() {
           onNavigate={handleNavigate}
         />
 
-        <main className="min-h-[75vh]">
+        <main id="main-content" tabIndex={-1} className="min-h-[75vh] outline-none">
           <motion.div
             key={routeViewKey}
             initial={{ opacity: 0.92 }}
@@ -432,6 +456,9 @@ export default function App() {
                     settings={siteSettings}
                     siteContent={siteContent}
                     onSelectShowcase={(item) => setSelectedShowcase(item)}
+                    onOpenWork={handleOpenWorkPage}
+                    onOpenContact={() => handleOpenContact()}
+                    onNavigate={handleNavigate}
                   />
 
                   {siteContent.sectionVisibility.about && (
@@ -521,6 +548,65 @@ export default function App() {
                         onOpenContact={(service) => handleOpenContact(service)}
                         onNavigateHome={() => handleNavigate('top')}
                       />
+                    ) : activePage === 'privacy' || activePage === 'terms' ? (
+                      <section className="mx-auto max-w-[820px] px-5 sm:px-8 pt-12 pb-24">
+                        <div className="rounded-[28px] border border-white/[0.08] bg-[#14161B] p-8 sm:p-11">
+                          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7DE917]">
+                            {activePage === 'privacy' ? 'Privacy Policy' : 'Terms of Service'}
+                          </p>
+                          <h1 className="mt-3 font-display text-3xl sm:text-4xl font-medium text-white">
+                            {activePage === 'privacy'
+                              ? 'Privacy Policy & Data Protection'
+                              : 'Terms of Service & Portfolio Guidelines'}
+                          </h1>
+                          <p className="mt-4 text-sm text-white/55">
+                            Last updated: <time dateTime="2026-12-12">December 12, 2026</time>
+                          </p>
+                          <div className="mt-6 space-y-4 text-[15px] leading-[1.7] text-[#9CA2AF]">
+                            {activePage === 'privacy' ? (
+                              <>
+                                <p>
+                                  This portfolio operated by {siteSettings.fullName} ({siteSettings.brandName}) collects only the information you voluntarily submit through the project enquiry or newsletter forms, such as your name, email address, and project brief.
+                                </p>
+                                <p>
+                                  Submitted details are used solely to respond to design collaboration requests and are never sold or shared with third-party data brokers. To request updates or deletion of your enquiry data, email {siteSettings.email}.
+                                </p>
+                              </>
+                            ) : (
+                              <>
+                                <p>
+                                  All product design case studies, interface concepts, and written essays on this website are the intellectual property of {siteSettings.fullName} ({siteSettings.brandName}) unless noted otherwise for client engagements.
+                                </p>
+                                <p>
+                                  Project timelines, deliverables, and ownership terms for Product Design, UX/UI Design, Brand Design, and Framer builds are agreed in writing prior to sprint kickoff.
+                                </p>
+                              </>
+                            )}
+                          </div>
+                          <div className="mt-8 flex flex-wrap gap-4">
+                            <a
+                              href="/"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                handleNavigate('top');
+                              }}
+                              className="inline-flex items-center justify-center rounded-full bg-[#7DE917] px-6 py-2.5 text-sm font-semibold text-[#0B0C0F] hover:bg-[#93F334]"
+                            >
+                              Back to portfolio
+                            </a>
+                            <a
+                              href="/contact"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                handleOpenContact();
+                              }}
+                              className="inline-flex items-center justify-center rounded-full border border-white/[0.14] px-6 py-2.5 text-sm font-medium text-white hover:border-[#7DE917]"
+                            >
+                              Contact {siteSettings.fullName}
+                            </a>
+                          </div>
+                        </div>
+                      </section>
                     ) : activePage === 'blog' ? (
                       <BlogPage
                         posts={livePosts}
@@ -553,6 +639,8 @@ export default function App() {
         onOpenServices={handleOpenServicesPage}
         onOpenAbout={handleOpenAboutPage}
         onOpenBlog={handleOpenBlogPage}
+        onOpenPrivacy={handleOpenPrivacyPage}
+        onOpenTerms={handleOpenTermsPage}
         onOpenAdmin={handleOpenAdminPage}
       />
 

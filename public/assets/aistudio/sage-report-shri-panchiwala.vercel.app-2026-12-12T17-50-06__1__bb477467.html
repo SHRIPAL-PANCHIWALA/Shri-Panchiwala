@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAGE Report - https://shri-panchiwala.vercel.app/</title>
+  <style>
+    :root {
+      --bg-primary: #0c0c0e;
+      --bg-secondary: #141416;
+      --bg-tertiary: #1c1c1f;
+      --text-primary: #e8e4dc;
+      --text-secondary: #a09a8e;
+      --text-muted: #605b52;
+      --accent-purple: #c9a55a;
+      --accent-green: #6b9e7a;
+      --status-pass: #6b9e7a;
+      --status-warn: #c9a55a;
+      --status-fail: #b85450;
+      --status-info: #6a8fa8;
+      --border-color: #28282c;
+      --font-serif: Georgia, 'Times New Roman', serif;
+      --font-mono: 'SF Mono', 'Cascadia Code', Consolas, monospace;
+      --font-sans: -apple-system, 'Segoe UI', system-ui, sans-serif;
+    }
+    [data-theme="light"] {
+      --bg-primary: #f5f2eb;
+      --bg-secondary: #ede9e1;
+      --bg-tertiary: #e5e1d9;
+      --text-primary: #1a1a1e;
+      --text-secondary: #5a5750;
+      --text-muted: #908b82;
+      --accent-purple: #8b6b2e;
+      --accent-green: #2d6b42;
+      --status-pass: #2d6b42;
+      --status-warn: #8b6b2e;
+      --status-fail: #9e3a36;
+      --status-info: #2d5a7e;
+      --border-color: #d4d0c8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.5;
+      padding: 24px;
+      max-width: 800px;
+      margin: 0 auto;
+      border-top: 2px solid var(--accent-purple);
+    }
+    @media (min-width: 1200px) {
+      body { max-width: 1400px; }
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+      position: relative;
+    }
+    .header h1 {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 400;
+      font-style: italic;
+      color: var(--accent-purple);
+    }
+    .header .meta {
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      font-size: 11px;
+      margin-top: 8px;
+      letter-spacing: 0.5px;
+    }
+    .header .url {
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      font-size: 12px;
+      word-break: break-all;
+      margin-top: 4px;
+    }
+    .theme-toggle {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--border-color);
+      border-radius: 2px;
+      background: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .theme-toggle:hover {
+      border-color: var(--accent-purple);
+      color: var(--accent-purple);
+    }
+    .theme-toggle svg { width: 16px; height: 16px; }
+    .theme-toggle .icon-sun { display: none; }
+    .theme-toggle .icon-moon { display: none; }
+    [data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+    [data-theme="light"] .theme-toggle .icon-moon { display: block; }
+    .score-section {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      border: 1px solid var(--border-color);
+      border-radius: 2px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .score-ring {
+      position: relative;
+      width: 90px;
+      height: 90px;
+      flex-shrink: 0;
+    }
+    .score-ring svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .score-ring-bg {
+      fill: none;
+      stroke: var(--border-color);
+      stroke-width: 4;
+    }
+    .score-ring-fill {
+      fill: none;
+      stroke-width: 4;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.5s ease;
+    }
+    .score-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -1px;
+    }
+    .score-meta { flex: 1; }
+    .score-grade {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .score-summary {
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+    .main-content {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    @media (min-width: 1200px) {
+      .main-content {
+        flex-direction: row;
+        align-items: flex-start;
+      }
+      .main-content > .categories { flex: 1; min-width: 0; }
+      .main-content > .recommendations {
+        flex: 1; min-width: 0; margin-top: 0;
+        position: sticky; top: 24px;
+        max-height: calc(100vh - 48px); overflow-y: auto;
+      }
+    }
+    .categories { display: flex; flex-direction: column; gap: 0; }
+    .category {
+      border-bottom: 1px solid var(--border-color);
+      overflow: hidden;
+    }
+    .category:last-child { border-bottom: none; }
+    .category-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0 12px 10px;
+      cursor: pointer;
+      user-select: none;
+      border-left: 3px solid transparent;
+      transition: border-color 0.15s;
+    }
+    .category-header:hover { border-left-color: var(--accent-purple); }
+    .category-icon { font-size: 15px; opacity: 0.75; }
+    .category-name {
+      font-weight: 500;
+      font-size: 13px;
+      flex: 1;
+    }
+    .category-score {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      min-width: 28px;
+      text-align: right;
+      letter-spacing: -0.5px;
+    }
+    .category-bar {
+      width: 48px;
+      height: 3px;
+      background: var(--border-color);
+      border-radius: 0;
+      overflow: hidden;
+    }
+    .category-bar-fill {
+      height: 100%;
+      border-radius: 0;
+      transition: width 0.3s ease;
+    }
+    .category-chevron {
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      font-size: 12px;
+      transition: transform 0.15s;
+    }
+    .category.open .category-chevron { transform: rotate(90deg); }
+    .category-details {
+      display: none;
+      padding: 0 0 12px 12px;
+    }
+    .category.open .category-details { display: block; }
+    .check-item {
+      display: flex;
+      gap: 10px;
+      padding: 8px 0 8px 10px;
+      border-left: 3px solid var(--border-color);
+    }
+    .check-item:has(.check-status.pass) { border-left-color: var(--status-pass); }
+    .check-item:has(.check-status.warn) { border-left-color: var(--status-warn); }
+    .check-item:has(.check-status.fail) { border-left-color: var(--status-fail); }
+    .check-item:has(.check-status.info) { border-left-color: var(--status-info); }
+    .check-status {
+      width: 0; height: 0; overflow: hidden;
+      position: absolute; padding: 0; margin: 0; border: none;
+    }
+    .check-content { flex: 1; min-width: 0; }
+    .check-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    .check-detail {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .check-found {
+      margin-top: 4px;
+      padding-left: 0;
+      list-style: none;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .check-found li { margin: 1px 0; padding-left: 10px; position: relative; }
+    .check-found li::before { content: '\00b7'; position: absolute; left: 0; }
+    .footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+      text-align: center;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .footer a { color: var(--accent-purple); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+    .recommendations {
+      margin-top: 24px;
+      border: 1px solid var(--border-color);
+      border-radius: 2px;
+      padding: 20px;
+    }
+    .recommendations-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+    .recommendations h2 {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 400;
+      font-style: italic;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+    .copy-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: none;
+      border: 1px solid var(--border-color);
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .copy-btn:hover {
+      border-color: var(--accent-purple);
+      color: var(--accent-purple);
+    }
+    .copy-btn.copied {
+      border-color: var(--status-pass);
+      color: var(--status-pass);
+    }
+    .recommendations.success {
+      text-align: center;
+      color: var(--status-pass);
+    }
+    .recommendations.success p { color: var(--text-secondary); }
+    .recommendations-summary {
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      font-size: 11px;
+      margin-bottom: 16px;
+    }
+    .recommendations-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .recommendations-table th,
+    .recommendations-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .recommendations-table th {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .recommendations-table tr.fail { background: rgba(184, 84, 80, 0.05); }
+    .recommendations-table tr.warn { background: rgba(201, 165, 90, 0.03); }
+    .recommendations-table tr.low { background: rgba(148, 163, 184, 0.03); }
+    .priority-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .priority-badge.fail { border: 1px solid var(--status-fail); color: var(--status-fail); }
+    .priority-badge.warn { border: 1px solid var(--status-warn); color: var(--status-warn); }
+    .priority-badge.low { border: 1px solid var(--text-muted); color: var(--text-muted); }
+    .recommendations-table a,
+    .check-content a {
+      color: var(--accent-purple);
+      text-decoration: none;
+    }
+    .recommendations-table a:hover,
+    .check-content a:hover { text-decoration: underline; }
+    .ai-view-export {
+      border: 1px solid var(--border-color);
+      border-radius: 2px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .ai-view-export-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .ai-view-export h2,
+    .ai-view-export h3 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-style: italic;
+    }
+    .ai-view-export h2 { font-size: 20px; color: var(--accent-purple); }
+    .ai-view-export h3 { font-size: 15px; margin-bottom: 8px; }
+    .ai-view-export p,
+    .ai-view-export blockquote,
+    .ai-view-empty {
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+    .ai-view-export blockquote {
+      margin-top: 8px;
+      padding-left: 10px;
+      border-left: 2px solid var(--border-color);
+      color: var(--text-muted);
+    }
+    .ai-view-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .ai-view-box {
+      border-left: 3px solid var(--border-color);
+      background: var(--bg-secondary);
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .ai-view-signal {
+      border-left: 3px solid var(--status-pass);
+      padding: 7px 0 7px 10px;
+      font-size: 12px;
+    }
+    .ai-view-signal.warn { border-left-color: var(--status-warn); }
+    .ai-view-signal.missing { border-left-color: var(--status-fail); }
+    .ai-view-signal strong,
+    .ai-view-signal span,
+    .ai-view-signal em { display: block; }
+    .ai-view-signal span,
+    .ai-view-breakdown-row small,
+    .ai-view-facts dd { color: var(--text-secondary); }
+    .ai-view-signal em {
+      color: var(--text-muted);
+      font-style: normal;
+      margin-top: 2px;
+    }
+    .ai-view-breakdown-row {
+      display: grid;
+      grid-template-columns: 1fr 44px;
+      gap: 4px 10px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 12px;
+    }
+    .ai-view-breakdown-row small { grid-column: 1 / -1; }
+    .ai-view-facts {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 5px 10px;
+      font-size: 12px;
+    }
+    .ai-view-facts dt {
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+    .ai-view-facts dd {
+      min-width: 0;
+      word-break: break-word;
+    }
+    @media print {
+      :root {
+        --bg-primary: #ffffff;
+        --bg-secondary: #ffffff;
+        --bg-tertiary: #f5f5f5;
+        --text-primary: #1a1a1a;
+        --text-secondary: #4a4a4a;
+        --text-muted: #6a6a6a;
+        --border-color: #e0e0e0;
+      }
+      body { background: white; color: #1a1a1a; border-top: none; }
+      .category-details { display: block !important; }
+      .category-header { cursor: default; }
+      .category-header:hover { border-left-color: transparent; }
+      .theme-toggle { display: none; }
+      .copy-btn { display: none; }
+      .ai-view-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark mode">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"/>
+        <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+    <h1><em>SAGE</em> SEO/AEO/GEO Report</h1>
+    <div class="url">https://shri-panchiwala.vercel.app/</div>
+    <div class="meta">Generated 12/12/2026, 12:50:06</div>
+  </div>
+
+  <div class="score-section">
+    <div class="score-ring">
+      <svg viewBox="0 0 80 80">
+        <circle class="score-ring-bg" cx="40" cy="40" r="34"/>
+        <circle class="score-ring-fill" cx="40" cy="40" r="34"
+          style="stroke: #7d5a2e"
+          stroke-dasharray="213.62830044410595"
+          stroke-dashoffset="93.9964521954066"/>
+      </svg>
+      <div class="score-text" style="color: #7d5a2e">56</div>
+    </div>
+    <div class="score-meta">
+      <div class="score-grade" style="color: #7d5a2e">Grade: D</div>
+      <div class="score-summary">Significant SEO issues found.</div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    
+    <div class="keyword-section">
+      <h2>🔑 Keyword Density (1-Word)</h2>
+      <table class="recommendations-table">
+        <thead><tr><th>Keyword</th><th>Count</th><th>Density</th></tr></thead>
+        <tbody><tr><td>invstor</td><td>3</td><td>4%</td></tr><tr><td>firm</td><td>2</td><td>2.67%</td></tr><tr><td>backing</td><td>2</td><td>2.67%</td></tr><tr><td>founders</td><td>2</td><td>2.67%</td></tr><tr><td>investment</td><td>2</td><td>2.67%</td></tr><tr><td>pitch</td><td>2</td><td>2.67%</td></tr><tr><td>startup</td><td>2</td><td>2.67%</td></tr><tr><td>redesigned</td><td>1</td><td>1.33%</td></tr><tr><td>flagship</td><td>1</td><td>1.33%</td></tr><tr><td>digital</td><td>1</td><td>1.33%</td></tr></tbody>
+      </table>
+    </div>
+    
+    
+
+    <div class="categories">
+      
+    <section class="ai-view-export">
+      <div class="ai-view-export-header">
+        <div>
+          <h2>AI View</h2>
+          <p>Strong machine understanding</p>
+        </div>
+        <strong style="color: #2d6b42">100/100</strong>
+      </div>
+      <div class="ai-view-summary">
+        <h3>👋Product Designer from India</h3>
+        <p>Official portfolio of Shripal Panchiwala — Product Designer, UX/UI Designer, UX Researcher &amp; No-Code Framer Developer in Ahmedabad, India. View SaaS case studies, design systems, and enquire.</p>
+        <blockquote>Independent product designer and UX Research specialist crafting intuitive digital products, brand systems, and crisp Framer &amp; no-code flagships from Ahmedabad, India. Instant cross-chain swaps with human-readable previews.</blockquote>
+      </div>
+      <div class="ai-view-grid">
+        <div class="ai-view-box">
+          <h3>What AI Sees First</h3>
+          
+      <div class="ai-view-signal good">
+        <strong>Title</strong>
+        <span>Shripal Panchiwala — Product Designer, UX/UI &amp; Brand Design Portfolio</span>
+        
+      </div>
+    
+      <div class="ai-view-signal good">
+        <strong>Meta description</strong>
+        <span>Official portfolio of Shripal Panchiwala — Product Designer, UX/UI Designer, UX Researcher &amp; No-Code Framer Developer in Ahmedabad, India. View SaaS case studies, design systems, and enquire.</span>
+        
+      </div>
+    
+      <div class="ai-view-signal good">
+        <strong>H1</strong>
+        <span>👋Product Designer from India</span>
+        
+      </div>
+    
+      <div class="ai-view-signal good">
+        <strong>First useful text</strong>
+        <span>Independent product designer and UX Research specialist crafting intuitive digital products, brand systems, and crisp Framer &amp; no-code flagships from Ahmedabad, India. Instant cross-chain swaps with human-readable previews.</span>
+        
+      </div>
+    
+      <div class="ai-view-signal good">
+        <strong>Schema</strong>
+        <span>Person, WebSite, BreadcrumbList</span>
+        
+      </div>
+    
+      <div class="ai-view-signal good">
+        <strong>Top entities</strong>
+        <span>UX, UI, Q4, NPS, TODAY, FOCUS</span>
+        
+      </div>
+    
+        </div>
+        <div class="ai-view-box">
+          <h3>Missing Signals</h3>
+          <div class="ai-view-empty">No missing AI View signals found.</div>
+        </div>
+      </div>
+      <div class="ai-view-box">
+        <h3>Score Breakdown</h3>
+        
+          <div class="ai-view-breakdown-row">
+            <span>Identity</span>
+            <strong>100</strong>
+            <small>Title, description, canonical, and language signals.</small>
+          </div>
+        
+          <div class="ai-view-breakdown-row">
+            <span>Structure</span>
+            <strong>100</strong>
+            <small>H1, heading outline, and clear section hierarchy.</small>
+          </div>
+        
+          <div class="ai-view-breakdown-row">
+            <span>Schema</span>
+            <strong>100</strong>
+            <small>JSON-LD type coverage and useful schema fields.</small>
+          </div>
+        
+          <div class="ai-view-breakdown-row">
+            <span>Content clarity</span>
+            <strong>100</strong>
+            <small>Visible text, concise summary, and entity clarity.</small>
+          </div>
+        
+          <div class="ai-view-breakdown-row">
+            <span>Links, media &amp; crawl</span>
+            <strong>100</strong>
+            <small>Readable links, image labels, and robots directives.</small>
+          </div>
+        
+      </div>
+      <div class="ai-view-box">
+        <h3>Identity & Crawl Snapshot</h3>
+        <dl class="ai-view-facts">
+          <dt>Title</dt><dd>Shripal Panchiwala — Product Designer, UX/UI &amp; Brand Design Portfolio</dd>
+          <dt>Description</dt><dd>Official portfolio of Shripal Panchiwala — Product Designer, UX/UI Designer, UX Researcher &amp; No-Code Framer Developer in Ahmedabad, India. View SaaS case studies, design systems, and enquire.</dd>
+          <dt>Canonical</dt><dd>https://shri-panchiwala.vercel.app/</dd>
+          <dt>Language</dt><dd>en</dd>
+          <dt>Page type</dt><dd>homepage</dd>
+          <dt>Entities</dt><dd>UX, UI, Q4, NPS, TODAY, FOCUS, PM, AI, Q3, ROAS, Q2, USD</dd>
+          <dt>Words</dt><dd>776</dd>
+          <dt>Links</dt><dd>8 total, 0 generic</dd>
+          <dt>Media</dt><dd>5 images, 0 missing alt</dd>
+        </dl>
+      </div>
+    </section>
+  
+      
+      <div class="category" data-idx="0">
+        <div class="category-header" onclick="this.parentElement.classList.toggle('open')">
+          <span class="category-icon">🧬</span>
+          <span class="category-name">Structured Data &amp; Schema</span>
+          <span class="category-score" style="color: #2d6b42">82</span>
+          <div class="category-bar">
+            <div class="category-bar-fill" style="width: 82%; background: #2d6b42;"></div>
+          </div>
+          <span class="category-chevron">›</span>
+        </div>
+        <div class="category-details">
+          
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">JSON-LD blocks found: 2</div>
+            
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Schema types: Person, WebSite, BreadcrumbList, ProfilePage, ProfessionalService</div>
+            
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">GEO-critical schema types present (4)</div>
+            <div class="check-detail">Person, BreadcrumbList, WebSite, ProfilePage</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Schema structure validated</div>
+            <div class="check-detail">All detected types have required properties</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status warn">!</div>
+          <div class="check-content">
+            <div class="check-label">Schema completeness: 5 recommendation(s)</div>
+            <div class="check-detail">Several recommended properties are missing</div>
+            <ul class="check-found"><li>Person: consider adding url, image</li><li>WebSite: consider adding potentialAction, description</li><li>Person: consider adding image</li><li>WebSite: consider adding potentialAction, description</li><li>ProfilePage: consider adding description, dateCreated, dateModified</li></ul>
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Rich nested schema (depth: 4)</div>
+            <div class="check-detail">Nested entities improve LLM understanding of relationships</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">No Speakable schema</div>
+            <div class="check-detail">Consider adding speakable property for voice/LLM readiness</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">sameAs links found</div>
+            <div class="check-detail">Helps LLMs disambiguate entities</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">RDFa markup detected</div>
+            <div class="check-detail">JSON-LD is preferred for LLM consumption</div>
+            
+          </div>
+        </div>
+      
+        </div>
+      </div>
+    
+      <div class="category" data-idx="1">
+        <div class="category-header" onclick="this.parentElement.classList.toggle('open')">
+          <span class="category-icon">🏗️</span>
+          <span class="category-name">Semantic HTML</span>
+          <span class="category-score" style="color: #2d6b42">85</span>
+          <div class="category-bar">
+            <div class="category-bar-fill" style="width: 85%; background: #2d6b42;"></div>
+          </div>
+          <span class="category-chevron">›</span>
+        </div>
+        <div class="category-details">
+          
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Single H1 tag found</div>
+            <div class="check-detail">"👋Product Designer from India"</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Heading hierarchy is logical (17 headings)</div>
+            <div class="check-detail">No skipped levels detected</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Rich semantic HTML (5 tag types)</div>
+            <div class="check-detail">: 1, : 7, : 6, : 1, : 1</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Single  element found</div>
+            <div class="check-detail">Agents can identify primary content area</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">No  elements</div>
+            <div class="check-detail">Use  for publish/update dates</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status fail">✕</div>
+          <div class="check-content">
+            <div class="check-label">Text-to-HTML ratio: 5%</div>
+            <div class="check-detail">Very low - content may be JS-rendered or buried in markup</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Word count: 315</div>
+            <div class="check-detail">Sufficient content depth for LLM extraction</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">Reading level: complex (Flesch: 28)</div>
+            <div class="check-detail">Very complex text - may be appropriate for expert audience but harder for LLMs to summarize</div>
+            
+          </div>
+        </div>
+      
+        </div>
+      </div>
+    
+      <div class="category" data-idx="2">
+        <div class="category-header" onclick="this.parentElement.classList.toggle('open')">
+          <span class="category-icon">♿</span>
+          <span class="category-name">Accessibility for Agents</span>
+          <span class="category-score" style="color: #2d6b42">87</span>
+          <div class="category-bar">
+            <div class="category-bar-fill" style="width: 87%; background: #2d6b42;"></div>
+          </div>
+          <span class="category-chevron">›</span>
+        </div>
+        <div class="category-details">
+          
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Language declared: "en"</div>
+            <div class="check-detail">Agents know what language to expect</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status warn">!</div>
+          <div class="check-content">
+            <div class="check-label">No skip-to-content link</div>
+            <div class="check-detail">Add a skip link at the top of the page for accessibility and agent navigation</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">All 5 images have alt attributes</div>
+            <div class="check-detail">5 descriptive, 0 decorative (empty alt)</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Implicit landmarks via semantic HTML</div>
+            <div class="check-detail">Semantic elements provide landmark equivalents</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">All links have descriptive text</div>
+            <div class="check-detail">Agents can understand link purpose from anchor text</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">No form inputs on page</div>
+            
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Interactive elements are keyboard-accessible</div>
+            <div class="check-detail">No tabindex="-1" on interactive elements, no non-focusable click handlers</div>
+            
+          </div>
+        </div>
+      
+        </div>
+      </div>
+    
+      <div class="category" data-idx="3">
+        <div class="category-header" onclick="this.parentElement.classList.toggle('open')">
+          <span class="category-icon">🔗</span>
+          <span class="category-name">Internal Linking</span>
+          <span class="category-score" style="color: #9e3a36">20</span>
+          <div class="category-bar">
+            <div class="category-bar-fill" style="width: 20%; background: #9e3a36;"></div>
+          </div>
+          <span class="category-chevron">›</span>
+        </div>
+        <div class="category-details">
+          
+        <div class="check-item">
+          <div class="check-status fail">✕</div>
+          <div class="check-content">
+            <div class="check-label">Only 0 internal link(s)</div>
+            <div class="check-detail">Very few internal links - agents may struggle to discover related content</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status fail">✕</div>
+          <div class="check-content">
+            <div class="check-label">No  element found</div>
+            <div class="check-detail">Wrap navigation in  for agent comprehension</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">No breadcrumb navigation detected</div>
+            <div class="check-detail">Add breadcrumbs for hierarchical context (great for LLM citations)</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">No in-page anchor links</div>
+            <div class="check-detail">A table of contents helps agents find specific sections</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">External links: 8</div>
+            <div class="check-detail">External links to authoritative sources build credibility</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status warn">!</div>
+          <div class="check-content">
+            <div class="check-label">0 internal link(s) with weak anchor text</div>
+            <div class="check-detail">Use descriptive anchor text for better agent comprehension</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status warn">!</div>
+          <div class="check-content">
+            <div class="check-label">Partial site connectivity</div>
+            <div class="check-detail">Nav links: no, Footer links: yes</div>
+            
+          </div>
+        </div>
+      
+        </div>
+      </div>
+    
+      <div class="category" data-idx="4">
+        <div class="category-header" onclick="this.parentElement.classList.toggle('open')">
+          <span class="category-icon">🔍</span>
+          <span class="category-name">Meta &amp; Discoverability</span>
+          <span class="category-score" style="color: #2d6b42">88</span>
+          <div class="category-bar">
+            <div class="category-bar-fill" style="width: 88%; background: #2d6b42;"></div>
+          </div>
+          <span class="category-chevron">›</span>
+        </div>
+        <div class="category-details">
+          
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Title tag: 69 chars</div>
+            <div class="check-detail">"Shripal Panchiwala — Product Designer, UX/UI &amp; Brand Design Portfolio"</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status warn">!</div>
+          <div class="check-content">
+            <div class="check-label">Meta description: 191 chars (too long)</div>
+            <div class="check-detail">Aim for 50-160 characters</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Canonical URL set</div>
+            <div class="check-detail">https://shri-panchiwala.vercel.app/</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Open Graph tags: 7</div>
+            <div class="check-detail">og:title, og:description, og:type, og:locale, og:site_name, og:image, og:url</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Twitter Card tags: 4</div>
+            
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">Hreflang tags: 2</div>
+            <div class="check-detail">Languages: en, x-default</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Viewport meta tag set</div>
+            
+            
+          </div>
+        </div>
+      
+        </div>
+      </div>
+    
+      <div class="category" data-idx="5">
+        <div class="category-header" onclick="this.parentElement.classList.toggle('open')">
+          <span class="category-icon">🤖</span>
+          <span class="category-name">Machine Readability</span>
+          <span class="category-score" style="color: #2d6b42">85</span>
+          <div class="category-bar">
+            <div class="category-bar-fill" style="width: 85%; background: #2d6b42;"></div>
+          </div>
+          <span class="category-chevron">›</span>
+        </div>
+        <div class="category-details">
+          
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Substantial content in DOM (4556 chars)</div>
+            <div class="check-detail">Content appears server-rendered or hydrated</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Robots meta: indexable</div>
+            <div class="check-detail">"index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">No AI bot restrictions in meta</div>
+            <div class="check-detail">No specific bot blocking detected in page HTML</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label"><a href="https://shri-panchiwala.vercel.app/robots.txt" target="_blank" rel="noopener">robots.txt</a> check skipped</div>
+            <div class="check-detail">Host permission not granted</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">X-Robots-Tag check skipped</div>
+            <div class="check-detail">Host permission not granted</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label"><a href="https://shri-panchiwala.vercel.app/llms.txt" target="_blank" rel="noopener">llms.txt</a> check skipped</div>
+            <div class="check-detail">Host permission not granted</div>
+            
+          </div>
+        </div>
+      
+        </div>
+      </div>
+    
+      <div class="category" data-idx="6">
+        <div class="category-header" onclick="this.parentElement.classList.toggle('open')">
+          <span class="category-icon">🏛️</span>
+          <span class="category-name">Entity &amp; Authority</span>
+          <span class="category-score" style="color: #7d5a2e">40</span>
+          <div class="category-bar">
+            <div class="category-bar-fill" style="width: 40%; background: #7d5a2e;"></div>
+          </div>
+          <span class="category-chevron">›</span>
+        </div>
+        <div class="category-details">
+          
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Author information found</div>
+            <div class="check-detail">Shripal Panchiwala - Sources: meta[name="author"], Person schema</div>
+            <ul class="check-found"><li>Shripal Panchiwala</li></ul>
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status warn">!</div>
+          <div class="check-content">
+            <div class="check-label">No publication date detected</div>
+            <div class="check-detail">LLMs prefer content with clear recency signals</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">No About/Contact page links detected</div>
+            <div class="check-detail">Link to organizational info for E-E-A-T</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">No privacy/terms links detected</div>
+            
+            
+          </div>
+        </div>
+      
+        </div>
+      </div>
+    
+      <div class="category" data-idx="7">
+        <div class="category-header" onclick="this.parentElement.classList.toggle('open')">
+          <span class="category-icon">💬</span>
+          <span class="category-name">Citability &amp; Answer-Readiness</span>
+          <span class="category-score" style="color: #9e3a36">21</span>
+          <div class="category-bar">
+            <div class="category-bar-fill" style="width: 21%; background: #9e3a36;"></div>
+          </div>
+          <span class="category-chevron">›</span>
+        </div>
+        <div class="category-details">
+          
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">No FAQ/Q&amp;A patterns detected</div>
+            <div class="check-detail">FAQ content is highly citable by LLMs - consider adding relevant Q&amp;As</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">No definition lists</div>
+            <div class="check-detail">Use  /  /  for term definitions - highly extractable</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">No data tables</div>
+            <div class="check-detail">Tables with headers are excellent for structured data extraction</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Content lists: 5</div>
+            <div class="check-detail">Lists are easy for LLMs to cite and restructure</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status warn">!</div>
+          <div class="check-content">
+            <div class="check-label">Lead paragraph is very short (26 chars)</div>
+            <div class="check-detail">Add a clear answer/summary as the first paragraph</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">No heading IDs for deep linking</div>
+            <div class="check-detail">Add id attributes to headings so agents can link to sections</div>
+            
+          </div>
+        </div>
+      
+        </div>
+      </div>
+    
+      <div class="category" data-idx="8">
+        <div class="category-header" onclick="this.parentElement.classList.toggle('open')">
+          <span class="category-icon">⚡</span>
+          <span class="category-name">Performance &amp; Crawlability</span>
+          <span class="category-score" style="color: #2d6b42">97</span>
+          <div class="category-bar">
+            <div class="category-bar-fill" style="width: 97%; background: #2d6b42;"></div>
+          </div>
+          <span class="category-chevron">›</span>
+        </div>
+        <div class="category-details">
+          
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">All images have width/height attributes</div>
+            <div class="check-detail">Prevents layout shift (CLS) during loading</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status warn">!</div>
+          <div class="check-content">
+            <div class="check-label">2 image(s) without loading="lazy"</div>
+            <div class="check-detail">Add loading="lazy" to below-the-fold images</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">All scripts use defer/async</div>
+            <div class="check-detail">Non-blocking script loading</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">Could not verify font-display in external stylesheets</div>
+            <div class="check-detail">Use font-display: swap in @font-face for faster text rendering</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">DOM size: 932 elements</div>
+            <div class="check-detail">Reasonable DOM size for fast parsing</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">All images are under 200KB</div>
+            <div class="check-detail">4 image(s) checked via Resource Timing</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Total image weight: 0.0MB</div>
+            <div class="check-detail">4 image(s) totaling under 1MB</div>
+            
+          </div>
+        </div>
+      
+        </div>
+      </div>
+    
+      <div class="category" data-idx="9">
+        <div class="category-header" onclick="this.parentElement.classList.toggle('open')">
+          <span class="category-icon">🔌</span>
+          <span class="category-name">Agent Interactivity (WebMCP)</span>
+          <span class="category-score" style="color: #9e3a36">18</span>
+          <div class="category-bar">
+            <div class="category-bar-fill" style="width: 18%; background: #9e3a36;"></div>
+          </div>
+          <span class="category-chevron">›</span>
+        </div>
+        <div class="category-details">
+          
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">No WebMCP declarative tools detected</div>
+            <div class="check-detail">Add toolname, tooldescription, and toolparamdescription attributes to forms to enable AI agent interaction</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">No WebMCP imperative API usage detected</div>
+            <div class="check-detail">Use navigator.modelContext.registerTool() for complex, multi-step tool workflows beyond simple form submissions</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">No WebMCP SDK/polyfill detected</div>
+            <div class="check-detail">Consider @mcp-b/global polyfill or @mcp-b/react-webmcp for early WebMCP adoption</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">No forms found on page</div>
+            <div class="check-detail">Forms with WebMCP attributes are the easiest way to expose actions to AI agents</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">No forms to check for dynamic IDs</div>
+            
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">Homepage: consider adding WebMCP tools</div>
+            <div class="check-detail">Recommended tools for this page type: siteSearch, navigateToSection</div>
+            
+          </div>
+        </div>
+      
+        </div>
+      </div>
+    
+      <div class="category" data-idx="10">
+        <div class="category-header" onclick="this.parentElement.classList.toggle('open')">
+          <span class="category-icon">🌐</span>
+          <span class="category-name">URL &amp; Technical SEO</span>
+          <span class="category-score" style="color: #8b6b2e">71</span>
+          <div class="category-bar">
+            <div class="category-bar-fill" style="width: 71%; background: #8b6b2e;"></div>
+          </div>
+          <span class="category-chevron">›</span>
+        </div>
+        <div class="category-details">
+          
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">URL slug is clean and well-structured</div>
+            <div class="check-detail">Path: /</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">URL depth is 0 (ideal: 1-3)</div>
+            
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">No URL query parameters</div>
+            <div class="check-detail">Clean URL without query strings</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Viewport meta tag with width=device-width</div>
+            
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status fail">✕</div>
+          <div class="check-content">
+            <div class="check-label">Only 0% of images use modern formats</div>
+            <div class="check-detail">0/7 images. Use WebP or AVIF for faster loading and better SEO</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">No  in HTML head</div>
+            <div class="check-detail">Consider adding a sitemap link for discoverability</div>
+            
+          </div>
+        </div>
+      
+        </div>
+      </div>
+    
+      <div class="category" data-idx="11">
+        <div class="category-header" onclick="this.parentElement.classList.toggle('open')">
+          <span class="category-icon">🎯</span>
+          <span class="category-name">Answer Targeting &amp; Snippets</span>
+          <span class="category-score" style="color: #9e3a36">0</span>
+          <div class="category-bar">
+            <div class="category-bar-fill" style="width: 0%; background: #9e3a36;"></div>
+          </div>
+          <span class="category-chevron">›</span>
+        </div>
+        <div class="category-details">
+          
+        <div class="check-item">
+          <div class="check-status fail">✕</div>
+          <div class="check-content">
+            <div class="check-label">Only 1 question-based heading(s)</div>
+            <div class="check-detail">Use question-format headings (What is...?, How to...?) to target answer boxes</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status fail">✕</div>
+          <div class="check-content">
+            <div class="check-label">Few question headings followed by ideal-length paragraphs</div>
+            <div class="check-detail">Follow question headings with 40-60 word paragraphs to target featured snippets</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status fail">✕</div>
+          <div class="check-content">
+            <div class="check-label">No direct definition patterns found</div>
+            <div class="check-detail">Start paragraphs with patterns like "X is a...", "X refers to..." for answer engines</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">No "how to" headings with ordered lists detected</div>
+            <div class="check-detail">Use  after "How to" headings to target step snippets</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">No comparison tables detected</div>
+            <div class="check-detail">Add tables with 3+ columns and rows for table featured snippets</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">No PAA-style Q&amp;A sequences detected</div>
+            <div class="check-detail">Group related questions with concise answers to target People Also Ask boxes</div>
+            
+          </div>
+        </div>
+      
+        </div>
+      </div>
+    
+      <div class="category" data-idx="12">
+        <div class="category-header" onclick="this.parentElement.classList.toggle('open')">
+          <span class="category-icon">🗣️</span>
+          <span class="category-name">Voice &amp; Conversational Readiness</span>
+          <span class="category-score" style="color: #9e3a36">20</span>
+          <div class="category-bar">
+            <div class="category-bar-fill" style="width: 20%; background: #9e3a36;"></div>
+          </div>
+          <span class="category-chevron">›</span>
+        </div>
+        <div class="category-details">
+          
+        <div class="check-item">
+          <div class="check-status fail">✕</div>
+          <div class="check-content">
+            <div class="check-label">No speakable schema property found</div>
+            <div class="check-detail">Add "speakable" to your JSON-LD to indicate voice-friendly content sections</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status fail">✕</div>
+          <div class="check-content">
+            <div class="check-label">Reading ease score: 35 (too complex for voice)</div>
+            <div class="check-detail">Avg sentence: 13 words. Simplify language for voice assistants</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status warn">!</div>
+          <div class="check-content">
+            <div class="check-label">35% of paragraphs are voice-friendly length</div>
+            <div class="check-detail">6/17. Aim for 20-50 word paragraphs for voice answers</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status fail">✕</div>
+          <div class="check-content">
+            <div class="check-label">No FAQPage schema detected</div>
+            <div class="check-detail">Add FAQPage schema to enable voice assistant FAQ answers</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status fail">✕</div>
+          <div class="check-content">
+            <div class="check-label">Avg word complexity: 1.9 syllables/word (complex)</div>
+            <div class="check-detail">Use shorter, simpler words for voice assistant readability</div>
+            
+          </div>
+        </div>
+      
+        </div>
+      </div>
+    
+      <div class="category" data-idx="13">
+        <div class="category-header" onclick="this.parentElement.classList.toggle('open')">
+          <span class="category-icon">🔀</span>
+          <span class="category-name">Redirect &amp; Protocol</span>
+          <span class="category-score" style="color: #2d6b42">100</span>
+          <div class="category-bar">
+            <div class="category-bar-fill" style="width: 100%; background: #2d6b42;"></div>
+          </div>
+          <span class="category-chevron">›</span>
+        </div>
+        <div class="category-details">
+          
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">No redirects detected</div>
+            <div class="check-detail">Page loaded without any redirects</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">No redirect latency</div>
+            <div class="check-detail">Zero redirect overhead</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Current URL matches canonical</div>
+            <div class="check-detail">No canonical mismatch after redirects</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status pass">✓</div>
+          <div class="check-content">
+            <div class="check-label">Page served over HTTPS</div>
+            <div class="check-detail">Secure connection confirmed</div>
+            
+          </div>
+        </div>
+      
+        </div>
+      </div>
+    
+      <div class="category" data-idx="14">
+        <div class="category-header" onclick="this.parentElement.classList.toggle('open')">
+          <span class="category-icon">🔑</span>
+          <span class="category-name">Keyword Density</span>
+          <span class="category-score" style="color: #9e3a36">13</span>
+          <div class="category-bar">
+            <div class="category-bar-fill" style="width: 13%; background: #9e3a36;"></div>
+          </div>
+          <span class="category-chevron">›</span>
+        </div>
+        <div class="category-details">
+          
+        <div class="check-item">
+          <div class="check-status info">i</div>
+          <div class="check-content">
+            <div class="check-label">Top keywords: invstor, firm, backing, founders, investment</div>
+            <div class="check-detail">"invstor" (3× / 4%), "firm" (2× / 2.67%), "backing" (2× / 2.67%), "founders" (2× / 2.67%), "investment" (2× / 2.67%)</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status fail">✕</div>
+          <div class="check-content">
+            <div class="check-label">No top keywords found in title</div>
+            <div class="check-detail">Title should contain primary keywords for SEO</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status fail">✕</div>
+          <div class="check-content">
+            <div class="check-label">No top keywords found in H1</div>
+            <div class="check-detail">H1 should contain primary keywords</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status fail">✕</div>
+          <div class="check-content">
+            <div class="check-label">No top keywords in meta description</div>
+            <div class="check-detail">Include primary keywords in your meta description</div>
+            
+          </div>
+        </div>
+      
+        <div class="check-item">
+          <div class="check-status warn">!</div>
+          <div class="check-content">
+            <div class="check-label">High keyword density: "invstor" at 4%</div>
+            <div class="check-detail">Keyword density above 3% may appear unnatural - consider diversifying</div>
+            
+          </div>
+        </div>
+      
+        </div>
+      </div>
+    
+    </div>
+
+    
+    <div class="recommendations">
+      <div class="recommendations-header">
+        <div>
+          <h2>Recommended Changes</h2>
+          <p class="recommendations-summary">14 critical issues, 10 warnings</p>
+        </div>
+        <button class="copy-btn" onclick="copyRecommendations(this)" data-text="[MEDIUM] Structured Data &amp; Schema: Schema completeness: 5 recommendation(s) - Several recommended properties are missing
+[HIGH] Semantic HTML: Text-to-HTML ratio: 5% - Very low - content may be JS-rendered or buried in markup
+[MEDIUM] Accessibility for Agents: No skip-to-content link - Add a skip link at the top of the page for accessibility and agent navigation
+[HIGH] Internal Linking: Only 0 internal link(s) - Very few internal links - agents may struggle to discover related content
+[HIGH] Internal Linking: No  element found - Wrap navigation in  for agent comprehension
+[MEDIUM] Internal Linking: 0 internal link(s) with weak anchor text - Use descriptive anchor text for better agent comprehension
+[MEDIUM] Internal Linking: Partial site connectivity - Nav links: no, Footer links: yes
+[MEDIUM] Meta &amp; Discoverability: Meta description: 191 chars (too long) - Aim for 50-160 characters
+[MEDIUM] Entity &amp; Authority: No publication date detected - LLMs prefer content with clear recency signals
+[MEDIUM] Citability &amp; Answer-Readiness: Lead paragraph is very short (26 chars) - Add a clear answer/summary as the first paragraph
+[LOW] Performance &amp; Crawlability: 2 image(s) without loading=&quot;lazy&quot; - Add loading=&quot;lazy&quot; to below-the-fold images
+[HIGH] URL &amp; Technical SEO: Only 0% of images use modern formats - 0/7 images. Use WebP or AVIF for faster loading and better SEO
+[HIGH] Answer Targeting &amp; Snippets: Only 1 question-based heading(s) - Use question-format headings (What is...?, How to...?) to target answer boxes
+[HIGH] Answer Targeting &amp; Snippets: Few question headings followed by ideal-length paragraphs - Follow question headings with 40-60 word paragraphs to target featured snippets
+[HIGH] Answer Targeting &amp; Snippets: No direct definition patterns found - Start paragraphs with patterns like &quot;X is a...&quot;, &quot;X refers to...&quot; for answer engines
+[HIGH] Voice &amp; Conversational Readiness: No speakable schema property found - Add &quot;speakable&quot; to your JSON-LD to indicate voice-friendly content sections
+[HIGH] Voice &amp; Conversational Readiness: Reading ease score: 35 (too complex for voice) - Avg sentence: 13 words. Simplify language for voice assistants
+[MEDIUM] Voice &amp; Conversational Readiness: 35% of paragraphs are voice-friendly length - 6/17. Aim for 20-50 word paragraphs for voice answers
+[HIGH] Voice &amp; Conversational Readiness: No FAQPage schema detected - Add FAQPage schema to enable voice assistant FAQ answers
+[HIGH] Voice &amp; Conversational Readiness: Avg word complexity: 1.9 syllables/word (complex) - Use shorter, simpler words for voice assistant readability
+[HIGH] Keyword Density: No top keywords found in title - Title should contain primary keywords for SEO
+[HIGH] Keyword Density: No top keywords found in H1 - H1 should contain primary keywords
+[HIGH] Keyword Density: No top keywords in meta description - Include primary keywords in your meta description
+[MEDIUM] Keyword Density: High keyword density: &quot;invstor&quot; at 4% - Keyword density above 3% may appear unnatural - consider diversifying">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          Copy
+        </button>
+      </div>
+      <table class="recommendations-table">
+        <thead>
+          <tr>
+            <th>Priority</th>
+            <th>Category</th>
+            <th>Issue</th>
+            <th>Recommendation</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+            <tr class="warn">
+              <td><span class="priority-badge warn">Medium</span></td>
+              <td>Structured Data &amp; Schema</td>
+              <td>Schema completeness: 5 recommendation(s)</td>
+              <td>Several recommended properties are missing</td>
+            </tr>
+          
+            <tr class="fail">
+              <td><span class="priority-badge fail">High</span></td>
+              <td>Semantic HTML</td>
+              <td>Text-to-HTML ratio: 5%</td>
+              <td>Very low - content may be JS-rendered or buried in markup</td>
+            </tr>
+          
+            <tr class="warn">
+              <td><span class="priority-badge warn">Medium</span></td>
+              <td>Accessibility for Agents</td>
+              <td>No skip-to-content link</td>
+              <td>Add a skip link at the top of the page for accessibility and agent navigation</td>
+            </tr>
+          
+            <tr class="fail">
+              <td><span class="priority-badge fail">High</span></td>
+              <td>Internal Linking</td>
+              <td>Only 0 internal link(s)</td>
+              <td>Very few internal links - agents may struggle to discover related content</td>
+            </tr>
+          
+            <tr class="fail">
+              <td><span class="priority-badge fail">High</span></td>
+              <td>Internal Linking</td>
+              <td>No  element found</td>
+              <td>Wrap navigation in  for agent comprehension</td>
+            </tr>
+          
+            <tr class="warn">
+              <td><span class="priority-badge warn">Medium</span></td>
+              <td>Internal Linking</td>
+              <td>0 internal link(s) with weak anchor text</td>
+              <td>Use descriptive anchor text for better agent comprehension</td>
+            </tr>
+          
+            <tr class="warn">
+              <td><span class="priority-badge warn">Medium</span></td>
+              <td>Internal Linking</td>
+              <td>Partial site connectivity</td>
+              <td>Nav links: no, Footer links: yes</td>
+            </tr>
+          
+            <tr class="warn">
+              <td><span class="priority-badge warn">Medium</span></td>
+              <td>Meta &amp; Discoverability</td>
+              <td>Meta description: 191 chars (too long)</td>
+              <td>Aim for 50-160 characters</td>
+            </tr>
+          
+            <tr class="warn">
+              <td><span class="priority-badge warn">Medium</span></td>
+              <td>Entity &amp; Authority</td>
+              <td>No publication date detected</td>
+              <td>LLMs prefer content with clear recency signals</td>
+            </tr>
+          
+            <tr class="warn">
+              <td><span class="priority-badge warn">Medium</span></td>
+              <td>Citability &amp; Answer-Readiness</td>
+              <td>Lead paragraph is very short (26 chars)</td>
+              <td>Add a clear answer/summary as the first paragraph</td>
+            </tr>
+          
+            <tr class="low">
+              <td><span class="priority-badge low">Low</span></td>
+              <td>Performance &amp; Crawlability</td>
+              <td>2 image(s) without loading="lazy"</td>
+              <td>Add loading="lazy" to below-the-fold images</td>
+            </tr>
+          
+            <tr class="fail">
+              <td><span class="priority-badge fail">High</span></td>
+              <td>URL &amp; Technical SEO</td>
+              <td>Only 0% of images use modern formats</td>
+              <td>0/7 images. Use WebP or AVIF for faster loading and better SEO</td>
+            </tr>
+          
+            <tr class="fail">
+              <td><span class="priority-badge fail">High</span></td>
+              <td>Answer Targeting &amp; Snippets</td>
+              <td>Only 1 question-based heading(s)</td>
+              <td>Use question-format headings (What is...?, How to...?) to target answer boxes</td>
+            </tr>
+          
+            <tr class="fail">
+              <td><span class="priority-badge fail">High</span></td>
+              <td>Answer Targeting &amp; Snippets</td>
+              <td>Few question headings followed by ideal-length paragraphs</td>
+              <td>Follow question headings with 40-60 word paragraphs to target featured snippets</td>
+            </tr>
+          
+            <tr class="fail">
+              <td><span class="priority-badge fail">High</span></td>
+              <td>Answer Targeting &amp; Snippets</td>
+              <td>No direct definition patterns found</td>
+              <td>Start paragraphs with patterns like "X is a...", "X refers to..." for answer engines</td>
+            </tr>
+          
+            <tr class="fail">
+              <td><span class="priority-badge fail">High</span></td>
+              <td>Voice &amp; Conversational Readiness</td>
+              <td>No speakable schema property found</td>
+              <td>Add "speakable" to your JSON-LD to indicate voice-friendly content sections</td>
+            </tr>
+          
+            <tr class="fail">
+              <td><span class="priority-badge fail">High</span></td>
+              <td>Voice &amp; Conversational Readiness</td>
+              <td>Reading ease score: 35 (too complex for voice)</td>
+              <td>Avg sentence: 13 words. Simplify language for voice assistants</td>
+            </tr>
+          
+            <tr class="warn">
+              <td><span class="priority-badge warn">Medium</span></td>
+              <td>Voice &amp; Conversational Readiness</td>
+              <td>35% of paragraphs are voice-friendly length</td>
+              <td>6/17. Aim for 20-50 word paragraphs for voice answers</td>
+            </tr>
+          
+            <tr class="fail">
+              <td><span class="priority-badge fail">High</span></td>
+              <td>Voice &amp; Conversational Readiness</td>
+              <td>No FAQPage schema detected</td>
+              <td>Add FAQPage schema to enable voice assistant FAQ answers</td>
+            </tr>
+          
+            <tr class="fail">
+              <td><span class="priority-badge fail">High</span></td>
+              <td>Voice &amp; Conversational Readiness</td>
+              <td>Avg word complexity: 1.9 syllables/word (complex)</td>
+              <td>Use shorter, simpler words for voice assistant readability</td>
+            </tr>
+          
+            <tr class="fail">
+              <td><span class="priority-badge fail">High</span></td>
+              <td>Keyword Density</td>
+              <td>No top keywords found in title</td>
+              <td>Title should contain primary keywords for SEO</td>
+            </tr>
+          
+            <tr class="fail">
+              <td><span class="priority-badge fail">High</span></td>
+              <td>Keyword Density</td>
+              <td>No top keywords found in H1</td>
+              <td>H1 should contain primary keywords</td>
+            </tr>
+          
+            <tr class="fail">
+              <td><span class="priority-badge fail">High</span></td>
+              <td>Keyword Density</td>
+              <td>No top keywords in meta description</td>
+              <td>Include primary keywords in your meta description</td>
+            </tr>
+          
+            <tr class="warn">
+              <td><span class="priority-badge warn">Medium</span></td>
+              <td>Keyword Density</td>
+              <td>High keyword density: "invstor" at 4%</td>
+              <td>Keyword density above 3% may appear unnatural - consider diversifying</td>
+            </tr>
+          
+        </tbody>
+      </table>
+    </div>
+    
+  </div>
+
+  <div class="footer">
+    Generated by SAGE - SEO, AEO & GEO Engine
+  </div>
+  <script>
+    function copyRecommendations(btn) {
+      const text = btn.dataset.text;
+      navigator.clipboard.writeText(text).then(() => {
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Copied!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.innerHTML = originalHTML;
+          btn.classList.remove('copied');
+        }, 2000);
+      });
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const currentTheme = html.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', newTheme);
+      localStorage.setItem('sage-report-theme', newTheme);
+    }
+
+    // Initialize theme from localStorage or system preference
+    (function() {
+      const saved = localStorage.getItem('sage-report-theme');
+      if (saved) {
+        document.documentElement.setAttribute('data-theme', saved);
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+</body>
+</html>

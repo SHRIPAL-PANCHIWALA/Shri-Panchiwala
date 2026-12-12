@@ -246,16 +246,11 @@ async function generateLiveSitemapArtifacts(baseUrl: string) {
   }
 }
 
-async function syncStaticSitemapsInBackground(req: Request): Promise<void> {
-  if (isVercelRuntime()) return;
-  try {
-    const baseUrl =
-      process.env.APP_URL?.replace(/\/+$/, '') || getBaseUrl(req);
-    const artifacts = await generateLiveSitemapArtifacts(baseUrl);
-    writeSitemapFilesToDir(path.resolve(process.cwd(), 'public'), artifacts);
-  } catch (err) {
-    console.warn('Background sitemap sync skipped:', err);
-  }
+async function syncStaticSitemapsInBackground(_req: Request): Promise<void> {
+  // Sitemaps and robots.txt are generated dynamically at request time via
+  // /sitemap.xml, /sitemap-index.xml, /robots.txt, and /llms.txt so the
+  // active production domain (e.g. Vercel or custom domain) is always used.
+  return;
 }
 
 function detectImageType(buffer: Buffer): 'png' | 'jpg' | 'webp' | 'gif' | null {

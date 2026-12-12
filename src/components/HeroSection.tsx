@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import {
   DEFAULT_CLIENT_SITE_SETTINGS,
@@ -16,12 +17,18 @@ interface HeroSectionProps {
   settings?: SiteSettingsRecord;
   siteContent?: ExtendedSiteContent;
   onSelectShowcase: (item: ShowcasePreview) => void;
+  onOpenWork?: () => void;
+  onOpenContact?: () => void;
+  onNavigate?: (sectionId: string) => void;
 }
 
 export function HeroSection({
   settings = DEFAULT_CLIENT_SITE_SETTINGS,
   siteContent = DEFAULT_EXTENDED_SITE_CONTENT,
   onSelectShowcase,
+  onOpenWork,
+  onOpenContact,
+  onNavigate,
 }: HeroSectionProps) {
   const heroRef = useRef<HTMLElement | null>(null);
   const stripRef = useRef<HTMLDivElement | null>(null);
@@ -43,6 +50,13 @@ export function HeroSection({
     { name: 'LinkedIn', url: settings.linkedinUrl },
   ];
 
+  const sectionAnchors = [
+    { href: '#about', label: 'About', id: 'about' },
+    { href: '#projects', label: 'Featured Projects', id: 'projects' },
+    { href: '#services', label: 'Design Services', id: 'services' },
+    { href: '#faq', label: 'FAQ', id: 'faq' },
+  ];
+
   return (
     <section
       ref={heroRef}
@@ -62,12 +76,9 @@ export function HeroSection({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
           {/* Left Hero Copy: zero vertical shift for crisp LCP & 0 CLS */}
           <div className="lg:col-span-6">
-            <p className="text-lg sm:text-[22px] font-normal tracking-[-0.015em] text-[#9CA2AF]">
-              {settings.heroGreeting}
-            </p>
-            <h1 className="mt-3 font-display text-[44px] sm:text-[60px] lg:text-[68px] font-medium leading-[1.06] tracking-[-0.038em] text-white">
+            <div className="inline-flex items-center gap-2 text-lg sm:text-[22px] font-normal tracking-[-0.015em] text-[#9CA2AF]">
               <motion.span
-                className="mr-1.5 inline-block origin-[70%_70%]"
+                className="inline-block origin-[70%_70%]"
                 animate={isDesktopMotion ? { rotate: [0, 14, -8, 12, 0] } : undefined}
                 transition={{ duration: 1.4, delay: 0.3, ease: 'easeInOut' }}
                 whileHover={
@@ -79,11 +90,52 @@ export function HeroSection({
               >
                 👋
               </motion.span>
+              <span>{settings.heroGreeting}</span>
+            </div>
+
+            <h1
+              id="hero-heading"
+              className="mt-3 font-display text-[44px] sm:text-[60px] lg:text-[68px] font-medium leading-[1.06] tracking-[-0.038em] text-white"
+            >
               {settings.heroHeadline}
             </h1>
-            <p className="mt-6 max-w-[510px] text-[15px] sm:text-[16px] font-normal leading-[1.68] text-[#9CA2AF]">
+
+            <p className="speakable-summary mt-6 max-w-[520px] text-[15px] sm:text-[16px] font-normal leading-[1.68] text-[#9CA2AF]">
               {settings.heroSummary}
             </p>
+
+            {/* Primary internal action links & in-page section anchors */}
+            <div className="mt-7 flex flex-wrap items-center gap-3.5">
+              <a
+                href="/contact"
+                onClick={(e) => {
+                  if (onOpenContact) {
+                    e.preventDefault();
+                    onOpenContact();
+                  }
+                }}
+                className="inline-flex items-center gap-2.5 rounded-full bg-[#7DE917] py-2 pl-5 pr-2 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_30px_rgba(125,233,23,0.28)] transition-colors hover:bg-[#93F334]"
+              >
+                <span>Start a design project</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0B0C0F] text-[#7DE917]">
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
+              </a>
+
+              <a
+                href="/work"
+                onClick={(e) => {
+                  if (onOpenWork) {
+                    e.preventDefault();
+                    onOpenWork();
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.14] bg-[#14161B] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-[#7DE917]/60 hover:text-[#7DE917]"
+              >
+                <span>Explore portfolio work</span>
+                <ArrowUpRight className="h-4 w-4 text-[#7DE917]" />
+              </a>
+            </div>
           </div>
 
           {/* Right Tilted Lanyard-Style Portrait Card + Glossy Dark-Tuned Sticker Tags */}
@@ -230,7 +282,7 @@ export function HeroSection({
         </div>
       )}
 
-      {/* Social Links Bar */}
+      {/* Quick In-Page Jump Links + Social Links Bar */}
       <motion.div
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
@@ -238,11 +290,30 @@ export function HeroSection({
         transition={{ duration: 0.35 }}
         className="relative z-10 mx-auto mt-10 max-w-[1160px] px-5 sm:px-8"
       >
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-white/[0.08] pb-8">
-          <span className="text-sm font-medium text-white/55">
-            Follow my work on:
-          </span>
-          <div className="flex flex-wrap items-center gap-6 sm:gap-8">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-white/[0.08] pb-8">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-white/55">
+            <span className="font-medium text-white/45">On this page:</span>
+            {sectionAnchors.map((anchor) => (
+              <a
+                key={anchor.id}
+                href={anchor.href}
+                onClick={(e) => {
+                  if (onNavigate) {
+                    e.preventDefault();
+                    onNavigate(anchor.id);
+                  }
+                }}
+                className="font-medium text-white/75 transition-colors hover:text-[#7DE917]"
+              >
+                {anchor.label}
+              </a>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-5 sm:gap-7">
+            <span className="text-xs sm:text-sm font-medium text-white/45">
+              Follow my work:
+            </span>
             {socialItems.map((social) => (
               <a
                 key={social.name}

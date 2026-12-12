@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
 import {
+  CONTACT_FAQ_ITEMS,
   DEFAULT_EXTENDED_SITE_CONTENT,
   ExtendedSiteContent,
 } from '../data/portfolioData';
@@ -33,6 +34,9 @@ export function TestimonialsAndCta({
       : DEFAULT_EXTENDED_SITE_CONTENT.testimonials;
   const safeIndex = activeIndex >= testimonials.length ? 0 : activeIndex;
 
+  const faqs =
+    siteContent.faqs.length > 0 ? siteContent.faqs : CONTACT_FAQ_ITEMS;
+
   const handlePrev = () => {
     setDirection(-1);
     setActiveIndex(safeIndex === 0 ? testimonials.length - 1 : safeIndex - 1);
@@ -59,7 +63,10 @@ export function TestimonialsAndCta({
                 transition={{ duration: 0.4 }}
                 className="lg:col-span-5"
               >
-                <h2 className="font-display text-3xl sm:text-[42px] font-bold leading-[1.15] tracking-[-0.025em] text-white">
+                <h2
+                  id="testimonials-heading"
+                  className="font-display text-3xl sm:text-[42px] font-bold leading-[1.15] tracking-[-0.025em] text-white"
+                >
                   {siteContent.testimonialsHeading.replace(/\.$/, '')}
                   <span className="text-[#7DE917]">.</span>
                 </h2>
@@ -137,6 +144,61 @@ export function TestimonialsAndCta({
         </section>
       )}
 
+      {/* Editorial FAQ & Design Process Section for AEO / Voice / Direct Clarity */}
+      <section id="faq" className="py-12 sm:py-16 bg-[#0B0C0F]">
+        <div className="mx-auto max-w-[1160px] px-5 sm:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div className="lg:col-span-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7DE917]">
+                Design Clarity &amp; Answers
+              </p>
+              <h2
+                id="faq-heading"
+                className="mt-3 font-display text-3xl sm:text-[38px] font-bold leading-[1.15] tracking-[-0.025em] text-white"
+              >
+                How does Product Design with Shripal work<span className="text-[#7DE917]">?</span>
+              </h2>
+              <p className="mt-4 text-[15px] leading-[1.7] text-[#9CA2AF]">
+                Product design with Shripal Panchiwala is a focused UX/UI and brand design service for SaaS teams and startups. Every sprint pairs clear user research, clean Figma design systems, and responsive web handoff so teams launch products faster with confidence.
+              </p>
+
+              <div className="mt-6 rounded-[22px] border border-white/[0.08] bg-[#14161B] p-6">
+                <h3
+                  id="faq-how-to-start"
+                  className="font-display text-base font-semibold text-white"
+                >
+                  How to start a UX/UI or brand design project?
+                </h3>
+                <ol className="mt-3.5 list-decimal pl-5 space-y-2 text-sm leading-[1.6] text-[#9CA2AF]">
+                  <li>Share your product goals, timeline, and scope on the contact page.</li>
+                  <li>Review a clear sprint plan covering UX research, UI design, and deliverables.</li>
+                  <li>Kick off weekly Figma reviews through to final dev handoff or Framer launch.</li>
+                </ol>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {faqs.map((faq, idx) => (
+                <article
+                  key={`${faq.question}-${idx}`}
+                  className="rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 transition-colors hover:border-[#7DE917]/35"
+                >
+                  <h3
+                    id={`faq-q-${idx}`}
+                    className="font-display text-base font-semibold leading-snug text-white"
+                  >
+                    {faq.question}
+                  </h3>
+                  <p className="mt-3 text-sm leading-[1.7] text-[#9CA2AF]">
+                    {faq.answer}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Dark Rounded CTA Banner */}
       {siteContent.sectionVisibility.ctaBanner && (
         <section ref={bannerRef} className="py-6 sm:py-10 bg-[#0B0C0F]">
@@ -166,9 +228,9 @@ export function TestimonialsAndCta({
                       whileHover={isDesktopMotion ? { rotate: -2, scale: 1.04 } : undefined}
                       className="absolute left-0 top-6 w-[180px] -rotate-6 rounded-2xl border border-white/10 bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] p-3.5 shadow-2xl"
                     >
-                      <div className="text-[10px] font-semibold text-white/75">Invstor X</div>
+                      <div className="text-[10px] font-semibold text-white/75">Venture Portal</div>
                       <div className="mt-1 font-display text-xs font-bold leading-snug">
-                        Venture Deal Portal
+                        Product Deal Flow UI
                       </div>
                       <div className="mt-3 h-10 rounded-lg bg-white/15" />
                     </motion.div>
@@ -180,7 +242,7 @@ export function TestimonialsAndCta({
                     >
                       <div className="text-[10px] font-semibold text-white/75">Creativflow X</div>
                       <div className="mt-1 font-display text-xs font-bold leading-snug">
-                        Agency Conversion UI
+                        Agency Brand Design UI
                       </div>
                       <div className="mt-3 flex gap-1.5">
                         <div className="h-8 flex-1 rounded bg-white/20" />
@@ -217,7 +279,10 @@ export function TestimonialsAndCta({
                   >
                     👀
                   </motion.div>
-                  <h2 className="font-display text-3xl sm:text-[42px] font-bold tracking-[-0.025em] text-white">
+                  <h2
+                    id="cta-heading"
+                    className="font-display text-3xl sm:text-[42px] font-bold tracking-[-0.025em] text-white"
+                  >
                     {siteContent.ctaTitle.replace(/!$/, '')}
                     <span className="text-[#7DE917]">!</span>
                   </h2>
@@ -225,18 +290,21 @@ export function TestimonialsAndCta({
                     {siteContent.ctaDescription}
                   </p>
                   <div className="mt-8">
-                    <motion.button
-                      type="button"
+                    <motion.a
+                      href="/contact"
                       whileHover={isDesktopMotion ? { scale: 1.03 } : undefined}
                       whileTap={{ scale: 0.98 }}
-                      onClick={onOpenContact}
-                      className="inline-flex items-center gap-2.5 rounded-full bg-[#7DE917] py-2 pl-6 pr-2 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_32px_rgba(125,233,23,0.3)] transition-colors hover:bg-[#93F334] cursor-pointer"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onOpenContact();
+                      }}
+                      className="inline-flex items-center gap-2.5 rounded-full bg-[#7DE917] py-2 pl-6 pr-2 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_32px_rgba(125,233,23,0.3)] transition-colors hover:bg-[#93F334]"
                     >
                       <span>{siteContent.ctaButtonText}</span>
                       <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] text-[#7DE917]">
                         <ArrowUpRight className="h-4 w-4" />
                       </span>
-                    </motion.button>
+                    </motion.a>
                   </div>
                 </div>
               </div>

@@ -89,7 +89,7 @@ export interface ProductItem {
 }
 
 export const ASSETS = {
-  johnPortrait: '/assets/aistudio/a318bf11-4270-4b57-a820-72b84f3c4f7f_86801301.JPG',
+  johnPortrait: '/assets/aistudio/shripal_portrait-960w.webp',
   deskWorkspace: '/src/assets/images/designer_desk_workspace_1796313607412.jpg',
   avatarSophie: '/src/assets/images/client_avatar_sophie_1796313607623.jpg',
   avatarDavid: '/src/assets/images/client_avatar_david_1796313607879.jpg',
@@ -113,24 +113,24 @@ export function safeExternalUrl(url: string | undefined, fallback = '#'): string
 
 export const CONTACT_FAQ_ITEMS = [
   {
-    question: 'Are you open for design collaborations?',
+    question: 'What is product design with Shripal Panchiwala?',
     answer:
-      'Yes — I regularly partner with early-stage founders, internal product squads, and engineering teams to ship flagship launches, design systems, and brand refreshes.',
+      'Product design with Shripal Panchiwala is a clear, end-to-end process that turns complex software ideas into simple web and mobile apps. Every project pairs UX research, clean interface systems, and fast handoff so founders ship products users trust and love.',
   },
   {
-    question: 'Are you open for new projects?',
+    question: 'Are you open for new product design projects?',
     answer:
-      'I currently have availability for 2–8 week product design sprints, UI/UX redesigns, brand systems, and no-code Framer builds.',
+      'Yes, I am open for focused 2 to 8 week product design sprints, full UX/UI redesigns, brand identity systems, and Framer website builds. Teams can reach out anytime to book a free intro call and review scope.',
   },
   {
-    question: 'What core design services do you provide?',
+    question: 'What core UX/UI and brand design services do you offer?',
     answer:
-      'My four core areas are Product Design, UX/UI Design, Graphic & Brand Design, and No-Code Development (including Framer websites and responsive landing pages).',
+      'My four core services are Product Design, UX/UI Design, Brand Design, and No-Code Framer Development. Whether you need a new SaaS dashboard, a crisp design system, or a launch-ready marketing site, every build is made to convert and scale cleanly.',
   },
   {
-    question: 'Are you available for international and remote product teams?',
+    question: 'Do you work with remote and global product teams?',
     answer:
-      'Yes — based in Ahmedabad, India, I collaborate remotely with founders, startups, and enterprises across the United States, United Kingdom, Europe, Singapore, and globally.',
+      'Yes. Based in Ahmedabad, India, I work closely with startups, SaaS teams, and founders across the United States, United Kingdom, Europe, and Asia using async Loom walkthroughs, Figma files, and weekly sprint reviews.',
   },
 ];
 
@@ -1452,11 +1452,11 @@ export const DEFAULT_CLIENT_SITE_SETTINGS: SiteSettingsRecord = {
   heroGreeting: "Hi, I'm Shripal Panchiwala",
   heroHeadline: 'Product Designer from India',
   heroSummary:
-    'Independent product designer and UX Research specialist crafting intuitive digital products, brand systems, and crisp Framer & no-code flagships from Ahmedabad, India.',
+    'I am a Product Designer and UX/UI Designer from India helping SaaS and fintech teams craft simple digital products, clear brand systems, and fast Framer sites.',
   aboutHeadline:
     "Hello! I'm a passionate Product Designer, with over 3 years of experience, based in Ahmedabad",
   aboutStory:
-    'Based in Ahmedabad, India, I lead design initiatives spanning Product Design, UX/UI Design, Graphic & Brand Design, UX research, and No-Code Framer development—helping ambitious global teams ship refined digital products.',
+    'Based in Ahmedabad, India, I lead design work across Product Design, UX/UI Design, Brand Design, UX research, and No-Code Framer builds for global product teams.',
   email: CONTACT_INFO.email,
   phone: CONTACT_INFO.phone,
   location: CONTACT_INFO.location,
@@ -1465,7 +1465,7 @@ export const DEFAULT_CLIENT_SITE_SETTINGS: SiteSettingsRecord = {
   linkedinUrl: SOCIAL_LINKS[2].url,
   seoTitle: 'Shripal Panchiwala — Product Designer, UX/UI & Brand Design Portfolio',
   seoDescription:
-    'Official portfolio of Shripal Panchiwala — Product Designer, UX/UI Designer, UX Researcher & No-Code Framer Developer in Ahmedabad, India. View SaaS case studies, design systems, and enquire.',
+    'Shripal Panchiwala is a Product Designer and UX/UI Designer in India. Explore SaaS, fintech, and brand design portfolio case studies or start a project.',
   seoKeywords:
     'Shripal Panchiwala, Shripal Panchiwala Product Designer, Shripal Panchiwala Portfolio, Product Design, UX/UI Design, Graphic & Brand Design, No-Code Development, Framer Development, UX Research, SaaS Product Designer India, Ahmedabad Product Designer',
   gaMeasurementId: '',
@@ -1606,7 +1606,7 @@ export const DEFAULT_ABOUT_SKILLS: AboutSkillItem[] = [
 ];
 
 export const DEFAULT_EXTENDED_SITE_CONTENT: ExtendedSiteContent = {
-  logoUrl: '/assets/aistudio/image_59957de9.png',
+  logoUrl: '/assets/aistudio/logo_shri.webp',
   availabilityText: 'Available for new projects',
   showAvailabilityDot: true,
   heroPortraitUrl: ASSETS.johnPortrait,
@@ -1614,7 +1614,7 @@ export const DEFAULT_EXTENDED_SITE_CONTENT: ExtendedSiteContent = {
   heroStickers: ['UX Design', 'Icons', 'Branding', 'Web Design'],
   heroShowcases: HERO_SHOWCASES,
   aboutIntro:
-    'My skills are diverse and work together so I can approach product challenges from multiple angles, ensuring strategic clarity alongside crisp execution. My core strengths correspond to:',
+    'My design skills work together so every digital product solves real user needs with clarity and speed. My core focus areas include:',
   aboutHighlights: [
     'Graphic design',
     'Brand Design',
@@ -1622,27 +1622,27 @@ export const DEFAULT_EXTENDED_SITE_CONTENT: ExtendedSiteContent = {
     'Ux Research',
   ],
   aboutOutro:
-    'Specializing in creating SaaS products for mobile and desktop platforms, my goal is to deliver innovative solutions that are not only functional and intuitive, but effortless to adopt.',
+    'I focus on designing SaaS web apps and mobile products that feel natural to learn, simple to use, and ready for real growth.',
   yearsExperience: 3,
   aboutSkills: DEFAULT_ABOUT_SKILLS,
   careerTracks: DEFAULT_CAREER_TRACKS,
   servicesBadge: 'Capabilities & Craft',
   servicesHeadline: 'Services\nThat I Do.',
   servicesSummary:
-    'Independent product design, UX research, brand systems, and scalable Webflow execution tailored for high-growth digital teams.',
+    'Focused product design, UX research, brand systems, and fast Webflow builds made for growing SaaS and startup teams.',
   featuredBrands: FEATURED_BRANDS,
   coreServices: CORE_SERVICES,
   testimonialsHeading: 'What my clients say about me',
   testimonials: TESTIMONIALS,
   ctaTitle: "Let's work together",
   ctaDescription:
-    'Have a product launch, redesign, or Webflow flagship coming up? Tell me about your goals and timeline — I respond within one business day.',
+    'Planning a product launch, UX redesign, or Framer website? Share your goals and timeline — I reply within one business day.',
   ctaButtonText: "Let's talk",
   footerServicesLine:
     'Product Design · UX/UI Design · Graphic & Brand Design · No-Code Development',
   footerInviteTitle: "Let's build something unmistakable",
   footerBio:
-    'Independent Product Designer and UX Researcher crafting intuitive interfaces, scalable component systems, and crisp digital experiences from India.',
+    'Independent Product Designer and UX Researcher crafting simple digital products, clear brand systems, and scalable interfaces from India.',
   faqs: CONTACT_FAQ_ITEMS,
   sectionVisibility: {
     heroShowcases: true,

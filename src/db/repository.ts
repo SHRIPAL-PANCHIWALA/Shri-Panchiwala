@@ -104,11 +104,11 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsRecord = {
   heroGreeting: "Hi, I'm Shripal Panchiwala",
   heroHeadline: 'Product Designer from India',
   heroSummary:
-    'Independent product designer and UX Research specialist crafting intuitive digital products, brand systems, and crisp Framer & no-code flagships from Ahmedabad, India.',
+    'I am a Product Designer and UX/UI Designer from India helping SaaS and fintech teams craft simple digital products, clear brand systems, and fast Framer sites.',
   aboutHeadline:
     "Hello! I'm a passionate Product Designer, with over 3 years of experience, based in Ahmedabad",
   aboutStory:
-    'Based in Ahmedabad, India, I lead design initiatives spanning Product Design, UX/UI Design, Graphic & Brand Design, UX research, and No-Code Framer development—helping ambitious global teams ship refined digital products.',
+    'Based in Ahmedabad, India, I lead design work across Product Design, UX/UI Design, Brand Design, UX research, and No-Code Framer builds for global product teams.',
   email: CONTACT_INFO.email,
   phone: CONTACT_INFO.phone,
   location: CONTACT_INFO.location,
@@ -117,7 +117,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsRecord = {
   linkedinUrl: SOCIAL_LINKS[2].url,
   seoTitle: 'Shripal Panchiwala — Product Designer, UX/UI & Brand Design Portfolio',
   seoDescription:
-    'Official portfolio of Shripal Panchiwala — Product Designer, UX/UI Designer, UX Researcher & No-Code Framer Developer in Ahmedabad, India. View SaaS case studies, design systems, and enquire.',
+    'Shripal Panchiwala is a Product Designer and UX/UI Designer in India. Explore SaaS, fintech, and brand design portfolio case studies or start a project.',
   seoKeywords:
     'Shripal Panchiwala, Shripal Panchiwala Product Designer, Shripal Panchiwala Portfolio, Product Design, UX/UI Design, Graphic & Brand Design, No-Code Development, Framer Development, UX Research, SaaS Product Designer India, Ahmedabad Product Designer',
   gaMeasurementId: process.env.VITE_GA_MEASUREMENT_ID || '',
