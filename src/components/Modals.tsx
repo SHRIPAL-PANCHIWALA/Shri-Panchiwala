@@ -18,6 +18,7 @@ import {
   ShowcaseCardVisual,
 } from './MockupVisuals';
 import { ResponsiveImage } from './ResponsiveImage';
+import { savePendingLeadSummary } from '../lib/analytics';
 
 function ModalShell({
   onClose,
@@ -478,7 +479,7 @@ export function AboutModal({
       <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center pr-8">
         <ResponsiveImage
           src={ASSETS.johnPortrait}
-          alt="Shripal Panchiwala"
+          alt="Illustrated portrait of Shripal Panchiwala wearing sunglasses in front of two off-road jeeps"
           width={80}
           height={80}
           sizes="80px"
@@ -540,10 +541,12 @@ export function ContactModal({
   isOpen,
   initialService,
   onClose,
+  onSubmittedThankYou,
 }: {
   isOpen: boolean;
   initialService?: string;
   onClose: () => void;
+  onSubmittedThankYou?: () => void;
 }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -553,7 +556,7 @@ export function ContactModal({
   const [message, setMessage] = useState('');
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [websiteUrl, setWebsiteUrl] = useState('');
-  const [challengeInput, setChallengeInput] = useState('');
+  const [openedAt, setOpenedAt] = useState<number>(() => Date.now());
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
@@ -566,7 +569,9 @@ export function ContactModal({
   }, [initialService]);
 
   useEffect(() => {
-    if (!isOpen) {
+    if (isOpen) {
+      setOpenedAt(Date.now());
+    } else {
       setSubmitted(false);
       setError('');
     }
@@ -582,10 +587,6 @@ export function ContactModal({
     }
     if (!consentAccepted) {
       setError('Please confirm consent before submitting.');
-      return;
-    }
-    if (Number(challengeInput.trim()) !== 7) {
-      setError('Please enter the verification sum (3 + 4 = 7).');
       return;
     }
     setError('');
@@ -604,13 +605,27 @@ export function ContactModal({
           message: `[Estimated budget: ${budget}]\n${message.trim()}`,
           consentAccepted: true,
           websiteUrl,
-          challengeExpected: 7,
-          challengeAnswer: Number(challengeInput.trim()),
+          formElapsedMs: Math.max(0, Date.now() - openedAt),
         }),
       });
-      const data = (await response.json().catch(() => ({}))) as { error?: string };
+      const data = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        enquiryId?: number;
+      };
       if (!response.ok) {
         setError(data.error || 'Could not submit inquiry. Please try again.');
+        return;
+      }
+      savePendingLeadSummary({
+        enquiryId: data.enquiryId ?? null,
+        name: name.trim(),
+        email: email.trim(),
+        service: service.trim(),
+        submittedAt: Date.now(),
+      });
+      if (onSubmittedThankYou) {
+        onClose();
+        onSubmittedThankYou();
         return;
       }
       setSubmitted(true);
@@ -662,9 +677,10 @@ export function ContactModal({
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div className="hidden" aria-hidden="true">
               <input
+                name="company_website_hp"
                 type="text"
                 tabIndex={-1}
-                autoComplete="off"
+                autoComplete="new-password"
                 value={websiteUrl}
                 onChange={(e) => setWebsiteUrl(e.target.value)}
               />
@@ -743,19 +759,6 @@ export function ContactModal({
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#1B1E25] px-3.5 py-2.5">
-              <span className="text-xs font-semibold text-white/90">
-                Security check: 3 + 4 = ?
-              </span>
-              <input
-                type="number"
-                required
-                value={challengeInput}
-                onChange={(e) => setChallengeInput(e.target.value)}
-                placeholder="7"
-                className="w-20 rounded-lg border border-white/[0.12] bg-[#14161B] px-2.5 py-1 text-center text-xs font-semibold text-white outline-none focus:border-[#7DE917]"
-              />
-            </div>
 
             <label className="flex items-start gap-2 text-xs text-[#9CA2AF] cursor-pointer">
               <input

@@ -115,9 +115,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsRecord = {
   dribbbleUrl: SOCIAL_LINKS[0].url,
   behanceUrl: SOCIAL_LINKS[1].url,
   linkedinUrl: SOCIAL_LINKS[2].url,
-  seoTitle: 'Shripal Panchiwala — Product Designer, UX/UI & Brand Design Portfolio',
+  seoTitle: 'Shripal Panchiwala — Product & UX/UI Designer | Shri Design',
   seoDescription:
-    'Shripal Panchiwala is a Product Designer and UX/UI Designer in India. Explore SaaS, fintech, and brand design portfolio case studies or start a project.',
+    'Shripal Panchiwala is a Product Designer and UX/UI Designer in India. Explore SaaS, fintech, and brand design case studies or start a project.',
   seoKeywords:
     'Shripal Panchiwala, Shripal Panchiwala Product Designer, Shripal Panchiwala Portfolio, Product Design, UX/UI Design, Graphic & Brand Design, No-Code Development, Framer Development, UX Research, SaaS Product Designer India, Ahmedabad Product Designer',
   gaMeasurementId: process.env.VITE_GA_MEASUREMENT_ID || '',
@@ -523,13 +523,28 @@ function mergeExtendedContent(raw?: Partial<ExtendedSiteContent> | null): Extend
       Array.isArray(raw.coreServices) && raw.coreServices.length > 0
         ? raw.coreServices
         : DEFAULT_EXTENDED_SITE_CONTENT.coreServices,
-    testimonials:
-      Array.isArray(raw.testimonials) && raw.testimonials.length > 0
-        ? raw.testimonials
-        : DEFAULT_EXTENDED_SITE_CONTENT.testimonials,
+    testimonials: Array.isArray(raw.testimonials)
+      ? raw.testimonials.filter(
+          (t) =>
+            !(
+              (t.id === 'sophie-moore' && t.name === 'Sophie Moore') ||
+              (t.id === 'david-chen' && t.name === 'David Chen') ||
+              (t.id === 'elena-brooks' && t.name === 'Elena Brooks')
+            )
+        )
+      : [],
     faqs:
       Array.isArray(raw.faqs) && raw.faqs.length > 0
-        ? raw.faqs
+        ? raw.faqs.map((faq) =>
+            faq.question.toLowerCase().includes('international') ||
+            faq.answer.toLowerCase().includes('united states')
+              ? {
+                  question: 'Do you work with product teams across India?',
+                  answer:
+                    'Yes — based in Ahmedabad, I collaborate with founders, startups, and product teams across India using Figma, async Loom walkthroughs, and regular sprint reviews.',
+                }
+              : faq
+          )
         : DEFAULT_EXTENDED_SITE_CONTENT.faqs,
     sectionVisibility: {
       ...DEFAULT_EXTENDED_SITE_CONTENT.sectionVisibility,

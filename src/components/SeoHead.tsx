@@ -1,18 +1,18 @@
 import { useEffect } from 'react';
 import {
   BlogPost,
-  CONTACT_FAQ_ITEMS,
   CORE_SERVICES,
-  FaqItem,
   ProjectItem,
   safeExternalUrl,
 } from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
+import { trackVirtualPageView } from '../lib/analytics';
 import { toOptimizedAssetSrc } from './ResponsiveImage';
 
 export type ActiveRoutePage =
   | 'home'
   | 'contact'
+  | 'thank-you'
   | 'services'
   | 'about'
   | 'work'
@@ -21,12 +21,12 @@ export type ActiveRoutePage =
   | 'blog-detail'
   | 'privacy'
   | 'terms'
-  | 'admin';
+  | 'admin'
+  | 'not-found';
 
 interface SeoHeadProps {
   activePage: ActiveRoutePage;
   settings: SiteSettingsRecord;
-  faqs?: FaqItem[];
   detailProject?: ProjectItem;
   detailPost?: BlogPost;
 }
@@ -39,6 +39,11 @@ function setMetaTag(attr: 'name' | 'property', key: string, value: string) {
     document.head.appendChild(el);
   }
   el.setAttribute('content', value);
+}
+
+function removeMetaTag(attr: 'name' | 'property', key: string) {
+  const el = document.querySelector(`meta[${attr}="${key}"]`);
+  if (el) el.remove();
 }
 
 function setLinkTag(rel: string, href: string, hreflang?: string, type?: string) {
@@ -56,15 +61,23 @@ function setLinkTag(rel: string, href: string, hreflang?: string, type?: string)
   link.setAttribute('href', href);
 }
 
+function withBrandSuffix(baseTitle: string, brandName: string): string {
+  const cleanBrand = brandName.trim() || 'Shri Design';
+  if (baseTitle.toLowerCase().includes(cleanBrand.toLowerCase())) {
+    return baseTitle;
+  }
+  return `${baseTitle} | ${cleanBrand}`;
+}
+
 export function SeoHead({
   activePage,
   settings,
-  faqs = CONTACT_FAQ_ITEMS,
   detailProject,
   detailPost,
 }: SeoHeadProps) {
   useEffect(() => {
     const origin = window.location.origin;
+    const brandName = settings.brandName?.trim() || 'Shri Design';
     const routeMap: Record<ActiveRoutePage, string> = {
       home: '/',
       about: '/about',
@@ -78,62 +91,92 @@ export function SeoHead({
         ? `/blog/${encodeURIComponent(detailPost.id)}`
         : '/blog',
       contact: '/contact',
+      'thank-you': '/thank-you',
       privacy: '/privacy',
       terms: '/terms',
       admin: '/admin',
+      'not-found': window.location.pathname || '/404',
     };
 
-    const canonicalUrl = `${origin}${routeMap[activePage]}`;
+    const routePath = routeMap[activePage];
+    const canonicalUrl = `${origin}${routePath}`;
 
-    let title = settings.seoTitle;
-    let description = settings.seoDescription;
+    const DEFAULT_SHARE_IMAGE = '/assets/og-share-placeholder-1200x630.png';
+    let title = withBrandSuffix(
+      settings.seoTitle || `${settings.fullName} — Product & UX/UI Designer`,
+      brandName
+    );
+    let description =
+      settings.seoDescription ||
+      `${settings.fullName} is a Product Designer and UX/UI Designer in India. Explore SaaS, fintech, and brand design case studies or start a project.`;
     let robots =
       'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
     let ogType = 'website';
+    let shareImageAlt = `${brandName} portfolio share preview banner for ${settings.fullName}`;
 
     if (activePage === 'about') {
-      title = `About ${settings.fullName} — UX Research & Product Design`;
-      description = `Learn about ${settings.fullName} (${settings.brandName}), Product Designer, UX/UI Designer & UX Researcher in ${settings.location}.`;
+      title = `About ${settings.fullName} — Product & UX Designer | ${brandName}`;
+      description = `Learn how ${settings.fullName} combines UX research, product systems, and Framer builds in ${settings.location}. View career milestones and core capabilities.`;
       ogType = 'profile';
     } else if (activePage === 'work') {
-      title = `${settings.fullName} Portfolio — SaaS, Fintech & Product Case Studies`;
-      description = `Selected Product Design, UX/UI Design, Brand Design, and No-Code case studies by ${settings.fullName} (${settings.brandName}).`;
+      title = `Product & UX Case Studies | ${brandName}`;
+      description = `Browse selected SaaS, fintech, agency, and mobile product design case studies by ${settings.fullName}. Each breakdown covers UX strategy and outcomes.`;
     } else if (activePage === 'work-detail' && detailProject) {
-      title = `${detailProject.title} Case Study — ${settings.fullName} Portfolio`;
+      title = `${detailProject.title} Case Study | ${brandName}`;
       description = detailProject.summary;
+      if (detailProject.coverImage?.trim() || detailProject.caseStudyImages?.[0]?.url) {
+        shareImageAlt = `${detailProject.title} — ${detailProject.tagline}`;
+      }
     } else if (activePage === 'services') {
-      title = `Product Design, UX/UI & Brand Services — ${settings.fullName}`;
-      description = `Explore Product Design, UX/UI Design, Brand Design, and No-Code Framer Development services by ${settings.fullName} in ${settings.location}.`;
+      title = `Product, UX/UI & Framer Services | ${brandName}`;
+      description = `Partner with ${settings.fullName} for Product Design, UX/UI sprints, brand systems, and responsive Framer builds tailored for SaaS teams.`;
     } else if (activePage === 'blog') {
-      title = `Blog & Design Insights — ${settings.fullName} | ${settings.brandName}`;
-      description = `Practical essays on Product Design, UI/UX workflows, design systems, and Framer builds by ${settings.fullName}.`;
+      title = `Product Design & UX Blog | ${brandName}`;
+      description = `Read practical essays on UX workflows, Figma design systems, typography, and Client-First web architecture by ${settings.fullName}.`;
     } else if (activePage === 'blog-detail' && detailPost) {
-      title = `${detailPost.title} — ${settings.fullName}`;
+      title = `${detailPost.title} | ${brandName}`;
       description = detailPost.excerpt;
       ogType = 'article';
+      if (detailPost.image?.trim()) {
+        shareImageAlt = `${detailPost.title} article cover`;
+      }
     } else if (activePage === 'contact') {
-      title = `Contact ${settings.fullName} — Start a Product Design Project`;
-      description = `Get in touch with ${settings.fullName} in ${settings.location} (${settings.email}) for Product Design, UX/UI Design, Brand Design, or Framer sites.`;
+      title = `Contact & Project Enquiries | ${brandName}`;
+      description = `Start a product design, UX audit, or Framer build with ${settings.fullName} in ${settings.location}. Replies are sent within one business day.`;
+    } else if (activePage === 'thank-you') {
+      title = `Enquiry Received — Thank You | ${brandName}`;
+      description = `Thank you for contacting ${settings.fullName} at ${brandName}. Your project brief has been saved and will be answered within one business day.`;
+      robots = 'noindex, nofollow, noarchive';
     } else if (activePage === 'privacy') {
-      title = `Privacy Policy — ${settings.fullName} | ${settings.brandName}`;
-      description = `Privacy policy and enquiry data handling guidelines for ${settings.fullName} (${settings.brandName}).`;
+      title = `Privacy Policy & Data Protection | ${brandName}`;
+      description = `Read how ${brandName} collects, stores, and protects contact enquiries, newsletter emails, and analytics consent preferences.`;
     } else if (activePage === 'terms') {
-      title = `Terms of Service — ${settings.fullName} | ${settings.brandName}`;
-      description = `Terms of use and design collaboration guidelines for ${settings.fullName} (${settings.brandName}).`;
+      title = `Terms of Service | ${brandName}`;
+      description = `Review the portfolio terms of use, intellectual property rights, and project collaboration guidelines for ${brandName}.`;
     } else if (activePage === 'admin') {
-      title = `Private Workspace — ${settings.brandName}`;
-      description = 'Private owner workspace.';
+      title = `Private Workspace | ${brandName}`;
+      description = 'Private owner workspace for managing portfolio case studies, blog articles, and enquiries.';
+      robots = 'noindex, nofollow, noarchive';
+    } else if (activePage === 'not-found') {
+      title = `Page Not Found (404) | ${brandName}`;
+      description = `The requested page could not be found on ${brandName}. Return to the portfolio homepage or browse case studies and services.`;
       robots = 'noindex, nofollow, noarchive';
     }
 
+    const customProjectSlide =
+      activePage === 'work-detail' && detailProject && !detailProject.coverImage?.trim()
+        ? detailProject.caseStudyImages?.[0]
+        : undefined;
     const customProjectImage =
       activePage === 'work-detail' && detailProject
-        ? detailProject.coverImage?.trim() || detailProject.caseStudyImages?.[0]?.url
+        ? detailProject.coverImage?.trim() || customProjectSlide?.url?.trim()
         : undefined;
-    const rawShareImagePath =
+    const pageSpecificImage =
       activePage === 'blog-detail' && detailPost
-        ? detailPost.image
-        : customProjectImage || '/assets/aistudio/shripal_portrait-960w.webp';
+        ? detailPost.image?.trim()
+        : customProjectImage;
+    const usingDefaultShareImage = !pageSpecificImage;
+    const rawShareImagePath = pageSpecificImage || DEFAULT_SHARE_IMAGE;
     const shareImagePath = toOptimizedAssetSrc(rawShareImagePath);
     const shareImageUrl = shareImagePath.startsWith('http')
       ? shareImagePath
@@ -151,7 +194,9 @@ export function SeoHead({
     setMetaTag(
       'name',
       'bingbot',
-      activePage === 'admin' ? 'noindex, nofollow' : 'index, follow'
+      activePage === 'admin' || activePage === 'thank-you' || activePage === 'not-found'
+        ? 'noindex, nofollow'
+        : 'index, follow'
     );
 
     // GEO Location Meta Tags
@@ -167,13 +212,28 @@ export function SeoHead({
     setMetaTag('property', 'og:locale', 'en_US');
     setMetaTag('property', 'og:url', canonicalUrl);
     setMetaTag('property', 'og:image', shareImageUrl);
-    setMetaTag('property', 'og:site_name', `${settings.brandName} — ${settings.fullName}`);
+    setMetaTag('property', 'og:image:alt', shareImageAlt);
+    if (usingDefaultShareImage) {
+      setMetaTag('property', 'og:image:type', 'image/png');
+      setMetaTag('property', 'og:image:width', '1200');
+      setMetaTag('property', 'og:image:height', '630');
+    } else if (customProjectSlide?.width && customProjectSlide?.height) {
+      removeMetaTag('property', 'og:image:type');
+      setMetaTag('property', 'og:image:width', String(customProjectSlide.width));
+      setMetaTag('property', 'og:image:height', String(customProjectSlide.height));
+    } else {
+      removeMetaTag('property', 'og:image:type');
+      removeMetaTag('property', 'og:image:width');
+      removeMetaTag('property', 'og:image:height');
+    }
+    setMetaTag('property', 'og:site_name', `${brandName} — ${settings.fullName}`);
 
     // Twitter Cards
     setMetaTag('name', 'twitter:card', 'summary_large_image');
     setMetaTag('name', 'twitter:title', title);
     setMetaTag('name', 'twitter:description', description);
     setMetaTag('name', 'twitter:image', shareImageUrl);
+    setMetaTag('name', 'twitter:image:alt', shareImageAlt);
 
     if (settings.gscVerification) {
       setMetaTag('name', 'google-site-verification', settings.gscVerification);
@@ -203,12 +263,11 @@ export function SeoHead({
 
     const portraitUrl = `${origin}/assets/aistudio/shripal_portrait-960w.webp`;
 
-    // Structured JSON-LD Schema.org graph tailored for Search, GEO, AEO & Voice
     const personEntity = {
       '@type': 'Person',
       '@id': `${origin}/#person`,
       name: settings.fullName,
-      alternateName: [settings.brandName, `${settings.fullName} - Product Designer`],
+      alternateName: [brandName, `${settings.fullName} - Product Designer`],
       jobTitle: 'Product Designer, UX/UI Designer & UX Researcher',
       url: `${origin}/`,
       image: portraitUrl,
@@ -237,7 +296,7 @@ export function SeoHead({
       '@type': 'WebSite',
       '@id': `${origin}/#website`,
       name: `${settings.fullName} Official Portfolio`,
-      alternateName: settings.brandName,
+      alternateName: brandName,
       description: settings.seoDescription,
       url: `${origin}/`,
       publisher: { '@id': `${origin}/#person` },
@@ -273,6 +332,9 @@ export function SeoHead({
       });
     } else if (activePage === 'contact') {
       breadcrumbItems.push({ name: 'Contact', item: `${origin}/contact` });
+    } else if (activePage === 'thank-you') {
+      breadcrumbItems.push({ name: 'Contact', item: `${origin}/contact` });
+      breadcrumbItems.push({ name: 'Thank You', item: `${origin}/thank-you` });
     } else if (activePage === 'privacy') {
       breadcrumbItems.push({ name: 'Privacy', item: `${origin}/privacy` });
     } else if (activePage === 'terms') {
@@ -304,7 +366,7 @@ export function SeoHead({
         dateModified: '2026-12-12',
         speakable: {
           '@type': 'SpeakableSpecification',
-          cssSelector: ['h1', '.speakable-summary', '#faq h3', '#faq p'],
+          cssSelector: ['h1', '.speakable-summary'],
         },
       });
     }
@@ -313,10 +375,10 @@ export function SeoHead({
       graph.push({
         '@type': 'ProfessionalService',
         '@id': `${origin}/#service`,
-        name: `${settings.brandName} — ${settings.fullName}`,
+        name: `${brandName} — ${settings.fullName}`,
         url: `${origin}/services`,
         provider: { '@id': `${origin}/#person` },
-        areaServed: ['Worldwide', 'India', 'United States', 'United Kingdom', 'Europe'],
+        areaServed: ['India'],
         serviceType: CORE_SERVICES.map((svc) => svc.title),
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
@@ -371,21 +433,6 @@ export function SeoHead({
       });
     }
 
-    if (activePage === 'home' || activePage === 'contact') {
-      const activeFaqs = faqs.length > 0 ? faqs : CONTACT_FAQ_ITEMS;
-      graph.push({
-        '@type': 'FAQPage',
-        mainEntity: activeFaqs.map((faq) => ({
-          '@type': 'Question',
-          name: faq.question,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: faq.answer,
-          },
-        })),
-      });
-    }
-
     let ldScript = document.getElementById('dynamic-json-ld') as HTMLScriptElement | null;
     if (!ldScript) {
       ldScript = document.createElement('script');
@@ -397,7 +444,15 @@ export function SeoHead({
       '@context': 'https://schema.org',
       '@graph': graph,
     });
-  }, [activePage, settings, faqs, detailProject, detailPost]);
+
+    if (activePage !== 'admin' && activePage !== 'not-found') {
+      trackVirtualPageView({
+        pagePath: routePath,
+        pageTitle: title,
+        pageLocation: canonicalUrl,
+      });
+    }
+  }, [activePage, settings, detailProject, detailPost]);
 
   // Inject GA4 or GTM only if configured with strictly validated public IDs
   useEffect(() => {
@@ -413,7 +468,7 @@ export function SeoHead({
 
     const inline = document.createElement('script');
     inline.id = 'ga4-inline-init';
-    inline.textContent = `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '${gaId}');`;
+    inline.textContent = `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '${gaId}', { send_page_view: false });`;
     document.head.appendChild(inline);
   }, [settings.gaMeasurementId]);
 

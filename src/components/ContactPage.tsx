@@ -23,17 +23,14 @@ import type { SiteSettingsRecord } from '../db/repository';
 import { BreadcrumbNav } from './BreadcrumbNav';
 import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
 
+import { savePendingLeadSummary } from '../lib/analytics';
+
 interface ContactPageProps {
   initialService?: string;
   settings?: SiteSettingsRecord;
   siteContent?: ExtendedSiteContent;
   onNavigateHome?: () => void;
-}
-
-function createChallengePair(): [number, number] {
-  const a = Math.floor(Math.random() * 6) + 2;
-  const b = Math.floor(Math.random() * 6) + 2;
-  return [a, b];
+  onSubmittedThankYou?: () => void;
 }
 
 export function ContactPage({
@@ -41,6 +38,7 @@ export function ContactPage({
   settings = DEFAULT_CLIENT_SITE_SETTINGS,
   siteContent = DEFAULT_EXTENDED_SITE_CONTENT,
   onNavigateHome,
+  onSubmittedThankYou,
 }: ContactPageProps) {
   const activeServicesList =
     siteContent.coreServices.length > 0 ? siteContent.coreServices : CORE_SERVICES;
@@ -67,10 +65,7 @@ export function ContactPage({
   const [message, setMessage] = useState('');
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [websiteUrl, setWebsiteUrl] = useState('');
-  const [challengePair, setChallengePair] = useState<[number, number]>(() =>
-    createChallengePair()
-  );
-  const [challengeInput, setChallengeInput] = useState('');
+  const [formOpenedAt] = useState<number>(() => Date.now());
   const [submitting, setSubmitting] = useState(false);
   const [enquiryRefId, setEnquiryRefId] = useState<number | null>(null);
   const [error, setError] = useState('');
@@ -106,12 +101,6 @@ export function ContactPage({
       setError('Please confirm consent so your enquiry can be stored and answered.');
       return;
     }
-    const parsedChallenge = Number(challengeInput.trim());
-    const expected = challengePair[0] + challengePair[1];
-    if (!Number.isFinite(parsedChallenge) || parsedChallenge !== expected) {
-      setError(`Please solve the quick check: ${challengePair[0]} + ${challengePair[1]}.`);
-      return;
-    }
 
     setError('');
     setSubmitting(true);
@@ -129,8 +118,7 @@ export function ContactPage({
           message: message.trim(),
           consentAccepted: true,
           websiteUrl,
-          challengeExpected: expected,
-          challengeAnswer: parsedChallenge,
+          formElapsedMs: Math.max(0, Date.now() - formOpenedAt),
         }),
       });
       const payload = (await response.json().catch(() => ({}))) as {
@@ -139,6 +127,18 @@ export function ContactPage({
       };
       if (!response.ok) {
         setError(payload.error || 'Could not submit your enquiry. Please try again.');
+        return;
+      }
+      savePendingLeadSummary({
+        enquiryId: payload.enquiryId ?? null,
+        name: name.trim(),
+        email: email.trim(),
+        service: service.trim() || 'Design Collaboration',
+        company: company.trim(),
+        submittedAt: Date.now(),
+      });
+      if (onSubmittedThankYou) {
+        onSubmittedThankYou();
         return;
       }
       setEnquiryRefId(payload.enquiryId ?? null);
@@ -158,8 +158,6 @@ export function ContactPage({
     setSubject('');
     setMessage('');
     setConsentAccepted(false);
-    setChallengePair(createChallengePair());
-    setChallengeInput('');
     setEnquiryRefId(null);
     setSubmitted(false);
   };
@@ -284,9 +282,10 @@ export function ContactPage({
                     <label htmlFor="contact-website-url">Website</label>
                     <input
                       id="contact-website-url"
+                      name="company_website_hp"
                       type="text"
                       tabIndex={-1}
-                      autoComplete="off"
+                      autoComplete="new-password"
                       value={websiteUrl}
                       onChange={(e) => setWebsiteUrl(e.target.value)}
                     />
@@ -437,31 +436,8 @@ export function ContactPage({
                     />
                   </div>
 
-                  {/* Verification & Consent */}
-                  <div className="rounded-2xl border border-white/[0.08] bg-[#1B1E25] p-4 space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <label
-                        htmlFor="contact-challenge"
-                        className="inline-flex items-center gap-2 text-xs font-semibold text-white"
-                      >
-                        <ShieldCheck className="h-4 w-4 text-[#7DE917]" />
-                        <span>
-                          Quick verification: What is {challengePair[0]} +{' '}
-                          {challengePair[1]}?
-                        </span>
-                      </label>
-                      <input
-                        id="contact-challenge"
-                        type="number"
-                        inputMode="numeric"
-                        required
-                        value={challengeInput}
-                        onChange={(e) => setChallengeInput(e.target.value)}
-                        placeholder="Answer"
-                        className="w-24 rounded-full border border-white/[0.12] bg-[#14161B] px-3.5 py-1.5 text-center text-xs font-semibold text-white outline-none focus:border-[#7DE917]"
-                      />
-                    </div>
-
+                  {/* Consent & Spam Protection Notice */}
+                  <div className="rounded-2xl border border-white/[0.08] bg-[#1B1E25] p-4 space-y-2.5">
                     <label className="flex items-start gap-2.5 text-xs leading-relaxed text-[#9CA2AF] cursor-pointer">
                       <input
                         type="checkbox"
@@ -474,6 +450,10 @@ export function ContactPage({
                         {settings.fullName} can respond to my request.
                       </span>
                     </label>
+                    <div className="flex items-center gap-1.5 text-[11px] text-white/45 pl-6">
+                      <ShieldCheck className="h-3.5 w-3.5 text-[#7DE917]" />
+                      <span>Protected automatically against automated spam &amp; abuse.</span>
+                    </div>
                   </div>
 
                   {error && (

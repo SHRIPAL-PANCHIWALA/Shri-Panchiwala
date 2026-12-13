@@ -102,6 +102,35 @@ export const ASSETS = {
   blogFontNotebook: '/src/assets/images/blog_font_pairing_notebook_1796320184060.jpg',
 };
 
+const EDITORIAL_IMAGE_ALTS: Record<string, string> = {
+  '/assets/aistudio/shripal_portrait-960w.webp':
+    'Illustrated portrait of Shripal Panchiwala wearing sunglasses with arms crossed in front of two off-road jeeps',
+  '/assets/aistudio/a318bf11-4270-4b57-a820-72b84f3c4f7f_86801301.JPG':
+    'Illustrated portrait of Shripal Panchiwala wearing sunglasses with arms crossed in front of two off-road jeeps',
+  '/src/assets/images/designer_desk_workspace_1796313607412.jpg':
+    'Designer wearing headphones working at a dual-monitor wooden desk with mobile UI wireframes on screen',
+  '/src/assets/images/blog_design_tool_studio_1796320182393.jpg':
+    'Designer smiling while sketching geometric UI blocks on a tablet at a wooden desk facing a studio monitor',
+  '/src/assets/images/blog_figma_wireframes_flatlay_1796320182144.jpg':
+    'Overhead view of a designer arranging printed UI wireframe cards, color swatches, and a laptop on a white desk',
+  '/src/assets/images/blog_typography_desk_flatlay_1796320182341.jpg':
+    'Overhead view of a designer sketching typography grids in a graph notebook next to color swatches and a laptop',
+  '/src/assets/images/blog_ux_wireframe_sketching_1796320182906.jpg':
+    'Designer in a sunlit studio holding hand-drawn mobile app flow wireframe sketches and a pencil',
+  '/src/assets/images/blog_sprint_team_review_1796320183683.jpg':
+    'Three product team members reviewing mobile interface screens on a studio monitor around a wooden table',
+  '/src/assets/images/blog_font_pairing_notebook_1796320184060.jpg':
+    'Overhead close-up of a hand lettering in an open notebook beside brand identity sticky notes and a cup of matcha',
+  '/src/assets/images/john_carter_portrait_1796313607221.jpg':
+    'Studio headshot of a bearded designer wearing glasses and a dark sweater resting his arms on a wooden desk',
+};
+
+export function getEditorialImageAlt(src: string | undefined, fallback: string): string {
+  if (!src) return fallback;
+  const clean = src.trim();
+  return EDITORIAL_IMAGE_ALTS[clean] || fallback;
+}
+
 export function safeExternalUrl(url: string | undefined, fallback = '#'): string {
   if (!url) return fallback;
   const trimmed = url.trim();
@@ -128,9 +157,9 @@ export const CONTACT_FAQ_ITEMS = [
       'My four core services are Product Design, UX/UI Design, Brand Design, and No-Code Framer Development. Whether you need a new SaaS dashboard, a crisp design system, or a launch-ready marketing site, every build is made to convert and scale cleanly.',
   },
   {
-    question: 'Do you work with remote and global product teams?',
+    question: 'Do you work with product teams across India?',
     answer:
-      'Yes. Based in Ahmedabad, India, I work closely with startups, SaaS teams, and founders across the United States, United Kingdom, Europe, and Asia using async Loom walkthroughs, Figma files, and weekly sprint reviews.',
+      'Yes — based in Ahmedabad, I collaborate with founders, startups, and product teams across India using Figma, async Loom walkthroughs, and regular sprint reviews.',
   },
 ];
 
@@ -943,32 +972,7 @@ export const ALL_SERVICE_CATEGORIES: ExtendedServiceCategory[] = [
   },
 ];
 
-export const TESTIMONIALS: TestimonialItem[] = [
-  {
-    id: 'sophie-moore',
-    quote:
-      '"Shripal consistently elevated our product and marketing design above our expectations. His attention to typographic detail and rapid Webflow execution helped us ship our Series B relaunch ahead of schedule."',
-    name: 'Sophie Moore',
-    role: 'VP of Marketing at Techbeta X',
-    avatar: ASSETS.avatarSophie,
-  },
-  {
-    id: 'david-chen',
-    quote:
-      '"Working with Shripal felt like embedding a principal design partner directly inside our founding team. Our new Invstor X portal doubled inbound founder decks within the first thirty days."',
-    name: 'David Chen',
-    role: 'Managing Partner at Invstor X',
-    avatar: ASSETS.avatarDavid,
-  },
-  {
-    id: 'elena-brooks',
-    quote:
-      '"Shripal brings rare clarity to complex fintech workflows. He untangled our multi-currency treasury dashboard into an interface our customers genuinely enjoy opening every morning."',
-    name: 'Elena Brooks',
-    role: 'Head of Product at Bnkify X',
-    avatar: ASSETS.avatarElena,
-  },
-];
+export const TESTIMONIALS: TestimonialItem[] = [];
 
 export const PRODUCTS: ProductItem[] = [
   {
@@ -1456,16 +1460,16 @@ export const DEFAULT_CLIENT_SITE_SETTINGS: SiteSettingsRecord = {
   aboutHeadline:
     "Hello! I'm a passionate Product Designer, with over 3 years of experience, based in Ahmedabad",
   aboutStory:
-    'Based in Ahmedabad, India, I lead design work across Product Design, UX/UI Design, Brand Design, UX research, and No-Code Framer builds for global product teams.',
+    'Based in Ahmedabad, India, I lead design work across Product Design, UX/UI Design, Brand Design, UX research, and No-Code Framer builds for product teams across India.',
   email: CONTACT_INFO.email,
   phone: CONTACT_INFO.phone,
   location: CONTACT_INFO.location,
   dribbbleUrl: SOCIAL_LINKS[0].url,
   behanceUrl: SOCIAL_LINKS[1].url,
   linkedinUrl: SOCIAL_LINKS[2].url,
-  seoTitle: 'Shripal Panchiwala — Product Designer, UX/UI & Brand Design Portfolio',
+  seoTitle: 'Shripal Panchiwala — Product & UX/UI Designer | Shri Design',
   seoDescription:
-    'Shripal Panchiwala is a Product Designer and UX/UI Designer in India. Explore SaaS, fintech, and brand design portfolio case studies or start a project.',
+    'Shripal Panchiwala is a Product Designer and UX/UI Designer in India. Explore SaaS, fintech, and brand design case studies or start a project.',
   seoKeywords:
     'Shripal Panchiwala, Shripal Panchiwala Product Designer, Shripal Panchiwala Portfolio, Product Design, UX/UI Design, Graphic & Brand Design, No-Code Development, Framer Development, UX Research, SaaS Product Designer India, Ahmedabad Product Designer',
   gaMeasurementId: '',

@@ -50,7 +50,7 @@ export function TrustedCompaniesSection({ companies }: TrustedCompaniesSectionPr
               <div className="flex h-12 w-16 sm:h-14 sm:w-20 items-center justify-center overflow-hidden rounded-xl bg-[#1B1E25] p-2">
                 <img
                   src={co.logoUrl}
-                  alt={co.name}
+                  alt={`${co.name} logo`}
                   loading="lazy"
                   decoding="async"
                   referrerPolicy="no-referrer"

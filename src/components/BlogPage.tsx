@@ -7,7 +7,11 @@ import {
   X,
 } from 'lucide-react';
 import { motion, useScroll, useTransform } from 'motion/react';
-import { BLOG_POSTS, BlogPost } from '../data/portfolioData';
+import {
+  BLOG_POSTS,
+  BlogPost,
+  getEditorialImageAlt,
+} from '../data/portfolioData';
 import { BreadcrumbNav } from './BreadcrumbNav';
 import { ResponsiveImage } from './ResponsiveImage';
 import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
@@ -38,6 +42,8 @@ export function BlogPage({
   const [currentPage, setCurrentPage] = useState(1);
 
   const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterWebsiteUrl, setNewsletterWebsiteUrl] = useState('');
+  const [newsletterOpenedAt] = useState<number>(() => Date.now());
   const [newsletterSubmitting, setNewsletterSubmitting] = useState(false);
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
   const [newsletterError, setNewsletterError] = useState<string | null>(null);
@@ -93,7 +99,11 @@ export function BlogPage({
       const response = await fetch('/api/newsletter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: trimmed }),
+        body: JSON.stringify({
+          email: trimmed,
+          websiteUrl: newsletterWebsiteUrl,
+          formElapsedMs: Math.max(0, Date.now() - newsletterOpenedAt),
+        }),
       });
       const data = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) {
@@ -213,7 +223,7 @@ export function BlogPage({
               <ResponsiveImage
                 priority
                 src={featuredPost.image}
-                alt={featuredPost.title}
+                alt={getEditorialImageAlt(featuredPost.image, featuredPost.title)}
                 width={1200}
                 height={896}
                 sizes="(max-width: 1024px) 92vw, 600px"
@@ -309,6 +319,16 @@ export function BlogPage({
                 </div>
               ) : (
                 <form onSubmit={handleNewsletterSubmit} className="mt-6 space-y-3">
+                  <div className="hidden" aria-hidden="true">
+                    <input
+                      name="company_website_hp"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="new-password"
+                      value={newsletterWebsiteUrl}
+                      onChange={(e) => setNewsletterWebsiteUrl(e.target.value)}
+                    />
+                  </div>
                   <input
                     type="email"
                     value={newsletterEmail}
@@ -387,7 +407,7 @@ export function BlogPage({
                       <div className="h-[175px] overflow-hidden rounded-[16px] bg-[#1B1E25]">
                         <ResponsiveImage
                           src={post.image}
-                          alt={post.title}
+                          alt={getEditorialImageAlt(post.image, post.title)}
                           width={1200}
                           height={896}
                           sizes="(max-width: 640px) 92vw, 340px"

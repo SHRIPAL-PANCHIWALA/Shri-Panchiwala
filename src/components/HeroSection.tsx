@@ -6,6 +6,7 @@ import {
   DEFAULT_EXTENDED_SITE_CONTENT,
   ExtendedSiteContent,
   ShowcasePreview,
+  getEditorialImageAlt,
   safeExternalUrl,
 } from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
@@ -227,7 +228,10 @@ export function HeroSection({
                 <div className="aspect-square overflow-hidden rounded-[20px] bg-[#1B1E25]">
                   <ResponsiveImage
                     src={siteContent.heroPortraitUrl}
-                    alt={`${settings.fullName} - ${settings.roleTitle}`}
+                    alt={getEditorialImageAlt(
+                      siteContent.heroPortraitUrl,
+                      `Illustrated portrait of ${settings.fullName}`
+                    )}
                     width={1024}
                     height={1024}
                     priority

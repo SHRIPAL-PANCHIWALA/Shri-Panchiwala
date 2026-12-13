@@ -7,6 +7,7 @@ import { ProjectsSection } from './components/ProjectsSection';
 import { ServicesSection } from './components/ServicesSection';
 import { TestimonialsAndCta } from './components/TestimonialsAndCta';
 import { ActiveRoutePage, SeoHead } from './components/SeoHead';
+import { ConsentBanner } from './components/ConsentBanner';
 import { Footer } from './components/Footer';
 import {
   AboutModal,
@@ -31,6 +32,12 @@ import type { SiteSettingsRecord, TrustedCompanyRecord } from './db/repository';
 
 const ContactPage = lazy(() =>
   import('./components/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
+const ThankYouPage = lazy(() =>
+  import('./components/ThankYouPage').then((m) => ({ default: m.ThankYouPage }))
+);
+const NotFoundPage = lazy(() =>
+  import('./components/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
 );
 const ServicesPage = lazy(() =>
   import('./components/ServicesPage').then((m) => ({ default: m.ServicesPage }))
@@ -129,42 +136,51 @@ function parseLocationRoute(
 ): { page: ActiveRoutePage; slug?: string } {
   const cleanPath = pathname.replace(/\/+$/, '') || '/';
 
-  if (cleanPath === '/admin') return { page: 'admin' };
+  if (cleanPath === '/admin' || cleanPath === '/login') return { page: 'admin' };
   if (cleanPath === '/privacy') return { page: 'privacy' };
   if (cleanPath === '/terms') return { page: 'terms' };
   if (cleanPath === '/contact') return { page: 'contact' };
+  if (cleanPath === '/thank-you') return { page: 'thank-you' };
   if (cleanPath === '/services') return { page: 'services' };
   if (cleanPath === '/about') return { page: 'about' };
   if (cleanPath.startsWith('/blog/')) {
     const slug = decodeURIComponent(cleanPath.slice('/blog/'.length));
-    return slug ? { page: 'blog-detail', slug } : { page: 'blog' };
+    return slug && !slug.includes('/')
+      ? { page: 'blog-detail', slug }
+      : { page: 'not-found' };
   }
   if (cleanPath === '/blog') return { page: 'blog' };
   if (cleanPath.startsWith('/work/')) {
     const slug = decodeURIComponent(cleanPath.slice('/work/'.length));
-    return slug ? { page: 'work-detail', slug } : { page: 'work' };
+    return slug && !slug.includes('/')
+      ? { page: 'work-detail', slug }
+      : { page: 'not-found' };
   }
   if (cleanPath === '/work') return { page: 'work' };
 
-  // Backward-compatible fallback for legacy #hash links
-  if (hash === '#admin') return { page: 'admin' };
-  if (hash === '#privacy') return { page: 'privacy' };
-  if (hash === '#terms') return { page: 'terms' };
-  if (hash === '#contact') return { page: 'contact' };
-  if (hash === '#services') return { page: 'services' };
-  if (hash === '#about') return { page: 'about' };
-  if (hash.startsWith('#blog/')) {
-    const slug = decodeURIComponent(hash.slice('#blog/'.length));
-    return slug ? { page: 'blog-detail', slug } : { page: 'blog' };
+  if (cleanPath === '/') {
+    // Backward-compatible fallback for legacy #hash links
+    if (hash === '#admin') return { page: 'admin' };
+    if (hash === '#privacy') return { page: 'privacy' };
+    if (hash === '#terms') return { page: 'terms' };
+    if (hash === '#contact') return { page: 'contact' };
+    if (hash === '#thank-you') return { page: 'thank-you' };
+    if (hash === '#services') return { page: 'services' };
+    if (hash === '#about') return { page: 'about' };
+    if (hash.startsWith('#blog/')) {
+      const slug = decodeURIComponent(hash.slice('#blog/'.length));
+      return slug ? { page: 'blog-detail', slug } : { page: 'blog' };
+    }
+    if (hash === '#blog') return { page: 'blog' };
+    if (hash.startsWith('#work/')) {
+      const slug = decodeURIComponent(hash.slice('#work/'.length));
+      return slug ? { page: 'work-detail', slug } : { page: 'work' };
+    }
+    if (hash === '#work') return { page: 'work' };
+    return { page: 'home' };
   }
-  if (hash === '#blog') return { page: 'blog' };
-  if (hash.startsWith('#work/')) {
-    const slug = decodeURIComponent(hash.slice('#work/'.length));
-    return slug ? { page: 'work-detail', slug } : { page: 'work' };
-  }
-  if (hash === '#work') return { page: 'work' };
 
-  return { page: 'home' };
+  return { page: 'not-found' };
 }
 
 export default function App() {
@@ -223,6 +239,8 @@ export default function App() {
   } | null>(null);
 
   const [aboutModalOpen, setAboutModalOpen] = useState(false);
+  const [consentSettingsOpen, setConsentSettingsOpen] = useState(false);
+  const [publicDataLoaded, setPublicDataLoaded] = useState(false);
 
   const refreshPublicData = useCallback(async () => {
     try {
@@ -246,7 +264,11 @@ export default function App() {
         setLiveProjects(data.projects);
         if (parsed.page === 'work-detail' && parsed.slug) {
           const matchedProject = data.projects.find((p) => p.id === parsed.slug);
-          if (matchedProject) setDetailProject(matchedProject);
+          if (matchedProject) {
+            setDetailProject(matchedProject);
+          } else {
+            setActivePage('not-found');
+          }
         }
       }
       if (Array.isArray(data.posts) && data.posts.length > 0) {
@@ -254,9 +276,14 @@ export default function App() {
         setLivePosts(data.posts);
         if (parsed.page === 'blog-detail' && parsed.slug) {
           const matchedPost = data.posts.find((p) => p.id === parsed.slug);
-          if (matchedPost) setDetailPost(matchedPost);
+          if (matchedPost) {
+            setDetailPost(matchedPost);
+          } else {
+            setActivePage('not-found');
+          }
         }
       }
+      setPublicDataLoaded(true);
     } catch {
       // Retain instant client defaults if backend is warming up
     }
@@ -284,10 +311,20 @@ export default function App() {
       const parsed = parseLocationRoute(window.location.pathname, window.location.hash);
       if (parsed.page === 'blog-detail' && parsed.slug) {
         const match = livePostsRef.current.find((p) => p.id === parsed.slug);
-        if (match) setDetailPost(match);
+        if (match) {
+          setDetailPost(match);
+        } else if (publicDataLoaded) {
+          setActivePage('not-found');
+          return;
+        }
       } else if (parsed.page === 'work-detail' && parsed.slug) {
         const match = liveProjectsRef.current.find((p) => p.id === parsed.slug);
-        if (match) setDetailProject(match);
+        if (match) {
+          setDetailProject(match);
+        } else if (publicDataLoaded) {
+          setActivePage('not-found');
+          return;
+        }
       }
       setActivePage(parsed.page);
     };
@@ -297,7 +334,7 @@ export default function App() {
       window.removeEventListener('hashchange', syncRouteFromLocation);
       window.removeEventListener('popstate', syncRouteFromLocation);
     };
-  }, []);
+  }, [publicDataLoaded]);
 
   const pushCleanRoute = (targetPath: string) => {
     if (window.location.pathname !== targetPath || window.location.hash) {
@@ -403,6 +440,12 @@ export default function App() {
     resetPageScroll();
   };
 
+  const handleOpenThankYouPage = () => {
+    setActivePage('thank-you');
+    pushCleanRoute('/thank-you');
+    resetPageScroll();
+  };
+
   const routeViewKey =
     activePage === 'work-detail'
       ? `work-detail-${detailProject.id}`
@@ -423,7 +466,6 @@ export default function App() {
         <SeoHead
           activePage={activePage}
           settings={siteSettings}
-          faqs={siteContent.faqs}
           detailProject={detailProject}
           detailPost={detailPost}
         />
@@ -513,6 +555,23 @@ export default function App() {
                         settings={siteSettings}
                         siteContent={siteContent}
                         onNavigateHome={() => handleNavigate('top')}
+                        onSubmittedThankYou={handleOpenThankYouPage}
+                      />
+                    ) : activePage === 'thank-you' ? (
+                      <ThankYouPage
+                        settings={siteSettings}
+                        onNavigateHome={() => handleNavigate('top')}
+                        onOpenWork={handleOpenWorkPage}
+                        onOpenServices={handleOpenServicesPage}
+                        onOpenContact={() => handleOpenContact()}
+                      />
+                    ) : activePage === 'not-found' ? (
+                      <NotFoundPage
+                        onNavigateHome={() => handleNavigate('top')}
+                        onOpenWork={handleOpenWorkPage}
+                        onOpenServices={handleOpenServicesPage}
+                        onOpenBlog={handleOpenBlogPage}
+                        onOpenContact={() => handleOpenContact()}
                       />
                     ) : activePage === 'services' ? (
                       <ServicesPage
@@ -560,17 +619,58 @@ export default function App() {
                               : 'Terms of Service & Portfolio Guidelines'}
                           </h1>
                           <p className="mt-4 text-sm text-white/55">
-                            Last updated: <time dateTime="2026-12-12">December 12, 2026</time>
+                            Last updated: <time dateTime="2026-12-13">December 13, 2026</time>
                           </p>
-                          <div className="mt-6 space-y-4 text-[15px] leading-[1.7] text-[#9CA2AF]">
+                          <div className="mt-6 space-y-5 text-[15px] leading-[1.7] text-[#9CA2AF]">
                             {activePage === 'privacy' ? (
                               <>
                                 <p>
-                                  This portfolio operated by {siteSettings.fullName} ({siteSettings.brandName}) collects only the information you voluntarily submit through the project enquiry or newsletter forms, such as your name, email address, and project brief.
+                                  This website, operated by {siteSettings.fullName} ({siteSettings.brandName}), collects only the minimum information required to answer client enquiries, deliver requested blog updates, prevent spam, and measure site performance responsibly.
                                 </p>
-                                <p>
-                                  Submitted details are used solely to respond to design collaboration requests and are never sold or shared with third-party data brokers. To request updates or deletion of your enquiry data, email {siteSettings.email}.
-                                </p>
+                                <div>
+                                  <h2 className="font-display text-lg font-semibold text-white">
+                                    1. Information We Collect Directly
+                                  </h2>
+                                  <ul className="mt-2 list-disc pl-5 space-y-1.5 text-sm">
+                                    <li>
+                                      <strong className="text-white/90">Project Enquiry Form (/contact):</strong> Your name, email address, optional phone number, company name, selected service, subject, message, and explicit consent timestamp, stored in our PostgreSQL database and emailed via SMTP solely to reply to your enquiry. A brief confirmation summary is temporarily held in browser <code className="text-white/85">sessionStorage</code> (<code className="text-white/85">shri_last_enquiry_summary</code> and <code className="text-white/85">shri_last_lead_ref</code>) so the /thank-you page can show your reference number without duplicating conversion events.
+                                    </li>
+                                    <li>
+                                      <strong className="text-white/90">Newsletter Form (/blog):</strong> Your email address, stored only to send UI/UX and portfolio updates when you choose to subscribe.
+                                    </li>
+                                  </ul>
+                                </div>
+                                <div>
+                                  <h2 className="font-display text-lg font-semibold text-white">
+                                    2. Security, Spam Protection &amp; Server Logs
+                                  </h2>
+                                  <p className="mt-1.5 text-sm">
+                                    To protect forms against automated abuse and enforce rate limits, our server processes a one-way salted SHA-256 hash of your IP address and a truncated browser User-Agent string alongside submissions. Raw IP addresses are not stored in our enquiry records.
+                                  </p>
+                                </div>
+                                <div>
+                                  <h2 className="font-display text-lg font-semibold text-white">
+                                    3. Analytics &amp; EU / UK / Swiss Cookie Consent
+                                  </h2>
+                                  <p className="mt-1.5 text-sm">
+                                    We load Google Tag Manager and Google Analytics 4 with Google Consent Mode v2 enabled. For visitors in the European Economic Area, the United Kingdom, and Switzerland, analytics cookies remain denied by default unless you click Accept Analytics. Advertising tracking (ad storage, user data, and ad personalization) remains permanently disabled. Your choice is saved locally in your browser under the key <code className="text-white/85">shri_consent_v1</code>.
+                                  </p>
+                                </div>
+                                <div>
+                                  <h2 className="font-display text-lg font-semibold text-white">
+                                    4. Your Rights &amp; Data Deletion
+                                  </h2>
+                                  <p className="mt-1.5 text-sm">
+                                    We never sell, rent, or trade personal details. You may request access to, correction of, or complete deletion of any enquiry or newsletter email at any time by writing to{' '}
+                                    <a
+                                      href={`mailto:${siteSettings.email}`}
+                                      className="text-[#7DE917] underline underline-offset-2"
+                                    >
+                                      {siteSettings.email}
+                                    </a>
+                                    .
+                                  </p>
+                                </div>
                               </>
                             ) : (
                               <>
@@ -594,6 +694,15 @@ export default function App() {
                             >
                               Back to portfolio
                             </a>
+                            {activePage === 'privacy' && (
+                              <button
+                                type="button"
+                                onClick={() => setConsentSettingsOpen(true)}
+                                className="inline-flex items-center justify-center rounded-full border border-white/[0.14] bg-[#1B1E25] px-6 py-2.5 text-sm font-medium text-white hover:border-[#7DE917] cursor-pointer"
+                              >
+                                Manage Cookie &amp; Analytics Preferences
+                              </button>
+                            )}
                             <a
                               href="/contact"
                               onClick={(e) => {
@@ -641,7 +750,14 @@ export default function App() {
         onOpenBlog={handleOpenBlogPage}
         onOpenPrivacy={handleOpenPrivacyPage}
         onOpenTerms={handleOpenTermsPage}
+        onOpenConsentSettings={() => setConsentSettingsOpen(true)}
         onOpenAdmin={handleOpenAdminPage}
+      />
+
+      <ConsentBanner
+        forceOpen={consentSettingsOpen}
+        onCloseForceOpen={() => setConsentSettingsOpen(false)}
+        onOpenPrivacy={handleOpenPrivacyPage}
       />
 
       {/* Interactive Modals & Drawers */}
@@ -692,6 +808,7 @@ export default function App() {
         isOpen={contactOpen}
         initialService={contactService}
         onClose={() => setContactOpen(false)}
+        onSubmittedThankYou={handleOpenThankYouPage}
       />
       </div>
     </MotionConfig>

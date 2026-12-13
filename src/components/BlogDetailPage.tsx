@@ -12,6 +12,7 @@ import {
   BLOG_POSTS,
   BlogPost,
   DEFAULT_CLIENT_SITE_SETTINGS,
+  getEditorialImageAlt,
   safeExternalUrl,
 } from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
@@ -37,6 +38,8 @@ export function BlogDetailPage({
   onNavigateHome,
 }: BlogDetailPageProps) {
   const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [newsletterWebsiteUrl, setNewsletterWebsiteUrl] = useState('');
+  const [newsletterOpenedAt] = useState<number>(() => Date.now());
   const [newsletterSubmitting, setNewsletterSubmitting] = useState(false);
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
   const [newsletterError, setNewsletterError] = useState<string | null>(null);
@@ -65,7 +68,11 @@ export function BlogDetailPage({
       const response = await fetch('/api/newsletter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: trimmed }),
+        body: JSON.stringify({
+          email: trimmed,
+          websiteUrl: newsletterWebsiteUrl,
+          formElapsedMs: Math.max(0, Date.now() - newsletterOpenedAt),
+        }),
       });
       const data = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) {
@@ -165,7 +172,7 @@ export function BlogDetailPage({
             <ResponsiveImage
               priority
               src={post.image}
-              alt={post.title}
+              alt={getEditorialImageAlt(post.image, post.title)}
               width={1200}
               height={896}
               sizes="(max-width: 640px) 92vw, 860px"
@@ -242,7 +249,7 @@ export function BlogDetailPage({
         >
           <ResponsiveImage
             src={post.secondaryImage}
-            alt={`${post.title} studio workflow`}
+            alt={getEditorialImageAlt(post.secondaryImage, post.title)}
             width={1200}
             height={896}
             sizes="(max-width: 640px) 92vw, 660px"
@@ -381,6 +388,16 @@ export function BlogDetailPage({
               </div>
             ) : (
               <form onSubmit={handleNewsletterSubmit} className="mt-7">
+                <div className="hidden" aria-hidden="true">
+                  <input
+                    name="company_website_hp"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="new-password"
+                    value={newsletterWebsiteUrl}
+                    onChange={(e) => setNewsletterWebsiteUrl(e.target.value)}
+                  />
+                </div>
                 <div className="flex items-center justify-between gap-2 rounded-full border border-white/[0.1] bg-[#1B1E25] p-1.5 pl-4 shadow-sm focus-within:border-[#7DE917]">
                   <input
                     type="email"
@@ -425,7 +442,7 @@ export function BlogDetailPage({
           >
             <ResponsiveImage
               src={ASSETS.johnPortrait}
-              alt={`${settings.fullName} portrait`}
+              alt=""
               width={56}
               height={56}
               sizes="56px"
@@ -505,7 +522,7 @@ export function BlogDetailPage({
                   <div className="h-[175px] overflow-hidden rounded-[16px] bg-[#1B1E25]">
                     <ResponsiveImage
                       src={related.image}
-                      alt={related.title}
+                      alt={getEditorialImageAlt(related.image, related.title)}
                       width={1200}
                       height={896}
                       sizes="(max-width: 768px) 92vw, 320px"

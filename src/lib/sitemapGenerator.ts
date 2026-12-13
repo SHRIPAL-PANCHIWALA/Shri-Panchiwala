@@ -133,6 +133,8 @@ export function buildSitemapArtifacts(input: SitemapBuildInput): SitemapGenerati
     { loc: `${baseUrl}/services`, lastmod: siteLastMod, changefreq: 'monthly', priority: '0.9' },
     { loc: `${baseUrl}/blog`, lastmod: siteLastMod, changefreq: 'weekly', priority: '0.85' },
     { loc: `${baseUrl}/contact`, lastmod: siteLastMod, changefreq: 'monthly', priority: '0.85' },
+    { loc: `${baseUrl}/privacy`, lastmod: siteLastMod, changefreq: 'yearly', priority: '0.4' },
+    { loc: `${baseUrl}/terms`, lastmod: siteLastMod, changefreq: 'yearly', priority: '0.4' },
   ];
 
   const caseStudyRoutes = uniqueProjects.map((project) => {

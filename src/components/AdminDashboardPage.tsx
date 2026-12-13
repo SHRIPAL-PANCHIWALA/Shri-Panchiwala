@@ -3473,7 +3473,7 @@ export function AdminDashboardPage({
                 Client Testimonials &amp; Contact FAQs
               </h2>
               <p className="text-xs text-[#9CA2AF]">
-                Manage homepage client reviews, avatars, and contact page frequently asked questions.
+                Only publish verified client reviews with real attribution. The testimonials block automatically hides if none are added.
               </p>
             </div>
             <button
@@ -3518,12 +3518,12 @@ export function AdminDashboardPage({
                       ...siteContentForm.testimonials,
                       {
                         id: `client-${Date.now()}`,
-                        quote: '"Shripal delivered high-impact product UX ahead of launch."',
-                        name: 'New Client',
-                        role: 'Founder',
+                        quote: '"Paste verified client quote here"',
+                        name: 'Client Name',
+                        role: 'Role, Company',
                         avatar:
                           siteContentForm.testimonials[0]?.avatar ||
-                          '/src/assets/images/avatar_sophie_moore_1796320182393.jpg',
+                          '/assets/aistudio/shripal_portrait-960w.webp',
                       },
                     ],
                   })
@@ -3559,20 +3559,19 @@ export function AdminDashboardPage({
                         />
                       </label>
                     </div>
-                    {siteContentForm.testimonials.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setSiteContentForm({
-                            ...siteContentForm,
-                            testimonials: siteContentForm.testimonials.filter((_, i) => i !== idx),
-                          })
-                        }
-                        className="text-white/40 hover:text-rose-400 cursor-pointer"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSiteContentForm({
+                          ...siteContentForm,
+                          testimonials: siteContentForm.testimonials.filter((_, i) => i !== idx),
+                        })
+                      }
+                      aria-label={`Remove testimonial ${t.name}`}
+                      className="text-white/40 hover:text-rose-400 cursor-pointer"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <input

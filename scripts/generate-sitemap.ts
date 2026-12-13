@@ -12,7 +12,7 @@ async function main() {
     process.env.APP_URL ||
     process.env.SITE_URL ||
     process.env.VITE_APP_URL ||
-    'https://shripalpanchiwala.com';
+    'https://shri-panchiwala.vercel.app';
 
   const hasDbConfig = Boolean(
     (process.env.SQL_HOST && process.env.SQL_USER && process.env.SQL_DB_NAME) ||

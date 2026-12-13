@@ -22,6 +22,7 @@ interface FooterProps {
   onOpenBlog: () => void;
   onOpenPrivacy?: () => void;
   onOpenTerms?: () => void;
+  onOpenConsentSettings?: () => void;
   onOpenAdmin?: () => void;
 }
 
@@ -36,6 +37,7 @@ export function Footer({
   onOpenBlog,
   onOpenPrivacy,
   onOpenTerms,
+  onOpenConsentSettings,
   onOpenAdmin,
 }: FooterProps) {
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -196,7 +198,7 @@ export function Footer({
             >
               <img
                 src={logoSrc}
-                alt={`${settings.brandName} Logo`}
+                alt=""
                 width={512}
                 height={475}
                 loading="lazy"
@@ -333,6 +335,15 @@ export function Footer({
               >
                 Terms
               </a>
+            )}
+            {onOpenConsentSettings && (
+              <button
+                type="button"
+                onClick={onOpenConsentSettings}
+                className="text-white/55 transition-colors hover:text-[#7DE917] cursor-pointer"
+              >
+                Cookie Settings
+              </button>
             )}
             {onOpenAdmin && (
               <button

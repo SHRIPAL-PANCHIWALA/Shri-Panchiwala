@@ -51,95 +51,147 @@ export function TestimonialsAndCta({
 
   return (
     <>
-      {/* Client Testimonials Slider */}
-      {siteContent.sectionVisibility.testimonials && current && (
+      {/* Client Reviews Section (Real verified reviews, or transparent placeholders only) */}
+      {siteContent.sectionVisibility.testimonials && (
         <section id="testimonials" className="py-16 sm:py-24 overflow-x-clip bg-[#0B0C0F]">
           <div className="mx-auto max-w-[1160px] px-5 sm:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-              <motion.div
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={MOBILE_SAFE_VIEWPORT}
-                transition={{ duration: 0.4 }}
-                className="lg:col-span-5"
-              >
-                <h2
-                  id="testimonials-heading"
-                  className="font-display text-3xl sm:text-[42px] font-bold leading-[1.15] tracking-[-0.025em] text-white"
+            {current ? (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                <motion.div
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={MOBILE_SAFE_VIEWPORT}
+                  transition={{ duration: 0.4 }}
+                  className="lg:col-span-5"
                 >
-                  {siteContent.testimonialsHeading.replace(/\.$/, '')}
-                  <span className="text-[#7DE917]">.</span>
-                </h2>
-                <div className="mt-8 flex items-center gap-3">
-                  <motion.button
-                    type="button"
-                    whileHover={isDesktopMotion ? { scale: 1.06 } : undefined}
-                    whileTap={{ scale: 0.94 }}
-                    onClick={handlePrev}
-                    aria-label="Previous testimonial"
-                    className="flex h-12 w-12 items-center justify-center rounded-full border border-white/[0.12] bg-[#14161B] text-white shadow-xs transition-colors hover:border-[#7DE917] hover:bg-[#7DE917] hover:text-[#0B0C0F] cursor-pointer"
+                  <h2
+                    id="testimonials-heading"
+                    className="font-display text-3xl sm:text-[42px] font-bold leading-[1.15] tracking-[-0.025em] text-white"
                   >
-                    <ArrowLeft className="h-4 w-4" />
-                  </motion.button>
-                  <motion.button
-                    type="button"
-                    whileHover={isDesktopMotion ? { scale: 1.06 } : undefined}
-                    whileTap={{ scale: 0.94 }}
-                    onClick={handleNext}
-                    aria-label="Next testimonial"
-                    className="flex h-12 w-12 items-center justify-center rounded-full border border-white/[0.12] bg-[#14161B] text-white shadow-xs transition-colors hover:border-[#7DE917] hover:bg-[#7DE917] hover:text-[#0B0C0F] cursor-pointer"
-                  >
-                    <ArrowRight className="h-4 w-4" />
-                  </motion.button>
-                  <span className="ml-2 text-xs font-medium text-white/50 tabular-nums">
-                    {String(safeIndex + 1).padStart(2, '0')} /{' '}
-                    {String(testimonials.length).padStart(2, '0')}
-                  </span>
-                </div>
-              </motion.div>
+                    {siteContent.testimonialsHeading.replace(/\.$/, '')}
+                    <span className="text-[#7DE917]">.</span>
+                  </h2>
+                  <div className="mt-8 flex items-center gap-3">
+                    <motion.button
+                      type="button"
+                      whileHover={isDesktopMotion ? { scale: 1.06 } : undefined}
+                      whileTap={{ scale: 0.94 }}
+                      onClick={handlePrev}
+                      aria-label="Previous testimonial"
+                      className="flex h-12 w-12 items-center justify-center rounded-full border border-white/[0.12] bg-[#14161B] text-white shadow-xs transition-colors hover:border-[#7DE917] hover:bg-[#7DE917] hover:text-[#0B0C0F] cursor-pointer"
+                    >
+                      <ArrowLeft className="h-4 w-4" />
+                    </motion.button>
+                    <motion.button
+                      type="button"
+                      whileHover={isDesktopMotion ? { scale: 1.06 } : undefined}
+                      whileTap={{ scale: 0.94 }}
+                      onClick={handleNext}
+                      aria-label="Next testimonial"
+                      className="flex h-12 w-12 items-center justify-center rounded-full border border-white/[0.12] bg-[#14161B] text-white shadow-xs transition-colors hover:border-[#7DE917] hover:bg-[#7DE917] hover:text-[#0B0C0F] cursor-pointer"
+                    >
+                      <ArrowRight className="h-4 w-4" />
+                    </motion.button>
+                    <span className="ml-2 text-xs font-medium text-white/50 tabular-nums">
+                      {String(safeIndex + 1).padStart(2, '0')} /{' '}
+                      {String(testimonials.length).padStart(2, '0')}
+                    </span>
+                  </div>
+                </motion.div>
 
-              <motion.div
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={MOBILE_SAFE_VIEWPORT}
-                transition={{ duration: 0.4, delay: isDesktopMotion ? 0.08 : 0 }}
-                className="lg:col-span-7 overflow-hidden"
-              >
-                <AnimatePresence mode="wait" custom={direction}>
-                  <motion.div
-                    key={current.id}
-                    custom={direction}
-                    initial={{ opacity: 0, x: direction * 14 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: direction * -14 }}
-                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                    className="rounded-[28px] border border-white/[0.08] bg-[#14161B] p-8 sm:p-11 shadow-[0_24px_55px_rgba(0,0,0,0.5)]"
-                  >
-                    <p className="text-base sm:text-lg leading-[1.7] text-white/85">
-                      {current.quote}
-                    </p>
-                    <div className="mt-7 flex items-center gap-4">
-                      <ResponsiveImage
-                        src={current.avatar}
-                        alt={current.name}
-                        width={48}
-                        height={48}
-                        sizes="48px"
-                        className="h-12 w-12 rounded-full object-cover border border-white/[0.12]"
-                      />
-                      <div>
-                        <div className="font-display text-sm font-bold text-white">
-                          {current.name}
+                <motion.div
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={MOBILE_SAFE_VIEWPORT}
+                  transition={{ duration: 0.4, delay: isDesktopMotion ? 0.08 : 0 }}
+                  className="lg:col-span-7 overflow-hidden"
+                >
+                  <AnimatePresence mode="wait" custom={direction}>
+                    <motion.div
+                      key={current.id}
+                      custom={direction}
+                      initial={{ opacity: 0, x: direction * 14 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: direction * -14 }}
+                      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                      className="rounded-[28px] border border-white/[0.08] bg-[#14161B] p-8 sm:p-11 shadow-[0_24px_55px_rgba(0,0,0,0.5)]"
+                    >
+                      <p className="text-base sm:text-lg leading-[1.7] text-white/85">
+                        {current.quote}
+                      </p>
+                      <div className="mt-7 flex items-center gap-4">
+                        <ResponsiveImage
+                          src={current.avatar}
+                          alt=""
+                          width={48}
+                          height={48}
+                          sizes="48px"
+                          className="h-12 w-12 rounded-full object-cover border border-white/[0.12]"
+                        />
+                        <div>
+                          <div className="font-display text-sm font-bold text-white">
+                            {current.name}
+                          </div>
+                          <div className="text-xs font-medium text-white/50">
+                            {current.role}
+                          </div>
                         </div>
-                        <div className="text-xs font-medium text-white/50">
-                          {current.role}
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
+                </motion.div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                <div className="lg:col-span-5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7DE917]">
+                    Client Reviews · Placeholders Only
+                  </p>
+                  <h2
+                    id="testimonials-heading"
+                    className="mt-3 font-display text-3xl sm:text-[42px] font-bold leading-[1.15] tracking-[-0.025em] text-white"
+                  >
+                    {siteContent.testimonialsHeading.replace(/\.$/, '')}
+                    <span className="text-[#7DE917]">.</span>
+                  </h2>
+                  <p className="mt-4 text-sm leading-[1.7] text-[#9CA2AF]">
+                    Only genuine client feedback with written permission is published here. Placeholder slots are shown below until real project reviews are added.
+                  </p>
+                </div>
+
+                <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  {[1, 2].map((slot) => (
+                    <div
+                      key={slot}
+                      className="rounded-[24px] border border-dashed border-white/[0.16] bg-[#14161B] p-6 sm:p-7"
+                    >
+                      <span className="inline-block rounded-full border border-white/[0.1] bg-[#1B1E25] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-white/60">
+                        Review Placeholder 0{slot}
+                      </span>
+                      <p className="mt-4 text-sm leading-[1.7] text-[#9CA2AF]">
+                        &ldquo;[Client quote placeholder — awaiting verified feedback from a completed engagement.]&rdquo;
+                      </p>
+                      <div className="mt-6 flex items-center gap-3 border-t border-white/[0.06] pt-4">
+                        <div
+                          aria-hidden="true"
+                          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/[0.12] bg-[#1B1E25] text-xs font-semibold text-white/40"
+                        >
+                          0{slot}
+                        </div>
+                        <div>
+                          <div className="font-display text-xs font-semibold text-white/80">
+                            Client Name Placeholder
+                          </div>
+                          <div className="text-[11px] text-white/45">
+                            Role &amp; Company (Pending)
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </motion.div>
-                </AnimatePresence>
-              </motion.div>
-            </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </section>
       )}

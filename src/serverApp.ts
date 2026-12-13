@@ -340,13 +340,16 @@ const contactSchema = z.object({
   subject: z.string().min(2).max(160),
   message: z.string().min(10).max(3000),
   consentAccepted: z.literal(true),
-  websiteUrl: z.string().max(0).optional().default(''),
-  challengeExpected: z.number().int().min(2).max(30),
-  challengeAnswer: z.number().int().min(2).max(30),
+  websiteUrl: z.string().max(500).optional().default(''),
+  formElapsedMs: z.number().int().min(0).max(86_400_000).optional(),
+  challengeExpected: z.number().int().min(2).max(30).optional(),
+  challengeAnswer: z.number().int().min(2).max(30).optional(),
 });
 
 const newsletterSchema = z.object({
   email: z.string().email().max(180),
+  websiteUrl: z.string().max(500).optional().default(''),
+  formElapsedMs: z.number().int().min(0).max(86_400_000).optional(),
 });
 
 const httpUrlSchema = z
@@ -607,11 +610,78 @@ const mediaInitSchema = z.object({
   totalSize: z.number().int().min(12).max(MAX_CASE_MEDIA_BYTES),
 });
 
+const STATIC_SPA_ROUTES = new Set([
+  '/',
+  '/about',
+  '/work',
+  '/services',
+  '/blog',
+  '/contact',
+  '/thank-you',
+  '/privacy',
+  '/terms',
+  '/admin',
+  '/login',
+]);
+
+export async function isKnownSpaPageRoute(rawPath: string): Promise<boolean> {
+  const cleanPath = (rawPath.split('?')[0] || '/').replace(/\/+$/, '') || '/';
+  if (STATIC_SPA_ROUTES.has(cleanPath)) return true;
+
+  if (cleanPath.startsWith('/work/')) {
+    const slug = decodeURIComponent(cleanPath.slice('/work/'.length)).trim();
+    if (!slug || slug.includes('/')) return false;
+    try {
+      const bundle = await getPublicSiteBundle();
+      return bundle.projects.some((p) => p.id === slug);
+    } catch {
+      return false;
+    }
+  }
+
+  if (cleanPath.startsWith('/blog/')) {
+    const slug = decodeURIComponent(cleanPath.slice('/blog/'.length)).trim();
+    if (!slug || slug.includes('/')) return false;
+    try {
+      const bundle = await getPublicSiteBundle();
+      return bundle.posts.some((p) => p.id === slug);
+    } catch {
+      return false;
+    }
+  }
+
+  return false;
+}
+
 export function createApp() {
   const isProduction = process.env.NODE_ENV === 'production';
   const app = express();
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
+
+  // Enforce HTTPS in production behind reverse proxies (skipping local dev)
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (!isProduction) return next();
+    const hostHeader = ((req.headers['x-forwarded-host'] as string) || req.headers.host || '')
+      .split(',')[0]
+      .trim();
+    const hostname = hostHeader.split(':')[0].toLowerCase();
+    const isLocalHost =
+      !hostname ||
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1' ||
+      hostname === '0.0.0.0';
+    if (isLocalHost) return next();
+
+    const forwardedProto = (req.headers['x-forwarded-proto'] as string | undefined)
+      ?.split(',')[0]
+      ?.trim()
+      ?.toLowerCase();
+    if (forwardedProto === 'http') {
+      return res.redirect(301, `https://${hostHeader}${req.originalUrl}`);
+    }
+    return next();
+  });
 
   app.use(
     helmet({
@@ -726,8 +796,8 @@ export function createApp() {
     },
   });
 
-  // Prevent search engines from indexing API endpoints or private admin routes
-  app.use(['/api', '/admin'], (_req: Request, res: Response, next: NextFunction) => {
+  // Prevent search engines from indexing API endpoints, admin routes, or conversion pages
+  app.use(['/api', '/admin', '/thank-you'], (_req: Request, res: Response, next: NextFunction) => {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
     next();
   });
@@ -747,41 +817,49 @@ export function createApp() {
         'Disallow: /api/',
         'Disallow: /admin',
         'Disallow: /login',
+        'Disallow: /thank-you',
         '',
         'User-agent: Googlebot',
         'Allow: /',
         'Disallow: /api/',
         'Disallow: /admin',
+        'Disallow: /thank-you',
         '',
         'User-agent: Bingbot',
         'Allow: /',
         'Disallow: /api/',
         'Disallow: /admin',
+        'Disallow: /thank-you',
         '',
         'User-agent: OAI-SearchBot',
         'Allow: /',
         'Disallow: /api/',
         'Disallow: /admin',
+        'Disallow: /thank-you',
         '',
         'User-agent: ChatGPT-User',
         'Allow: /',
         'Disallow: /api/',
         'Disallow: /admin',
+        'Disallow: /thank-you',
         '',
         'User-agent: PerplexityBot',
         'Allow: /',
         'Disallow: /api/',
         'Disallow: /admin',
+        'Disallow: /thank-you',
         '',
         'User-agent: ClaudeBot',
         'Allow: /',
         'Disallow: /api/',
         'Disallow: /admin',
+        'Disallow: /thank-you',
         '',
         'User-agent: Applebot',
         'Allow: /',
         'Disallow: /api/',
         'Disallow: /admin',
+        'Disallow: /thank-you',
         '',
         `Sitemap: ${baseUrl}/sitemap-index.xml`,
         `Sitemap: ${baseUrl}/sitemap.xml`,
@@ -917,8 +995,15 @@ export function createApp() {
     }
   });
 
-  // Public Contact Form with Zod validation, honeypot, anti-bot challenge, consent & PostgreSQL persistence
+  // Public Contact Form with Zod validation, honeypot, timing check, rate limit, consent & PostgreSQL persistence
   app.post('/api/contact', formLimiter, async (req: Request, res: Response) => {
+    if (
+      typeof req.body?.websiteUrl === 'string' &&
+      req.body.websiteUrl.trim().length > 0
+    ) {
+      return res.status(400).json({ error: 'Spam check failed.' });
+    }
+
     const parsed = contactSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({
@@ -927,12 +1012,19 @@ export function createApp() {
     }
 
     const data = parsed.data;
-    if (data.websiteUrl && data.websiteUrl.length > 0) {
+    if (data.websiteUrl && data.websiteUrl.trim().length > 0) {
       return res.status(400).json({ error: 'Spam check failed.' });
     }
-    if (data.challengeAnswer !== data.challengeExpected) {
+    if (typeof data.formElapsedMs === 'number' && data.formElapsedMs < 600) {
+      return res.status(400).json({ error: 'Submission appeared automated. Please try again.' });
+    }
+    if (
+      typeof data.challengeExpected === 'number' &&
+      typeof data.challengeAnswer === 'number' &&
+      data.challengeAnswer !== data.challengeExpected
+    ) {
       return res.status(400).json({
-        error: 'Verification check did not match. Please answer the quick sum.',
+        error: 'Verification check did not match. Please try again.',
       });
     }
 
@@ -990,11 +1082,29 @@ export function createApp() {
     }
   });
 
-  // Public Newsletter Subscription
+  // Public Newsletter Subscription (with honeypot, timing check & rate limiting)
   app.post('/api/newsletter', formLimiter, async (req: Request, res: Response) => {
+    if (
+      typeof req.body?.websiteUrl === 'string' &&
+      req.body.websiteUrl.trim().length > 0
+    ) {
+      return res.status(400).json({ error: 'Spam check failed.' });
+    }
+
     const parsed = newsletterSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ error: 'Please provide a valid email address.' });
+    }
+    if (parsed.data.websiteUrl && parsed.data.websiteUrl.trim().length > 0) {
+      return res.status(400).json({ error: 'Spam check failed.' });
+    }
+    if (
+      typeof parsed.data.formElapsedMs === 'number' &&
+      parsed.data.formElapsedMs < 400
+    ) {
+      return res
+        .status(400)
+        .json({ error: 'Submission appeared automated. Please try again.' });
     }
     try {
       const result = await addNewsletterSubscriber(parsed.data.email);
@@ -2288,6 +2398,50 @@ export function createApp() {
       res.status(500).json({ error: 'Failed to store uploaded image.' });
     }
   });
+
+  // On Vercel serverless runtime, serve SPA HTML with authentic 200 vs 404 status codes
+  if (isVercelRuntime()) {
+    let cachedDistHtml: string | null = null;
+    app.get('*', async (req: Request, res: Response, next: NextFunction) => {
+      if (
+        req.path.startsWith('/api/') ||
+        req.path === '/api' ||
+        req.path.startsWith('/assets/') ||
+        req.path.startsWith('/src/assets/') ||
+        req.path.startsWith('/uploads/')
+      ) {
+        return next();
+      }
+      const lastSegment = (req.path.split('/').pop() || '').trim();
+      if (lastSegment.includes('.')) {
+        return res.status(404).type('text/plain').send('Not Found');
+      }
+      const known = await isKnownSpaPageRoute(req.path);
+      if (!known) {
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+      }
+      if (!cachedDistHtml) {
+        const distHtmlPath = path.resolve(process.cwd(), 'dist/index.html');
+        if (fs.existsSync(distHtmlPath)) {
+          cachedDistHtml = fs.readFileSync(distHtmlPath, 'utf-8');
+        }
+      }
+      res.status(known ? 200 : 404).setHeader('Content-Type', 'text/html; charset=utf-8');
+      if (req.method === 'HEAD') {
+        return res.end();
+      }
+      if (cachedDistHtml) {
+        return res.send(cachedDistHtml);
+      }
+      return res.send(
+        `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${
+          known ? 'Shri Design' : '404 — Page Not Found | Shri Design'
+        }</title></head><body><h1>${
+          known ? 'Shri Design' : '404 — Page Not Found'
+        }</h1><p><a href="/">Return home</a></p></body></html>`
+      );
+    });
+  }
 
   // Safe JSON error handler for API routes
   app.use('/api', (err: Error, _req: Request, res: Response, _next: NextFunction) => {

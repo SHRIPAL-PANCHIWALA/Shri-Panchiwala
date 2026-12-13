@@ -3,22 +3,47 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script
-      id="gtm-script-loader"
-      async
-      src="https://www.googletagmanager.com/gtm.js?id=GTM-M3TC24SK"
-    ></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag() {
         dataLayer.push(arguments);
       }
+      gtag('consent', 'default', {
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        region: [
+          'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR',
+          'DE', 'GR', 'HU', 'IS', 'IE', 'IT', 'LV', 'LI', 'LT', 'LU',
+          'MT', 'NL', 'NO', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
+          'GB', 'CH'
+        ],
+        wait_for_update: 500
+      });
+      gtag('consent', 'default', {
+        analytics_storage: 'granted',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied'
+      });
+      try {
+        var savedConsent = window.localStorage.getItem('shri_consent_v1');
+        if (savedConsent === 'granted' || savedConsent === 'denied') {
+          gtag('consent', 'update', { analytics_storage: savedConsent });
+        }
+      } catch (e) {}
       gtag('js', new Date());
     </script>
-    <title>Shripal Panchiwala — Product Designer, UX/UI &amp; Brand Design Portfolio</title>
+    <script
+      id="gtm-script-loader"
+      async
+      src="https://www.googletagmanager.com/gtm.js?id=GTM-M3TC24SK"
+    ></script>
+    <title>Shripal Panchiwala — Product &amp; UX/UI Designer | Shri Design</title>
     <meta
       name="description"
-      content="Shripal Panchiwala is a Product Designer and UX/UI Designer in India. Explore SaaS, fintech, and brand design portfolio case studies or start a project."
+      content="Shripal Panchiwala is a Product Designer and UX/UI Designer in India. Explore SaaS, fintech, and brand design case studies or start a project."
     />
     <meta
       name="keywords"
@@ -53,25 +78,33 @@
     <!-- Open Graph -->
     <meta
       property="og:title"
-      content="Shripal Panchiwala — Product Designer, UX/UI &amp; Brand Design Portfolio"
+      content="Shripal Panchiwala — Product &amp; UX/UI Designer | Shri Design"
     />
     <meta
       property="og:description"
-      content="Shripal Panchiwala is a Product Designer and UX/UI Designer in India. Explore SaaS, fintech, and brand design portfolio case studies or start a project."
+      content="Shripal Panchiwala is a Product Designer and UX/UI Designer in India. Explore SaaS, fintech, and brand design case studies or start a project."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://shri-panchiwala.vercel.app/" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="Shri Design — Shripal Panchiwala" />
     <meta
       property="og:image"
-      content="https://shri-panchiwala.vercel.app/assets/aistudio/shripal_portrait-960w.webp"
+      content="https://shri-panchiwala.vercel.app/assets/og-share-placeholder-1200x630.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Shri Design portfolio share preview banner for Shripal Panchiwala"
     />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="Shripal Panchiwala — Product Designer, UX/UI &amp; Brand Design Portfolio"
+      content="Shripal Panchiwala — Product &amp; UX/UI Designer | Shri Design"
     />
     <meta
       name="twitter:description"
@@ -79,7 +112,11 @@
     />
     <meta
       name="twitter:image"
-      content="https://shri-panchiwala.vercel.app/assets/aistudio/shripal_portrait-960w.webp"
+      content="https://shri-panchiwala.vercel.app/assets/og-share-placeholder-1200x630.png"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="Shri Design portfolio share preview banner for Shripal Panchiwala"
     />
 
     <link
@@ -149,29 +186,8 @@
             "mainEntity": { "@id": "https://shri-panchiwala.vercel.app/#person" },
             "speakable": {
               "@type": "SpeakableSpecification",
-              "cssSelector": ["h1", ".speakable-summary", "#faq h3", "#faq p"]
+              "cssSelector": ["h1", ".speakable-summary"]
             }
-          },
-          {
-            "@type": "FAQPage",
-            "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "What is product design with Shripal Panchiwala?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Product design with Shripal Panchiwala is a clear, end-to-end process that turns complex software ideas into simple web and mobile apps. Every project pairs UX research, clean interface systems, and fast handoff so founders ship products users trust and love."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Are you open for new product design projects?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yes, I am open for focused 2 to 8 week product design sprints, full UX/UI redesigns, brand identity systems, and Framer website builds. Teams can reach out anytime to book a free intro call and review scope."
-                }
-              }
-            ]
           }
         ]
       }

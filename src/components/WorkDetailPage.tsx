@@ -160,8 +160,8 @@ function CaseStudyBoardImage({
           src={slide.url}
           alt={
             slide.caption?.trim()
-              ? `${projectTitle} — ${slide.caption.trim()}`
-              : `${projectTitle} — Full case study slide ${index + 1}`
+              ? slide.caption.trim()
+              : `${projectTitle} case study board ${index + 1}`
           }
           width={slide.width}
           height={slide.height}
@@ -385,7 +385,7 @@ export function WorkDetailPage({
               >
                 <img
                   src={coverImg}
-                  alt={`${project.title} — ${project.tagline}`}
+                  alt={`${project.title} cover showcase`}
                   loading="eager"
                   decoding="async"
                   referrerPolicy="no-referrer"
@@ -1097,7 +1097,7 @@ export function WorkDetailPage({
             >
               <img
                 src={activeLightboxSlide.url}
-                alt={activeLightboxSlide.caption || project.title}
+                alt={activeLightboxSlide.caption?.trim() || `${project.title} showcase`}
                 referrerPolicy="no-referrer"
                 className={
                   lightboxFullScale

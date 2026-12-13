@@ -128,7 +128,7 @@ export function Navbar({
           >
             <img
               src={logoSrc}
-              alt={`${settings.brandName} Logo`}
+              alt=""
               width={512}
               height={475}
               loading="eager"

@@ -4,7 +4,8 @@
   "outputDirectory": "dist",
   "functions": {
     "api/index.ts": {
-      "maxDuration": 30
+      "maxDuration": 30,
+      "includeFiles": "dist/index.html"
     }
   },
   "rewrites": [
@@ -14,6 +15,6 @@
     { "source": "/sitemap", "destination": "/api/index" },
     { "source": "/robots.txt", "destination": "/api/index" },
     { "source": "/llms.txt", "destination": "/api/index" },
-    { "source": "/((?!assets/|uploads/|google.*\\.html|favicon\\.ico).*)", "destination": "/index.html" }
+    { "source": "/((?!assets/|src/assets/|uploads/|index\\.html|google.*\\.html|favicon\\.ico).*)", "destination": "/api/index" }
   ]
 }

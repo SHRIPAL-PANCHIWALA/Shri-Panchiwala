@@ -26,6 +26,7 @@ import {
   FEATURED_BRANDS,
   PROJECTS,
   ProjectItem,
+  getEditorialImageAlt,
   safeExternalUrl,
 } from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
@@ -337,7 +338,10 @@ export function AboutPage({
                 <ResponsiveImage
                   priority
                   src={portraitSrc}
-                  alt={`${settings.fullName} portrait`}
+                  alt={getEditorialImageAlt(
+                    portraitSrc,
+                    `Illustrated portrait of ${settings.fullName}`
+                  )}
                   width={1024}
                   height={1024}
                   sizes="(max-width: 640px) 90vw, 390px"
@@ -498,7 +502,7 @@ export function AboutPage({
                   <div className="relative z-20 h-28 w-28 overflow-hidden rounded-[26px] border-4 border-[#1B1E25] bg-[#0B0C0F] shadow-xl transition-transform duration-500 ease-out group-hover:scale-110">
                     <ResponsiveImage
                       src={portraitSrc}
-                      alt={`${settings.fullName} Studio Badge`}
+                      alt=""
                       width={112}
                       height={112}
                       sizes="112px"
@@ -544,7 +548,10 @@ export function AboutPage({
                 <div className="relative aspect-square overflow-hidden rounded-[20px] bg-[#1B1E25]">
                   <ResponsiveImage
                     src={workspaceSrc}
-                    alt={`${settings.fullName} working at desk in ${settings.location}`}
+                    alt={getEditorialImageAlt(
+                      workspaceSrc,
+                      'Designer working at a dual-monitor studio desk'
+                    )}
                     width={1024}
                     height={1024}
                     sizes="(max-width: 640px) 90vw, 320px"

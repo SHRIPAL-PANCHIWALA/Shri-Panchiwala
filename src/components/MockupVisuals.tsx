@@ -1203,7 +1203,7 @@ export function WorkDetailHeroVisual({
           >
             <ResponsiveImage
               src={ASSETS.johnPortrait}
-              alt="Team review"
+              alt=""
               width={28}
               height={28}
               sizes="28px"
@@ -1228,7 +1228,7 @@ export function WorkDetailHeroVisual({
               </span>
               <ResponsiveImage
                 src={ASSETS.avatarSophie}
-                alt="User"
+                alt=""
                 width={20}
                 height={20}
                 sizes="20px"
@@ -1270,14 +1270,14 @@ export function WorkDetailHeroVisual({
           >
             <ResponsiveImage
               src={ASSETS.avatarSophie}
-              alt="Sophie Moore"
+              alt=""
               width={24}
               height={24}
               sizes="24px"
               className="h-6 w-6 rounded-full object-cover"
             />
             <div className="rounded-md bg-[#141416] px-2 py-0.5 text-[8px] font-semibold text-white">
-              Sophie Moore
+              Product Lead
             </div>
           </motion.div>
         </div>
@@ -1325,7 +1325,7 @@ export function GalleryAccentShowcase({ project }: { project: ProjectItem }) {
           <span className="font-display text-sm font-bold">Categories</span>
           <ResponsiveImage
             src={ASSETS.avatarDavid}
-            alt="Lead"
+            alt=""
             width={24}
             height={24}
             sizes="24px"
@@ -1366,14 +1366,14 @@ export function GalleryAccentShowcase({ project }: { project: ProjectItem }) {
       <div className="hidden sm:flex absolute right-6 bottom-8 items-center gap-2 rounded-xl bg-white px-3 py-2 shadow-xl transition-transform duration-500 group-hover:-translate-y-1.5">
         <ResponsiveImage
           src={ASSETS.avatarElena}
-          alt="Elena Brooks"
+          alt=""
           width={24}
           height={24}
           sizes="24px"
           className="h-6 w-6 rounded-full object-cover"
         />
         <span className="rounded bg-[#141416] px-2 py-0.5 text-[9px] font-semibold text-white">
-          Sophie Moore
+          Design QA
         </span>
       </div>
     </div>
@@ -1450,7 +1450,7 @@ export function LatestProjectThumbVisual({ project }: { project: ProjectItem }) 
       <div className="relative h-[205px] w-full overflow-hidden rounded-[20px] bg-[#111318] border border-white/[0.06]">
         <img
           src={customCover}
-          alt={`${project.title} — ${project.tagline}`}
+          alt={`${project.title} project cover`}
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"

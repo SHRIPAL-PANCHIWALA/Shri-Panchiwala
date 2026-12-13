@@ -5,6 +5,7 @@ import {
   DEFAULT_CLIENT_SITE_SETTINGS,
   DEFAULT_EXTENDED_SITE_CONTENT,
   ExtendedSiteContent,
+  getEditorialImageAlt,
 } from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
 import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
@@ -68,7 +69,10 @@ export function AboutSection({
               <div className="aspect-[4/4.3] overflow-hidden rounded-[20px] bg-[#1B1E25]">
                 <ResponsiveImage
                   src={siteContent.deskWorkspaceUrl}
-                  alt={`${settings.fullName} working at studio desk in ${settings.location}`}
+                  alt={getEditorialImageAlt(
+                    siteContent.deskWorkspaceUrl,
+                    'Designer working at a dual-monitor studio desk'
+                  )}
                   width={1024}
                   height={1024}
                   sizes="(max-width: 640px) 90vw, 430px"
