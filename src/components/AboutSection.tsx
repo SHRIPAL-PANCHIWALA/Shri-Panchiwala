@@ -19,16 +19,40 @@ import {
 import { ResponsiveImage } from './ResponsiveImage';
 import { Globe } from '@/components/ui/globe';
 import type { COBEOptions } from 'cobe';
+import { CursorText, type CursorActor } from './CursorText';
+
+const ABOUT_CURSORS: CursorActor[] = [
+  {
+    id: 'about-shripal',
+    name: 'Shripal',
+    color: '#7DE917',
+    comment: 'UX systems',
+    startX: -36,
+    startY: -22,
+    anchor: 'top-left',
+    delay: 0.2,
+  },
+  {
+    id: 'about-ux',
+    name: 'Product',
+    color: '#38BDF8',
+    comment: 'IST sync',
+    startX: 38,
+    startY: 22,
+    anchor: 'bottom-right',
+    delay: 0.7,
+  },
+];
 
 const STUDIO_GLOBE_CONFIG: COBEOptions = {
-  width: 800,
-  height: 800,
-  devicePixelRatio: 2,
+  width: 720,
+  height: 720,
+  devicePixelRatio: 1.5,
   phi: 3.45,
   theta: 0.28,
   dark: 1,
   diffuse: 1.1,
-  mapSamples: 16000,
+  mapSamples: 12000,
   mapBrightness: 3.2,
   baseColor: [0.16, 0.18, 0.22],
   markerColor: [125 / 255, 233 / 255, 23 / 255],
@@ -219,8 +243,15 @@ export function AboutSection({
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7DE917]">
                 Design Practice · {settings.location}
               </p>
-              <h3 className="mt-3 font-display text-2xl sm:text-[30px] font-medium leading-[1.24] tracking-[-0.025em] text-white">
-                Collaborating with SaaS &amp; tech teams across India.
+              <h3 className="mt-4 font-display text-2xl sm:text-[30px] font-medium leading-[1.35] tracking-[-0.025em] text-white">
+                Collaborating with{' '}
+                <CursorText
+                  text="SaaS & tech teams"
+                  highlightColor="#7DE917"
+                  cursors={ABOUT_CURSORS}
+                  textClassName="text-white"
+                />{' '}
+                across India.
               </h3>
               <p className="mt-3.5 max-w-[460px] text-[15px] leading-[1.68] text-[#9CA2AF]">
                 Working remotely in IST (UTC+5:30) from Ahmedabad with forward-thinking startups and SaaS product teams.

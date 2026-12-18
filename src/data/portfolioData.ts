@@ -75,6 +75,9 @@ export interface TestimonialItem {
   name: string;
   role: string;
   avatar: string;
+  location?: string;
+  lat?: number;
+  lng?: number;
 }
 
 export interface ProductItem {

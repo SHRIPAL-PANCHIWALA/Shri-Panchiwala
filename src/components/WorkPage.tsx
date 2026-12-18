@@ -87,6 +87,7 @@ function WorkProjectCard({
       )}
       <BorderBeam
         durationSec={9}
+        hoverOnly
         className="opacity-0 transition-opacity duration-500 group-hover:opacity-100"
       />
       <div className="relative z-10">

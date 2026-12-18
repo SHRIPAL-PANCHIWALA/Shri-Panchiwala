@@ -32,8 +32,8 @@ export function RevealSection({
 }: RevealProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: yOffset, filter: 'blur(6px)' }}
-      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      initial={{ opacity: 0, y: yOffset }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={MOBILE_SAFE_VIEWPORT}
       transition={{ duration, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
@@ -78,12 +78,11 @@ export function TextBlurReveal({
         <motion.span
           key={`${word}-${idx}`}
           variants={{
-            hidden: { opacity: 0, y: 10, filter: 'blur(5px)' },
+            hidden: { opacity: 0, y: 10 },
             visible: {
               opacity: 1,
               y: 0,
-              filter: 'blur(0px)',
-              transition: { duration: 0.38, ease: [0.22, 1, 0.36, 1] },
+              transition: { duration: 0.36, ease: [0.22, 1, 0.36, 1] },
             },
           }}
           className="inline-block mr-[0.26em] last:mr-0"
@@ -205,17 +204,30 @@ export function BorderBeam({
   color = '#7DE917',
   secondaryColor = '#38BDF8',
   durationSec = 8,
+  hoverOnly = false,
 }: {
   className?: string;
   color?: string;
   secondaryColor?: string;
   durationSec?: number;
+  hoverOnly?: boolean;
 }) {
   const isDesktop = useIsDesktopMotion();
+  const beamRef = useRef<HTMLDivElement | null>(null);
+  const inView = useInView(beamRef, { amount: 0 });
   if (!isDesktop) return null;
+
+  const playStateClass = hoverOnly
+    ? inView
+      ? '[animation-play-state:paused] group-hover:[animation-play-state:running]'
+      : '[animation-play-state:paused]'
+    : inView
+      ? '[animation-play-state:running]'
+      : '[animation-play-state:paused]';
 
   return (
     <div
+      ref={beamRef}
       aria-hidden="true"
       className={`pointer-events-none absolute inset-0 rounded-[inherit] p-[1px] ${className}`}
       style={{
@@ -225,7 +237,7 @@ export function BorderBeam({
       }}
     >
       <div
-        className="animate-border-beam-spin absolute -inset-[100%] opacity-60"
+        className={`animate-border-beam-spin absolute -inset-[100%] opacity-60 ${playStateClass}`}
         style={{
           animationDuration: `${durationSec}s`,
           background: `conic-gradient(from 0deg at 50% 50%, transparent 0deg, transparent 270deg, ${secondaryColor} 310deg, ${color} 342deg, transparent 360deg)`,

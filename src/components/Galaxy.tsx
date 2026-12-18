@@ -564,11 +564,13 @@ const Galaxy = ({
     };
 
     const onPointerMove = (event: PointerEvent) => {
+      if (!visible || document.hidden) return;
       locate(event);
       wake();
     };
 
     const onPointerDown = (event: PointerEvent) => {
+      if (!visible || document.hidden) return;
       const s = settingsRef.current;
       locate(event);
       if (!pointer.inside || !s.clickWarp || reduce) return;

@@ -307,7 +307,7 @@ export default function App() {
   }, [refreshPublicData]);
 
   useEffect(() => {
-    const idleTimer = window.setTimeout(() => {
+    const prefetchRoutes = () => {
       void import('./components/WorkPage');
       void import('./components/WorkDetailPage');
       void import('./components/AboutPage');
@@ -315,7 +315,23 @@ export default function App() {
       void import('./components/BlogPage');
       void import('./components/BlogDetailPage');
       void import('./components/ContactPage');
-    }, 600);
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const idleId = win.requestIdleCallback(prefetchRoutes, { timeout: 3500 });
+      return () => {
+        if (typeof win.cancelIdleCallback === 'function') {
+          win.cancelIdleCallback(idleId);
+        }
+      };
+    }
+
+    const idleTimer = window.setTimeout(prefetchRoutes, 2500);
     return () => window.clearTimeout(idleTimer);
   }, []);
 

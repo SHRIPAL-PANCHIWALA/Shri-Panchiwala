@@ -35,15 +35,34 @@ export const GLOBE_CONFIG: COBEOptions = {
   ],
 };
 
+function locationToAngles(lat: number, lng: number): [number, number] {
+  return [
+    Math.PI - ((lng * Math.PI) / 180 - Math.PI / 2),
+    (lat * Math.PI) / 180,
+  ];
+}
+
 export function Globe({
   className,
   config = GLOBE_CONFIG,
+  focusLocation,
+  autoRotate = true,
+  ariaLabel = 'Interactive 3D globe showing studio and client locations',
 }: {
   className?: string;
   config?: COBEOptions;
+  focusLocation?: [number, number] | null;
+  autoRotate?: boolean;
+  ariaLabel?: string;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const phiRef = useRef(config.phi ?? 0);
+  const thetaRef = useRef(config.theta ?? 0.28);
+  const targetAnglesRef = useRef<[number, number] | null>(
+    focusLocation ? locationToAngles(focusLocation[0], focusLocation[1]) : null
+  );
+  const autoRotateRef = useRef(autoRotate);
+  autoRotateRef.current = autoRotate;
   const widthRef = useRef(0);
   const pointerInteracting = useRef<number | null>(null);
   const pointerInteractionMovement = useRef(0);
@@ -55,11 +74,27 @@ export function Globe({
     stiffness: 100,
   });
 
+  const wakeRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    if (focusLocation) {
+      targetAnglesRef.current = locationToAngles(
+        focusLocation[0],
+        focusLocation[1]
+      );
+      r.set(0);
+    } else {
+      targetAnglesRef.current = null;
+    }
+    wakeRef.current?.();
+  }, [focusLocation, r]);
+
   const updatePointerInteraction = (value: number | null) => {
     pointerInteracting.current = value;
     if (canvasRef.current) {
       canvasRef.current.style.cursor = value !== null ? 'grabbing' : 'grab';
     }
+    wakeRef.current?.();
   };
 
   const updateMovement = (clientX: number) => {
@@ -67,6 +102,7 @@ export function Globe({
       const delta = clientX - pointerInteracting.current;
       pointerInteractionMovement.current = delta;
       r.set(r.get() + delta / MOVEMENT_DAMPING);
+      wakeRef.current?.();
     }
   };
 
@@ -75,56 +111,133 @@ export function Globe({
     if (!canvas) return undefined;
 
     phiRef.current = config.phi ?? 0;
+    thetaRef.current = config.theta ?? 0.28;
     const reduceMotion = Boolean(
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     );
+    const dprScale = Math.min(window.devicePixelRatio || 1, 1.5);
+
+    let globe: ReturnType<typeof createGlobe> | null = null;
+    let rafId = 0;
+    let isVisible = false;
+
+    const drawFrame = () => {
+      const size = Math.max(1, Math.round((widthRef.current || 400) * dprScale));
+      globe?.update({
+        phi: phiRef.current + rs.get(),
+        theta: thetaRef.current,
+        width: size,
+        height: size,
+      });
+    };
+
+    const animate = () => {
+      rafId = 0;
+      if (!isVisible || document.hidden) return;
+      const target = targetAnglesRef.current;
+      let settlingToTarget = false;
+
+      if (!pointerInteracting.current) {
+        if (target && !reduceMotion) {
+          const [targetPhi, targetTheta] = target;
+          const phiDelta = Math.atan2(
+            Math.sin(targetPhi - phiRef.current),
+            Math.cos(targetPhi - phiRef.current)
+          );
+          const thetaDelta = targetTheta - thetaRef.current;
+          phiRef.current += phiDelta * 0.08;
+          thetaRef.current += thetaDelta * 0.08;
+          if (Math.abs(phiDelta) > 0.005 || Math.abs(thetaDelta) > 0.005) {
+            settlingToTarget = true;
+          }
+        } else if (target && reduceMotion) {
+          phiRef.current = target[0];
+          thetaRef.current = target[1];
+        } else if (autoRotateRef.current && !reduceMotion) {
+          phiRef.current += 0.005;
+        }
+      }
+
+      drawFrame();
+      const stillDragging = pointerInteracting.current !== null;
+      const springSettling = Math.abs(rs.getVelocity()) > 0.001;
+      const shouldLoop =
+        (!reduceMotion && (autoRotateRef.current && !target)) ||
+        settlingToTarget ||
+        stillDragging ||
+        springSettling;
+
+      if (shouldLoop) {
+        rafId = window.requestAnimationFrame(animate);
+      }
+    };
+
+    const wake = () => {
+      if (!rafId && isVisible && !document.hidden) {
+        rafId = window.requestAnimationFrame(animate);
+      }
+    };
+    wakeRef.current = wake;
 
     const onResize = () => {
       if (canvasRef.current) {
         widthRef.current = canvasRef.current.offsetWidth || 400;
+        drawFrame();
       }
     };
 
-    window.addEventListener('resize', onResize);
-    onResize();
+    const resizeObserver = new ResizeObserver(onResize);
+    resizeObserver.observe(canvas);
+    widthRef.current = canvas.offsetWidth || 400;
 
-    let globe: ReturnType<typeof createGlobe> | null = null;
-    let rafId = 0;
+    const intersection = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries.some((entry) => entry.isIntersecting);
+        if (isVisible) {
+          wake();
+        } else if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { rootMargin: '120px' }
+    );
+    intersection.observe(canvas);
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else {
+        wake();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
 
     try {
+      const initialSize = Math.max(1, Math.round((widthRef.current || 400) * dprScale));
       globe = createGlobe(canvas, {
         ...config,
-        width: widthRef.current * 2,
-        height: widthRef.current * 2,
+        devicePixelRatio: dprScale,
+        width: initialSize,
+        height: initialSize,
       });
-
-      const animate = () => {
-        if (!pointerInteracting.current && !reduceMotion) {
-          phiRef.current += 0.005;
-        }
-        globe?.update({
-          phi: phiRef.current + rs.get(),
-          width: widthRef.current * 2,
-          height: widthRef.current * 2,
-        });
-        rafId = window.requestAnimationFrame(animate);
-      };
-
-      rafId = window.requestAnimationFrame(animate);
-
-      window.setTimeout(() => {
-        if (canvasRef.current) {
-          canvasRef.current.style.opacity = '1';
-        }
-      }, 0);
+      drawFrame();
+      canvas.style.opacity = '1';
+      wake();
     } catch {
       // Fallback safely in headless/no-WebGL environments
     }
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      wakeRef.current = null;
+      if (rafId) window.cancelAnimationFrame(rafId);
+      resizeObserver.disconnect();
+      intersection.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       globe?.destroy();
-      window.removeEventListener('resize', onResize);
     };
   }, [rs, config]);
 
@@ -136,7 +249,7 @@ export function Globe({
       )}
     >
       <canvas
-        aria-label="Interactive 3D globe showing studio location in India"
+        aria-label={ariaLabel}
         className={cn(
           'size-full cursor-grab opacity-0 transition-opacity duration-500 [contain:layout_paint_size]'
         )}

@@ -15,6 +15,30 @@ import {
   PortfolioBackdrop,
 } from './MotionWrappers';
 import { ProjectMockupCanvas } from './MockupVisuals';
+import { CursorText, type CursorActor } from './CursorText';
+
+const PROJECTS_CURSORS: CursorActor[] = [
+  {
+    id: 'proj-design',
+    name: 'Design',
+    color: '#7DE917',
+    comment: 'Case study',
+    startX: -36,
+    startY: -24,
+    anchor: 'top-left',
+    delay: 0.25,
+  },
+  {
+    id: 'proj-qa',
+    name: 'QA',
+    color: '#FBBF24',
+    comment: 'Approved',
+    startX: 34,
+    startY: 24,
+    anchor: 'bottom-right',
+    delay: 0.8,
+  },
+];
 
 interface ProjectsSectionProps {
   projects?: ProjectItem[];
@@ -103,6 +127,7 @@ function ProjectCard({
       )}
       <BorderBeam
         durationSec={9}
+        hoverOnly
         className="opacity-0 transition-opacity duration-500 group-hover:opacity-100"
       />
       {/* Left column: Top title+quarter, Bottom description+CTA */}
@@ -176,9 +201,16 @@ export function ProjectsSection({
         >
           <h2
             id="projects-heading"
-            className="font-display text-3xl sm:text-[42px] font-bold tracking-[-0.025em] text-white"
+            className="pt-4 sm:pt-5 font-display text-3xl sm:text-[42px] font-bold leading-[1.25] tracking-[-0.025em] text-white"
           >
-            Selected Product Design Projects<span className="text-[#7DE917]">.</span>
+            Selected{' '}
+            <CursorText
+              text="Product Design"
+              highlightColor="#7DE917"
+              cursors={PROJECTS_CURSORS}
+              textClassName="text-white"
+            />{' '}
+            Projects<span className="text-[#7DE917]">.</span>
           </h2>
           <MagneticAnchor
             href="/work"

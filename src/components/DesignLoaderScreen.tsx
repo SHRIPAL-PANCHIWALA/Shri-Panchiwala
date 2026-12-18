@@ -34,33 +34,37 @@ export function DesignLoaderScreen({
     }
 
     let current = 0;
-    const interval = setInterval(() => {
-      current += Math.floor(Math.random() * 18) + 12;
+    let completeTimer: number | undefined;
+    const interval = window.setInterval(() => {
+      current += 34;
       if (current >= 100) {
         current = 100;
         setProgress(100);
         setStage(3);
-        clearInterval(interval);
-        setTimeout(() => {
+        window.clearInterval(interval);
+        completeTimer = window.setTimeout(() => {
           sessionStorage.setItem('shri_loader_seen', 'true');
           onComplete();
-        }, 350);
+        }, 120);
       } else {
         setProgress(current);
-        if (current > 75) setStage(2);
-        else if (current > 40) setStage(1);
+        if (current > 65) setStage(2);
+        else if (current > 30) setStage(1);
         else setStage(0);
       }
-    }, 130);
+    }, 90);
 
-    return () => clearInterval(interval);
+    return () => {
+      window.clearInterval(interval);
+      if (completeTimer !== undefined) window.clearTimeout(completeTimer);
+    };
   }, [onComplete]);
 
   return (
     <motion.div
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, filter: 'blur(10px)' }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      exit={{ opacity: 0, scale: 0.985 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-[#0B0C0F] px-6 py-12 text-white selection:bg-[#7DE917] selection:text-black"
     >
       <div className="w-full max-w-[1100px] flex items-center justify-between text-xs font-mono uppercase tracking-[0.18em] text-white/50">

@@ -14,11 +14,9 @@ import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
 import {
   BorderBeam,
   MagneticAnchor,
-  PortfolioBackdrop,
   TextBlurReveal,
   Tilted3DCard,
 } from './MotionWrappers';
-import { Portfolio3DField } from './Portfolio3DField';
 import { ShowcaseCardVisual } from './MockupVisuals';
 import { ResponsiveImage } from './ResponsiveImage';
 import SplitText from './SplitText';
@@ -90,7 +88,9 @@ export function HeroSection({
         <Galaxy
           transparent
           starColors={HERO_STAR_COLORS}
-          density={0.95}
+          density={0.85}
+          layers={3}
+          dpr={1}
           glowIntensity={0.28}
           saturation={0.35}
           twinkleIntensity={0.42}
@@ -346,7 +346,11 @@ export function HeroSection({
                   onClick={() => onSelectShowcase(item)}
                   className="group relative overflow-hidden h-[250px] w-full text-left rounded-[26px] bg-[#14161B] p-2 border border-white/[0.08] shadow-[0_14px_35px_rgba(0,0,0,0.45)] transition-colors hover:border-[#7DE917]/45 hover:shadow-[0_22px_50px_rgba(0,0,0,0.65)] cursor-pointer"
                 >
-                  <BorderBeam durationSec={10} className="opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                  <BorderBeam
+                    durationSec={10}
+                    hoverOnly
+                    className="opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                  />
                   <ShowcaseCardVisual item={item} />
                 </motion.button>
               ))}

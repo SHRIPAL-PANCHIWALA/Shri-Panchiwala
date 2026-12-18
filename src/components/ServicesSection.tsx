@@ -23,6 +23,7 @@ import {
   ServiceDetail,
 } from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
+import { CursorText, type CursorActor } from './CursorText';
 import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
 import {
   BorderBeam,
@@ -30,6 +31,29 @@ import {
   PortfolioBackdrop,
   TextBlurReveal,
 } from './MotionWrappers';
+
+const SERVICES_CURSORS: CursorActor[] = [
+  {
+    id: 'srv-brand',
+    name: 'Brand',
+    color: '#C084FC',
+    comment: 'Identity',
+    startX: -34,
+    startY: -22,
+    anchor: 'top-left',
+    delay: 0.25,
+  },
+  {
+    id: 'srv-framer',
+    name: 'Framer',
+    color: '#38BDF8',
+    comment: 'Live build',
+    startX: 38,
+    startY: 22,
+    anchor: 'bottom-right',
+    delay: 0.75,
+  },
+];
 
 interface ServicesSectionProps {
   settings?: SiteSettingsRecord;
@@ -127,6 +151,7 @@ function DarkServiceCard({
       )}
       <BorderBeam
         durationSec={9}
+        hoverOnly
         className="opacity-0 transition-opacity duration-500 group-hover:opacity-100"
       />
 
@@ -315,7 +340,13 @@ export function ServicesSection({
                     {i > 0 && <br />}
                     {i === headlineLines.length - 1 ? (
                       <>
-                        {line.replace(/\.$/, '')}
+                        <CursorText
+                          text={line.replace(/\.$/, '')}
+                          highlightColor="#7DE917"
+                          cursors={SERVICES_CURSORS}
+                          textClassName="text-white"
+                          className="mt-2"
+                        />
                         <span className="text-[#7DE917]">.</span>
                       </>
                     ) : (
