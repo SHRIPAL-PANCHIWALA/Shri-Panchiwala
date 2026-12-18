@@ -1139,6 +1139,14 @@ export function createApp() {
       });
     }
 
+    // The owner's email is public. Require proof of access to deployment secrets.
+    const initialPassword = process.env.ADMIN_INITIAL_PASSWORD;
+    if (!initialPassword || initialPassword.length < 16 || initialPassword.length > 128) {
+      return res.status(403).json({
+        error: 'Setup is disabled. Configure ADMIN_INITIAL_PASSWORD on the server first.',
+      });
+    }
+
     const setupSchema = z.object({
       email: z.string().email().max(180),
       password: z.string().min(8).max(128),
@@ -1156,7 +1164,7 @@ export function createApp() {
     }
 
     const normalizedEmail = parsed.data.email.trim().toLowerCase();
-    if (!isConfiguredAdminEmail(normalizedEmail)) {
+    if (!isConfiguredAdminEmail(normalizedEmail) || !constantTimeEquals(parsed.data.password, initialPassword)) {
       await writeAuditLog({
         actorEmail: normalizedEmail,
         action: 'BLOCKED_ADMIN_SETUP',
@@ -1164,7 +1172,7 @@ export function createApp() {
         ipHash: hashClientIp(req.ip || 'unknown'),
       });
       return res.status(403).json({
-        error: 'Access denied: Only the site owner email can claim this workspace.',
+        error: 'Enter the configured owner email and initial password.',
       });
     }
 

@@ -86,3 +86,10 @@ npm start        # Serves Express API + dist/ production bundle
    - Confirm `https://your-domain.com/robots.txt` is reachable and lists `Allow: /` and `Disallow: /api/`.
 4. **Structured Data Test**:
    - Inspect your live URLs in Google's [Rich Results Test](https://search.google.com/test/rich-results) to verify `Person`, `WebSite`, `ProfilePage`, `Article`, and `BreadcrumbList` schemas.
+
+## Security rollout
+
+- Use server-only secrets. For an unclaimed installation without ADMIN_PASSCODE, set ADMIN_INITIAL_PASSWORD to a unique random 16–128 character password, enter it in both setup fields over HTTPS, then remove the variable and redeploy. Existing password logins need no setup. Configure a separate persistent ADMIN_SESSION_SECRET with at least 32 random bytes. Changing it invalidates current sessions.
+- Hosted PostgreSQL URLs require a valid server certificate and matching hostname. For private CAs, provide the trusted CA file through sslrootcert or NODE_EXTRA_CA_CERTS. The separate SQL_HOST configuration is intended for a trusted local socket or secure proxy.
+- Before applying row-level security to existing databases, verify the backend role owns the tables or has explicit policies for the required operations. Review existing policies for unintended access. Run the ALTER TABLE block at the end of supabase/schema.sql as the table owner in a transaction. Verify public pages, forms and admin login after rollout. The runtime schema initializer skips existing databases.
+- Deploy firestore.rules separately if Firestore is enabled. Contact and newsletter submissions use the server API. Direct public Firestore writes are denied.

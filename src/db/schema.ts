@@ -13,7 +13,7 @@ export const users = pgTable('users', {
   email: text('email').notNull(),
   role: text('role').notNull().default('viewer'),
   createdAt: timestamp('created_at').defaultNow(),
-});
+}).enableRLS();
 
 export const siteSettings = pgTable('site_settings', {
   id: serial('id').primaryKey(),
@@ -38,7 +38,7 @@ export const siteSettings = pgTable('site_settings', {
   gtmId: text('gtm_id').notNull().default(''),
   gscVerification: text('gsc_verification').notNull().default(''),
   updatedAt: timestamp('updated_at').defaultNow(),
-});
+}).enableRLS();
 
 export const projects = pgTable('projects', {
   id: serial('id').primaryKey(),
@@ -70,7 +70,7 @@ export const projects = pgTable('projects', {
   liveUrl: text('live_url').notNull().default(''),
   sortOrder: integer('sort_order').notNull().default(0),
   createdAt: timestamp('created_at').defaultNow(),
-});
+}).enableRLS();
 
 export const blogPosts = pgTable('blog_posts', {
   id: serial('id').primaryKey(),
@@ -101,7 +101,7 @@ export const blogPosts = pgTable('blog_posts', {
   seoDescription: text('seo_description').notNull().default(''),
   published: boolean('published').notNull().default(true),
   createdAt: timestamp('created_at').defaultNow(),
-});
+}).enableRLS();
 
 export const enquiries = pgTable('enquiries', {
   id: serial('id').primaryKey(),
@@ -117,13 +117,13 @@ export const enquiries = pgTable('enquiries', {
   ipHash: text('ip_hash').notNull().default(''),
   userAgent: text('user_agent').notNull().default(''),
   createdAt: timestamp('created_at').defaultNow(),
-});
+}).enableRLS();
 
 export const newsletterSubscribers = pgTable('newsletter_subscribers', {
   id: serial('id').primaryKey(),
   email: text('email').notNull().unique(),
   createdAt: timestamp('created_at').defaultNow(),
-});
+}).enableRLS();
 
 export const auditLogs = pgTable('audit_logs', {
   id: serial('id').primaryKey(),
@@ -134,7 +134,7 @@ export const auditLogs = pgTable('audit_logs', {
   ipHash: text('ip_hash').notNull().default(''),
   details: text('details').notNull().default(''),
   createdAt: timestamp('created_at').defaultNow(),
-});
+}).enableRLS();
 
 export const trustedCompanies = pgTable('trusted_companies', {
   id: serial('id').primaryKey(),
@@ -144,7 +144,7 @@ export const trustedCompanies = pgTable('trusted_companies', {
   category: text('category').notNull().default('Partner'),
   sortOrder: integer('sort_order').notNull().default(0),
   createdAt: timestamp('created_at').defaultNow(),
-});
+}).enableRLS();
 
 export const geoPrompts = pgTable('geo_prompts', {
   id: serial('id').primaryKey(),
@@ -154,7 +154,7 @@ export const geoPrompts = pgTable('geo_prompts', {
   region: text('region').notNull().default('India'),
   niche: text('niche').notNull().default('Product & UX Design'),
   createdAt: timestamp('created_at').defaultNow(),
-});
+}).enableRLS();
 
 export const geoTrackingRuns = pgTable('geo_tracking_runs', {
   id: serial('id').primaryKey(),
@@ -173,7 +173,7 @@ export const geoTrackingRuns = pgTable('geo_tracking_runs', {
   competitorsJson: text('competitors_json').notNull().default('[]'),
   answerExcerpt: text('answer_excerpt').notNull().default(''),
   createdAt: timestamp('created_at').defaultNow(),
-});
+}).enableRLS();
 
 export const geoSroAudits = pgTable('geo_sro_audits', {
   id: serial('id').primaryKey(),
@@ -182,4 +182,4 @@ export const geoSroAudits = pgTable('geo_sro_audits', {
   checksJson: text('checks_json').notNull().default('[]'),
   recommendationsJson: text('recommendations_json').notNull().default('[]'),
   createdAt: timestamp('created_at').defaultNow(),
-});
+}).enableRLS();

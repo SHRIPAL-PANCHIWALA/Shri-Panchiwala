@@ -27,14 +27,13 @@ service cloud.firestore {
       allow write: if isOwner();
     }
 
+    // Public submissions go through the validated, rate-limited server API.
     match /enquiries/{docId} {
-      allow create: if request.resource.data.keys().hasAll(['fullName', 'email', 'subject', 'message']);
-      allow read, update, delete: if isOwner();
+      allow read, write: if isOwner();
     }
 
     match /newsletter_subscribers/{docId} {
-      allow create: if request.resource.data.keys().hasAll(['email']);
-      allow read, update, delete: if isOwner();
+      allow read, write: if isOwner();
     }
 
     match /audit_logs/{docId} {

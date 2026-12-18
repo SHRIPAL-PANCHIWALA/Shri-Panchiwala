@@ -6,24 +6,17 @@ declare global {
   var _postgresPool: Pool | undefined;
 }
 
-function normalizeHostedPgUrl(rawUrl: string): { connectionString: string; isLocal: boolean } {
-  const isLocal = rawUrl.includes('localhost') || rawUrl.includes('127.0.0.1');
-  if (isLocal) {
-    return { connectionString: rawUrl, isLocal: true };
-  }
-  try {
-    const parsed = new URL(rawUrl);
-    // Avoid node-postgres strict sslmode conflict on Supabase/Neon/Vercel poolers when ssl.rejectUnauthorized is false
-    if (parsed.searchParams.has('sslmode')) {
-      parsed.searchParams.delete('sslmode');
-    }
-    if (parsed.searchParams.has('pgbouncer')) {
-      parsed.searchParams.delete('pgbouncer');
-    }
-    return { connectionString: parsed.toString(), isLocal: false };
-  } catch {
-    return { connectionString: rawUrl, isLocal: false };
-  }
+export function hostedPgConfig(rawUrl: string) {
+  const parsed = new URL(rawUrl);
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname);
+  if (local) return { connectionString: rawUrl, ssl: false };
+
+  // pg parses URL options after pool options. Keep client certificates and
+  // enforce both hostname and CA validation in the URL itself.
+  parsed.searchParams.delete('ssl');
+  parsed.searchParams.delete('pgbouncer');
+  parsed.searchParams.set('sslmode', 'verify-full');
+  return { connectionString: parsed.toString() };
 }
 
 export const createPool = () => {
@@ -35,10 +28,8 @@ export const createPool = () => {
       process.env.DATABASE_URL;
 
     if (!process.env.SQL_HOST && rawConnectionString) {
-      const { connectionString, isLocal } = normalizeHostedPgUrl(rawConnectionString);
       global._postgresPool = new Pool({
-        connectionString,
-        ssl: isLocal ? false : { rejectUnauthorized: false },
+        ...hostedPgConfig(rawConnectionString),
         max: 10,
         connectionTimeoutMillis: 15000,
       });

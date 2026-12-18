@@ -287,6 +287,14 @@ async function ensureSchemaTables(): Promise<void> {
       sort_order INTEGER NOT NULL DEFAULT 0,
       created_at TIMESTAMP DEFAULT NOW()
     );
+    ALTER TABLE IF EXISTS public.users ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE IF EXISTS public.site_settings ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE IF EXISTS public.projects ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE IF EXISTS public.blog_posts ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE IF EXISTS public.enquiries ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE IF EXISTS public.newsletter_subscribers ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE IF EXISTS public.audit_logs ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE IF EXISTS public.trusted_companies ENABLE ROW LEVEL SECURITY;
   `);
 }
 
