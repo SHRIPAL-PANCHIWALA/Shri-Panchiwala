@@ -22,8 +22,10 @@ import { Portfolio3DField } from './Portfolio3DField';
 import { ShowcaseCardVisual } from './MockupVisuals';
 import { ResponsiveImage } from './ResponsiveImage';
 import SplitText from './SplitText';
-import { GsapDrawUnderline, ScrambleLabel } from './GsapAccents';
-import { MotionMeshBackground } from './MotionMeshBackground';
+import { ScrambleLabel } from './GsapAccents';
+import Galaxy from './Galaxy';
+
+const HERO_STAR_COLORS = ['#FFFFFF', '#E5F9CC', '#7DE917', '#7DD3FC'];
 
 interface HeroSectionProps {
   settings?: SiteSettingsRecord;
@@ -81,7 +83,36 @@ export function HeroSection({
       id="top"
       className="relative pt-10 sm:pt-16 pb-12 overflow-x-clip bg-[#07080A]"
     >
-      <MotionMeshBackground />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <Galaxy
+          transparent
+          starColors={HERO_STAR_COLORS}
+          density={0.95}
+          glowIntensity={0.28}
+          saturation={0.35}
+          twinkleIntensity={0.42}
+          starSpeed={0.38}
+          speed={0.6}
+          rotationSpeed={0.03}
+          repulsionStrength={1.6}
+          mouseInteraction
+          mouseRepulsion
+          clickWarp
+          intro
+          opacity={0.92}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 55% 60% at 24% 38%, rgba(7,8,10,0.62) 0%, rgba(7,8,10,0.18) 65%, transparent 100%)',
+          }}
+        />
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0B0C0F] to-transparent" />
+      </div>
 
       <div className="relative z-10 mx-auto max-w-[1160px] px-5 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
