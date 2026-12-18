@@ -23,6 +23,7 @@ import { ShowcaseCardVisual } from './MockupVisuals';
 import { ResponsiveImage } from './ResponsiveImage';
 import SplitText from './SplitText';
 import { GsapDrawUnderline, ScrambleLabel } from './GsapAccents';
+import { MotionMeshBackground } from './MotionMeshBackground';
 
 interface HeroSectionProps {
   settings?: SiteSettingsRecord;
@@ -78,9 +79,9 @@ export function HeroSection({
     <section
       ref={heroRef}
       id="top"
-      className="relative pt-10 sm:pt-16 pb-12 overflow-x-clip bg-[#0B0C0F]"
+      className="relative pt-10 sm:pt-16 pb-12 overflow-x-clip bg-[#07080A]"
     >
-      <PortfolioBackdrop variant="dot-grid" />
+      <MotionMeshBackground />
 
       <div className="relative z-10 mx-auto max-w-[1160px] px-5 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">

@@ -797,7 +797,6 @@ export default function App() {
           onOpenTerms={handleOpenTermsPage}
           onOpenConsentSettings={() => setConsentSettingsOpen(true)}
           onOpenAdmin={handleOpenAdminPage}
-          onOpenGeo={handleOpenGeoPage}
         />
       )}
 

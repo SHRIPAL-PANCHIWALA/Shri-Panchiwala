@@ -78,9 +78,6 @@ export function Footer({
       action: () => onNavigate('faq'),
     },
     { num: '08', href: '/contact', label: 'Contact', action: onOpenContact },
-    ...(onOpenGeo
-      ? [{ num: '09', href: '/geo', label: 'GEO Tracker', action: onOpenGeo }]
-      : []),
   ];
 
   const logoSrc = toOptimizedAssetSrc(
