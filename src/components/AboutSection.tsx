@@ -223,7 +223,7 @@ export function AboutSection({
                 Collaborating with SaaS &amp; tech teams across India.
               </h3>
               <p className="mt-3.5 max-w-[460px] text-[15px] leading-[1.68] text-[#9CA2AF]">
-                Working remotely in IST (UTC+5:30) from Ahmedabad with startups and product teams in Bengaluru, Mumbai, Delhi NCR, Hyderabad, and Pune.
+                Working remotely in IST (UTC+5:30) from Ahmedabad with forward-thinking startups and SaaS product teams.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-6 border-t border-white/[0.08] pt-5 text-xs sm:text-sm text-white/75">
                 <div className="flex items-center gap-2">

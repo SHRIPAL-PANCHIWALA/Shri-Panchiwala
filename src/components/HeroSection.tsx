@@ -175,9 +175,6 @@ export function HeroSection({
 
           {/* Right Tilted Lanyard-Style Portrait Card + Glossy Dark-Tuned Sticker Tags */}
           <div className="lg:col-span-6 relative flex justify-center lg:justify-end">
-            {isDesktopMotion && (
-              <Portfolio3DField className="hidden lg:block absolute -top-12 -right-8 h-[280px] w-[280px] opacity-60 z-0" />
-            )}
             <motion.div
               style={isDesktopMotion ? { y: cardY } : undefined}
               className="relative z-10 mx-auto w-full max-w-[360px] py-6 sm:px-4"
