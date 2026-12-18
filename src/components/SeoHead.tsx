@@ -284,6 +284,10 @@ export function SeoHead({
         addressCountry: 'IN',
       },
       sameAs: verifiedSameAs,
+      alumniOf: {
+        '@type': 'Organization',
+        name: 'Naapbooks Limited',
+      },
       knowsAbout: [
         'Product Design',
         'UX/UI Design',
@@ -294,6 +298,11 @@ export function SeoHead({
         'SaaS Product Design',
         'Design Systems',
         'Interaction Design',
+        'Naapbooks Limited',
+        'VizMan Suite',
+        'Jalpaan POS',
+        'InsiderQ',
+        'Ezeo',
       ],
     };
 

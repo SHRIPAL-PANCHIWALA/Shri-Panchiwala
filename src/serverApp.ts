@@ -380,7 +380,7 @@ const settingsSchema = z.object({
   linkedinUrl: httpUrlSchema.optional(),
   seoTitle: z.string().min(10).max(140).optional(),
   seoDescription: z.string().min(30).max(260).optional(),
-  seoKeywords: z.string().min(10).max(400).optional(),
+  seoKeywords: z.string().min(10).max(1200).optional(),
   gaMeasurementId: z
     .string()
     .trim()
@@ -949,6 +949,12 @@ export function createApp() {
       '- **UX/UI Design**: UX research, wireframing, user flows, interface systems, usability improvements.',
       '- **Graphic & Brand Design**: Brand identity, visual communication, digital assets, marketing design, creative direction.',
       '- **No-Code Development**: Website design, Framer development, responsive websites, landing pages, design-to-development handoff.',
+      '',
+      '## Experience & Associated Products',
+      '- **Naapbooks Limited (Nappbooks)**: Enterprise SaaS, POS, and legal-tech UX/UI design.',
+      '- **VizMan Suite**: Visitor management, OCR, check-in, face verification, and pass generation for enterprise and defence.',
+      '- **Jalpaan POS**: Restaurant operations, ordering, KDS/KOT, and inventory UX/UI.',
+      '- **InsiderQ & Ezeo**: Associated digital product and UX/UI keyword entities.',
       '',
       '## Selected Case Studies',
       ...(projectLines.length > 0

@@ -257,6 +257,25 @@ function buildRouteMeta(
       addressCountry: 'IN',
     },
     sameAs: verifiedSameAs,
+    alumniOf: {
+      '@type': 'Organization',
+      name: 'Naapbooks Limited',
+    },
+    knowsAbout: [
+      'Product Design',
+      'UX/UI Design',
+      'Graphic & Brand Design',
+      'No-Code Development',
+      'Framer Development',
+      'UX Research',
+      'SaaS Product Design',
+      'Design Systems',
+      'Naapbooks Limited',
+      'VizMan Suite',
+      'Jalpaan POS',
+      'InsiderQ',
+      'Ezeo',
+    ],
   };
 
   const websiteEntity = {
@@ -418,6 +437,12 @@ export async function renderRouteMetaHtml(
     `<title>${escapeHtmlText(meta.title)}</title>`
   );
   html = replaceMetaByNameOrProperty(html, 'name', 'description', meta.description);
+  html = replaceMetaByNameOrProperty(
+    html,
+    'name',
+    'keywords',
+    settings.seoKeywords || DEFAULT_CLIENT_SITE_SETTINGS.seoKeywords
+  );
   html = replaceMetaByNameOrProperty(html, 'name', 'robots', meta.robots);
   html = replaceMetaByNameOrProperty(html, 'name', 'googlebot', meta.robots);
   html = replaceMetaByNameOrProperty(html, 'name', 'bingbot', meta.bingbot);

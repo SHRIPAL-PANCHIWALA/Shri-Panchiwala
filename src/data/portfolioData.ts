@@ -1474,7 +1474,7 @@ export const DEFAULT_CLIENT_SITE_SETTINGS: SiteSettingsRecord = {
   seoDescription:
     'Shripal Panchiwala is a Product Designer and UX/UI Designer in India. Explore SaaS, fintech, and brand design case studies or start a project.',
   seoKeywords:
-    'Shripal Panchiwala, Shripal Panchiwala Product Designer, Shripal Panchiwala Portfolio, Product Design, UX/UI Design, Graphic & Brand Design, No-Code Development, Framer Development, UX Research, SaaS Product Designer India, Ahmedabad Product Designer',
+    'Shripal Panchiwala, Shripal Panchiwala Product Designer, Shripal Panchiwala Portfolio, Shripal Panchiwala Official Website, Shripal Panchiwala Profile, Product Design, UX/UI Design, Graphic & Brand Design, No-Code Development, Framer Development, UX Research, SaaS Product Designer India, Ahmedabad Product Designer, Naapbooks, Naapbooks Limited, Nappbooks, VizMan, Vizman Visitor Management, Jalpaan, Jalpaan POS, InsiderQ, Ezeo',
   gaMeasurementId: '',
   gtmId: 'GTM-M3TC24SK',
   gscVerification: '',

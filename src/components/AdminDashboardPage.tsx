@@ -4004,17 +4004,26 @@ export function AdminDashboardPage({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-white/85 mb-1.5">
-              Target Keywords
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <label className="block text-xs font-semibold text-white/85">
+                Target Keywords
+              </label>
+              <span className="text-[11px] font-mono text-[#9CA2AF] tabular-nums">
+                {settingsForm.seoKeywords.length} / 1200
+              </span>
+            </div>
             <textarea
-              rows={2}
+              rows={4}
+              maxLength={1200}
               value={settingsForm.seoKeywords}
               onChange={(e) =>
                 setSettingsForm({ ...settingsForm, seoKeywords: e.target.value })
               }
               className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#7DE917] focus:outline-none"
             />
+            <p className="mt-1.5 text-[11px] text-[#9CA2AF]">
+              Comma-separated keywords applied to meta keywords on every page.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
