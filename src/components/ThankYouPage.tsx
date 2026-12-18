@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { DEFAULT_CLIENT_SITE_SETTINGS } from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
 import {
@@ -8,6 +9,12 @@ import {
   trackThankYouKeyEvent,
 } from '../lib/analytics';
 import { BreadcrumbNav } from './BreadcrumbNav';
+import {
+  BorderBeam,
+  MagneticAnchor,
+  PortfolioBackdrop,
+} from './MotionWrappers';
+import SplitText from './SplitText';
 
 interface ThankYouPageProps {
   settings?: SiteSettingsRecord;
@@ -33,8 +40,9 @@ export function ThankYouPage({
   }, [summary]);
 
   return (
-    <section className="pt-12 sm:pt-20 pb-24 bg-[#0B0C0F]">
-      <div className="mx-auto max-w-[760px] px-5 sm:px-8">
+    <section className="relative overflow-hidden pt-12 sm:pt-20 pb-24 bg-[#0B0C0F]">
+      <PortfolioBackdrop variant="aurora" />
+      <div className="relative z-10 mx-auto max-w-[760px] px-5 sm:px-8">
         <BreadcrumbNav
           centered
           items={[
@@ -44,26 +52,46 @@ export function ThankYouPage({
           ]}
         />
 
-        <div className="mt-4 rounded-[28px] border border-white/[0.08] bg-[#14161B] p-8 sm:p-12 text-center shadow-[0_24px_65px_rgba(0,0,0,0.5)]">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-[#7DE917]/40 bg-[#7DE917]/15 text-[#7DE917]">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="relative overflow-hidden mt-4 rounded-[28px] border border-white/[0.08] bg-[#14161B] p-8 sm:p-12 text-center shadow-[0_24px_65px_rgba(0,0,0,0.5)]"
+        >
+          <BorderBeam durationSec={10} />
+          <motion.div
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.1 }}
+            className="relative z-10 mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-[#7DE917]/40 bg-[#7DE917]/15 text-[#7DE917]"
+          >
             <CheckCircle2 className="h-8 w-8" />
-          </div>
+          </motion.div>
 
-          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-[#7DE917]">
+          <p className="relative z-10 mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-[#7DE917]">
             Enquiry Confirmed
           </p>
 
-          <h1 className="mt-2 font-display text-3xl sm:text-[46px] font-medium leading-[1.1] tracking-[-0.03em] text-white">
-            Thank you{summary?.name ? `, ${summary.name}` : ''}!
-          </h1>
+          <SplitText
+            text={`Thank you${summary?.name ? `, ${summary.name}` : ''}!`}
+            delay={60}
+            duration={0.55}
+            splitType="words"
+            from={{ opacity: 0, y: 20 }}
+            to={{ opacity: 1, y: 0 }}
+            textAlign="center"
+            tag="h1"
+            trigger="load"
+            className="relative z-10 mt-2 font-display text-3xl sm:text-[46px] font-medium leading-[1.1] tracking-[-0.03em] text-white"
+          />
 
           {summary?.enquiryId && (
-            <div className="mt-4 inline-block rounded-full border border-white/[0.1] bg-[#1B1E25] px-4 py-1 text-xs font-semibold text-[#7DE917] tabular-nums">
+            <div className="relative z-10 mt-4 inline-block rounded-full border border-white/[0.1] bg-[#1B1E25] px-4 py-1 text-xs font-semibold text-[#7DE917] tabular-nums">
               Reference #INQ-{summary.enquiryId}
             </div>
           )}
 
-          <p className="mx-auto mt-4 max-w-[490px] text-[15px] sm:text-base leading-[1.7] text-[#9CA2AF]">
+          <p className="relative z-10 mx-auto mt-4 max-w-[490px] text-[15px] sm:text-base leading-[1.7] text-[#9CA2AF]">
             Your project brief
             {summary?.service ? (
               <>
@@ -85,8 +113,8 @@ export function ThankYouPage({
             within one business day.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <a
+          <div className="relative z-10 mt-8 flex flex-wrap items-center justify-center gap-4">
+            <MagneticAnchor
               href="/work"
               onClick={(e) => {
                 e.preventDefault();
@@ -98,10 +126,11 @@ export function ThankYouPage({
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0B0C0F] text-[#7DE917]">
                 <ArrowUpRight className="h-4 w-4" />
               </span>
-            </a>
+            </MagneticAnchor>
 
-            <a
+            <MagneticAnchor
               href="/"
+              strength={0.18}
               onClick={(e) => {
                 e.preventDefault();
                 onNavigateHome();
@@ -110,10 +139,10 @@ export function ThankYouPage({
             >
               <ArrowLeft className="h-4 w-4 text-[#7DE917]" />
               <span>Return Home</span>
-            </a>
+            </MagneticAnchor>
           </div>
 
-          <div className="mt-10 border-t border-white/[0.08] pt-6 flex flex-wrap items-center justify-center gap-6 text-xs text-white/60">
+          <div className="relative z-10 mt-10 border-t border-white/[0.08] pt-6 flex flex-wrap items-center justify-center gap-6 text-xs text-white/60">
             <a
               href="/services"
               onClick={(e) => {
@@ -136,7 +165,7 @@ export function ThankYouPage({
               Submit Another Enquiry
             </a>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

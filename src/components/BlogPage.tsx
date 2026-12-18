@@ -13,7 +13,9 @@ import {
   getEditorialImageAlt,
 } from '../data/portfolioData';
 import { BreadcrumbNav } from './BreadcrumbNav';
+import { BorderBeam, PortfolioBackdrop } from './MotionWrappers';
 import { ResponsiveImage } from './ResponsiveImage';
+import SplitText from './SplitText';
 import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
 
 const BLOG_CATEGORIES: Array<'All' | BlogPost['category']> = [
@@ -53,7 +55,10 @@ export function BlogPage({
   const featuredRef = useRef<HTMLElement | null>(null);
   const latestSectionRef = useRef<HTMLElement | null>(null);
 
-  const { scrollYProgress: featuredScroll } = useScroll();
+  const { scrollYProgress: featuredScroll } = useScroll({
+    target: featuredRef,
+    offset: ['start end', 'end start'],
+  });
   const featuredImgScale = useTransform(featuredScroll, [0, 0.5, 1], [1.05, 1, 1.04]);
 
   const activePosts = posts.length > 0 ? posts : BLOG_POSTS;
@@ -120,8 +125,9 @@ export function BlogPage({
   };
 
   return (
-    <div className="pt-10 sm:pt-14 pb-20 sm:pb-24 overflow-x-clip bg-[#0B0C0F]">
-      <div className="mx-auto max-w-[1040px] px-5 sm:px-8">
+    <div className="relative pt-10 sm:pt-14 pb-20 sm:pb-24 overflow-x-clip bg-[#0B0C0F]">
+      <PortfolioBackdrop variant="dot-grid" />
+      <div className="relative z-10 mx-auto max-w-[1040px] px-5 sm:px-8">
         <BreadcrumbNav
           items={[
             { label: 'Home', onClick: onNavigateHome },
@@ -129,22 +135,32 @@ export function BlogPage({
           ]}
         />
 
-        {/* 1. Header Row: Emoji + "Our blog" + Pill Search Form */}
+        {/* 1. Header Row: Emoji + "Our blog." + Pill Search Form */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <h1 className="font-display text-[44px] sm:text-[58px] lg:text-[64px] font-medium leading-[1.06] tracking-[-0.036em] text-white flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <motion.span
               animate={isDesktopMotion ? { rotate: [0, -8, 10, 0] } : undefined}
               transition={{ duration: 1.4, delay: 0.3 }}
               whileHover={isDesktopMotion ? { rotate: [0, -14, 14, 0], scale: 1.12 } : undefined}
-              className="inline-block cursor-default"
+              className="inline-block text-[44px] sm:text-[58px] lg:text-[64px] leading-none cursor-default"
               aria-hidden="true"
             >
               📝
             </motion.span>
-            <span>
-              Our blog<span className="text-[#7DE917]">.</span>
-            </span>
-          </h1>
+            <SplitText
+              text="Our blog."
+              delay={70}
+              duration={0.55}
+              splitType="words"
+              from={{ opacity: 0, y: 24 }}
+              to={{ opacity: 1, y: 0 }}
+              textAlign="left"
+              tag="h1"
+              trigger="load"
+              accentColor="#7DE917"
+              className="font-display text-[44px] sm:text-[58px] lg:text-[64px] font-medium leading-[1.06] tracking-[-0.036em] text-white"
+            />
+          </div>
 
           <form
             onSubmit={handleSearchSubmit}
@@ -193,9 +209,13 @@ export function BlogPage({
           ref={featuredRef}
           whileHover={isDesktopMotion ? { y: -5 } : undefined}
           onClick={() => onSelectPost(featuredPost)}
-          className="group mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center rounded-[28px] border border-white/[0.08] bg-[#14161B] p-5 sm:p-8 shadow-[0_18px_50px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:border-[#7DE917]/50 hover:bg-[#171920] cursor-pointer"
+          className="group relative overflow-hidden mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center rounded-[28px] border border-white/[0.08] bg-[#14161B] p-5 sm:p-8 shadow-[0_18px_50px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:border-[#7DE917]/50 hover:bg-[#171920] cursor-pointer"
         >
-          <div className="lg:col-span-5 flex flex-col justify-between h-full py-1 sm:py-2">
+          <BorderBeam
+            durationSec={9}
+            className="opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+          />
+          <div className="relative z-10 lg:col-span-5 flex flex-col justify-between h-full py-1 sm:py-2">
             <div>
               <h2 className="font-display text-2xl sm:text-[32px] font-medium leading-[1.2] tracking-[-0.022em] text-white transition-colors group-hover:text-[#7DE917]">
                 {featuredPost.title}
@@ -266,13 +286,20 @@ export function BlogPage({
                         setSelectedCategory(category);
                         setCurrentPage(1);
                       }}
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                      className={`relative rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                         isActive
-                          ? 'bg-[#7DE917] text-[#0B0C0F] shadow-2xs'
+                          ? 'text-[#0B0C0F]'
                           : 'border border-white/[0.08] bg-[#14161B] text-white/65 hover:border-white/20 hover:text-white'
                       }`}
                     >
-                      {category}
+                      {isActive && (
+                        <motion.span
+                          layoutId="blog-category-pill"
+                          transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                          className="absolute inset-0 rounded-full bg-[#7DE917] shadow-2xs"
+                        />
+                      )}
+                      <span className="relative z-10">{category}</span>
                     </button>
                   );
                 })}
@@ -285,24 +312,25 @@ export function BlogPage({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={MOBILE_SAFE_VIEWPORT}
               transition={{ duration: 0.45, delay: 0.06 }}
-              className="mt-8 rounded-[26px] border border-white/[0.09] bg-[#14161B] p-7 text-center text-white shadow-[0_24px_60px_rgba(0,0,0,0.5)]"
+              className="relative overflow-hidden mt-8 rounded-[26px] border border-white/[0.09] bg-[#14161B] p-7 text-center text-white shadow-[0_24px_60px_rgba(0,0,0,0.5)]"
             >
+              <BorderBeam durationSec={10} />
               <motion.div
                 animate={isDesktopMotion ? { y: [0, -3, 0] } : undefined}
                 transition={{ repeat: Infinity, duration: 3.4, ease: 'easeInOut' }}
-                className="text-3xl inline-block"
+                className="relative z-10 text-3xl inline-block"
                 aria-hidden="true"
               >
                 ✉️
               </motion.div>
 
-              <h3 className="mt-3 font-display text-[22px] sm:text-2xl font-medium leading-[1.2] tracking-[-0.02em] text-white">
+              <h3 className="relative z-10 mt-3 font-display text-[22px] sm:text-2xl font-medium leading-[1.2] tracking-[-0.02em] text-white">
                 Subscribe to
                 <br />
                 our newsletter
               </h3>
-              <p className="mt-2.5 text-xs leading-[1.65] text-[#9CA2AF]">
-                Get bi-weekly UI breakdowns, Figma system resources, and studio updates.
+              <p className="relative z-10 mt-2.5 text-xs leading-[1.65] text-[#9CA2AF]">
+                Get bi-weekly UI breakdowns, Figma system resources, and design updates.
               </p>
 
               {newsletterSubscribed ? (

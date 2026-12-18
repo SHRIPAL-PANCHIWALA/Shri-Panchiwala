@@ -17,6 +17,7 @@ import {
 } from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
 import { BreadcrumbNav } from './BreadcrumbNav';
+import { BorderBeam, PortfolioBackdrop } from './MotionWrappers';
 import { ResponsiveImage } from './ResponsiveImage';
 import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
 
@@ -47,8 +48,16 @@ export function BlogDetailPage({
 
   const isDesktopMotion = useIsDesktopMotion();
 
+  const articleRef = useRef<HTMLElement | null>(null);
   const heroCoverRef = useRef<HTMLDivElement | null>(null);
-  const { scrollYProgress: coverProgress } = useScroll();
+  const { scrollYProgress: coverProgress } = useScroll({
+    target: heroCoverRef,
+    offset: ['start end', 'end start'],
+  });
+  const { scrollYProgress: articleProgress } = useScroll({
+    target: articleRef,
+    offset: ['start start', 'end end'],
+  });
   const coverScale = useTransform(coverProgress, [0, 0.5, 1], [1.06, 1, 1.05]);
   const coverY = useTransform(coverProgress, [0, 1], [-12, 16]);
 
@@ -99,9 +108,16 @@ export function BlogDetailPage({
   };
 
   return (
-    <article className="pt-8 sm:pt-12 overflow-x-clip bg-[#0B0C0F]">
+    <article ref={articleRef} className="relative pt-8 sm:pt-12 overflow-x-clip bg-[#0B0C0F]">
+      {/* Subtle fixed reading progress hairline */}
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX: articleProgress }}
+        className="fixed top-[69px] left-0 right-0 z-30 h-[2px] origin-left bg-gradient-to-r from-[#7DE917] to-[#38BDF8]"
+      />
+      <PortfolioBackdrop variant="aurora" />
       {/* 1. Article Hero & Wide Editorial Cover */}
-      <div className="mx-auto max-w-[920px] px-5 sm:px-8">
+      <div className="relative z-10 mx-auto max-w-[920px] px-5 sm:px-8">
         <BreadcrumbNav
           items={[
             { label: 'Home', onClick: onNavigateHome },
@@ -289,9 +305,10 @@ export function BlogDetailPage({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={MOBILE_SAFE_VIEWPORT}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="my-10 rounded-[24px] border border-[#7DE917]/30 bg-[#14161B] px-7 py-10 sm:px-12 sm:py-12 text-center text-white shadow-[0_22px_55px_rgba(0,0,0,0.5)]"
+          className="relative overflow-hidden my-10 rounded-[24px] border border-[#7DE917]/30 bg-[#14161B] px-7 py-10 sm:px-12 sm:py-12 text-center text-white shadow-[0_22px_55px_rgba(0,0,0,0.5)]"
         >
-          <p className="mx-auto max-w-[490px] font-display text-[17px] sm:text-[19px] font-normal leading-[1.58] tracking-[-0.01em] text-white/95">
+          <BorderBeam durationSec={11} />
+          <p className="relative z-10 mx-auto max-w-[490px] font-display text-[17px] sm:text-[19px] font-normal leading-[1.58] tracking-[-0.01em] text-white/95">
             {post.pullQuote}
           </p>
         </motion.blockquote>
@@ -352,9 +369,10 @@ export function BlogDetailPage({
             viewport={MOBILE_SAFE_VIEWPORT}
             transition={{ duration: 0.45 }}
             whileHover={isDesktopMotion ? { y: -4 } : undefined}
-            className="flex flex-col justify-between rounded-[26px] border border-white/[0.09] bg-[#14161B] p-7 sm:p-8 text-center text-white shadow-[0_24px_60px_rgba(0,0,0,0.5)]"
+            className="relative overflow-hidden flex flex-col justify-between rounded-[26px] border border-white/[0.09] bg-[#14161B] p-7 sm:p-8 text-center text-white shadow-[0_24px_60px_rgba(0,0,0,0.5)]"
           >
-            <div>
+            <BorderBeam durationSec={10} />
+            <div className="relative z-10">
               <motion.div
                 animate={isDesktopMotion ? { y: [0, -3, 0] } : undefined}
                 transition={{ repeat: Infinity, duration: 3.4, ease: 'easeInOut' }}
@@ -370,7 +388,7 @@ export function BlogDetailPage({
                 newsletter
               </h3>
               <p className="mx-auto mt-2.5 max-w-[270px] text-xs leading-[1.65] text-[#9CA2AF]">
-                Get bi-weekly UI breakdowns, Figma system templates, and studio notes straight to your inbox.
+                Get bi-weekly UI breakdowns, Figma system templates, and design notes straight to your inbox.
               </p>
             </div>
 

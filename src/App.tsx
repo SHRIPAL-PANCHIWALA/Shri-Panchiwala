@@ -1,5 +1,5 @@
 import React, { Component, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
-import { MotionConfig, motion, useScroll, useSpring } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from 'motion/react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { AboutSection } from './components/AboutSection';
@@ -9,6 +9,7 @@ import { TestimonialsAndCta } from './components/TestimonialsAndCta';
 import { ActiveRoutePage, SeoHead } from './components/SeoHead';
 import { ConsentBanner } from './components/ConsentBanner';
 import { Footer } from './components/Footer';
+import { BorderBeam, PortfolioBackdrop } from './components/MotionWrappers';
 import {
   AboutModal,
   AllProjectsModal,
@@ -60,6 +61,11 @@ const BlogDetailPage = lazy(() =>
 const AdminDashboardPage = lazy(() =>
   import('./components/AdminDashboardPage').then((m) => ({
     default: m.AdminDashboardPage,
+  }))
+);
+const GeoTrackerPage = lazy(() =>
+  import('./components/geo/GeoTrackerPage').then((m) => ({
+    default: m.GeoTrackerPage,
   }))
 );
 
@@ -136,6 +142,7 @@ function parseLocationRoute(
 ): { page: ActiveRoutePage; slug?: string } {
   const cleanPath = pathname.replace(/\/+$/, '') || '/';
 
+  if (cleanPath === '/geo') return { page: 'geo' };
   if (cleanPath === '/admin' || cleanPath === '/login') return { page: 'admin' };
   if (cleanPath === '/privacy') return { page: 'privacy' };
   if (cleanPath === '/terms') return { page: 'terms' };
@@ -160,6 +167,7 @@ function parseLocationRoute(
 
   if (cleanPath === '/') {
     // Backward-compatible fallback for legacy #hash links
+    if (hash === '#geo') return { page: 'geo' };
     if (hash === '#admin') return { page: 'admin' };
     if (hash === '#privacy') return { page: 'privacy' };
     if (hash === '#terms') return { page: 'terms' };
@@ -428,6 +436,12 @@ export default function App() {
     resetPageScroll();
   };
 
+  const handleOpenGeoPage = () => {
+    setActivePage('geo');
+    pushCleanRoute('/geo');
+    resetPageScroll();
+  };
+
   const handleOpenPrivacyPage = () => {
     setActivePage('privacy');
     pushCleanRoute('/privacy');
@@ -470,28 +484,34 @@ export default function App() {
           detailPost={detailPost}
         />
 
-        <motion.div
-          style={{ scaleX }}
-          className="fixed top-0 left-0 right-0 z-50 h-[3px] origin-left bg-[#7DE917] will-change-transform"
-        />
-        <Navbar
-          settings={siteSettings}
-          siteContent={siteContent}
-          onOpenContact={() => handleOpenContact()}
-          onOpenServices={handleOpenServicesPage}
-          onOpenProjects={handleOpenWorkPage}
-          onOpenAbout={handleOpenAboutPage}
-          onOpenBlog={handleOpenBlogPage}
-          onNavigate={handleNavigate}
-        />
+        {activePage !== 'geo' && (
+          <>
+            <motion.div
+              style={{ scaleX }}
+              className="fixed top-0 left-0 right-0 z-50 h-[3px] origin-left bg-[#7DE917] will-change-transform"
+            />
+            <Navbar
+              settings={siteSettings}
+              siteContent={siteContent}
+              onOpenContact={() => handleOpenContact()}
+              onOpenServices={handleOpenServicesPage}
+              onOpenProjects={handleOpenWorkPage}
+              onOpenAbout={handleOpenAboutPage}
+              onOpenBlog={handleOpenBlogPage}
+              onNavigate={handleNavigate}
+            />
+          </>
+        )}
 
         <main id="main-content" tabIndex={-1} className="min-h-[75vh] outline-none">
-          <motion.div
-            key={routeViewKey}
-            initial={{ opacity: 0.92 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.16, ease: 'easeOut' }}
-          >
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={routeViewKey}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            >
               {activePage === 'home' ? (
                 <>
                   <HeroSection
@@ -544,7 +564,11 @@ export default function App() {
                   onResetHome={() => handleNavigate('top')}
                 >
                   <Suspense fallback={<RouteSkeleton />}>
-                    {activePage === 'admin' ? (
+                    {activePage === 'geo' ? (
+                      <GeoTrackerPage
+                        onNavigatePortfolio={() => handleNavigate('top')}
+                      />
+                    ) : activePage === 'admin' ? (
                       <AdminDashboardPage
                         onRefreshPublicData={refreshPublicData}
                         onNavigateHome={() => handleNavigate('top')}
@@ -608,9 +632,12 @@ export default function App() {
                         onNavigateHome={() => handleNavigate('top')}
                       />
                     ) : activePage === 'privacy' || activePage === 'terms' ? (
-                      <section className="mx-auto max-w-[820px] px-5 sm:px-8 pt-12 pb-24">
-                        <div className="rounded-[28px] border border-white/[0.08] bg-[#14161B] p-8 sm:p-11">
-                          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7DE917]">
+                      <section className="relative overflow-hidden mx-auto max-w-[820px] px-5 sm:px-8 pt-12 pb-24">
+                        <PortfolioBackdrop variant="dot-grid" />
+                        <div className="relative z-10 overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#14161B] p-8 sm:p-11">
+                          <BorderBeam durationSec={11} />
+                          <div className="relative z-10">
+                            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#7DE917]">
                             {activePage === 'privacy' ? 'Privacy Policy' : 'Terms of Service'}
                           </p>
                           <h1 className="mt-3 font-display text-3xl sm:text-4xl font-medium text-white">
@@ -713,6 +740,7 @@ export default function App() {
                             >
                               Contact {siteSettings.fullName}
                             </a>
+                            </div>
                           </div>
                         </div>
                       </section>
@@ -737,22 +765,26 @@ export default function App() {
                 </RouteErrorBoundary>
               )}
             </motion.div>
+          </AnimatePresence>
         </main>
 
-      <Footer
-        settings={siteSettings}
-        siteContent={siteContent}
-        onOpenContact={() => handleOpenContact()}
-        onNavigate={handleNavigate}
-        onOpenProjects={handleOpenWorkPage}
-        onOpenServices={handleOpenServicesPage}
-        onOpenAbout={handleOpenAboutPage}
-        onOpenBlog={handleOpenBlogPage}
-        onOpenPrivacy={handleOpenPrivacyPage}
-        onOpenTerms={handleOpenTermsPage}
-        onOpenConsentSettings={() => setConsentSettingsOpen(true)}
-        onOpenAdmin={handleOpenAdminPage}
-      />
+      {activePage !== 'geo' && (
+        <Footer
+          settings={siteSettings}
+          siteContent={siteContent}
+          onOpenContact={() => handleOpenContact()}
+          onNavigate={handleNavigate}
+          onOpenProjects={handleOpenWorkPage}
+          onOpenServices={handleOpenServicesPage}
+          onOpenAbout={handleOpenAboutPage}
+          onOpenBlog={handleOpenBlogPage}
+          onOpenPrivacy={handleOpenPrivacyPage}
+          onOpenTerms={handleOpenTermsPage}
+          onOpenConsentSettings={() => setConsentSettingsOpen(true)}
+          onOpenAdmin={handleOpenAdminPage}
+          onOpenGeo={handleOpenGeoPage}
+        />
+      )}
 
       <ConsentBanner
         forceOpen={consentSettingsOpen}

@@ -21,6 +21,12 @@ import {
 } from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
 import { BreadcrumbNav } from './BreadcrumbNav';
+import {
+  BorderBeam,
+  MagneticButton,
+  PortfolioBackdrop,
+} from './MotionWrappers';
+import SplitText from './SplitText';
 import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
 
 import { savePendingLeadSummary } from '../lib/analytics';
@@ -196,8 +202,9 @@ export function ContactPage({
   ];
 
   return (
-    <div className="pt-12 sm:pt-16 pb-20 sm:pb-28 overflow-x-clip bg-[#0B0C0F]">
-      <div className="mx-auto max-w-[960px] px-5 sm:px-8">
+    <div className="relative pt-12 sm:pt-16 pb-20 sm:pb-28 overflow-x-clip bg-[#0B0C0F]">
+      <PortfolioBackdrop variant="dot-grid" />
+      <div className="relative z-10 mx-auto max-w-[960px] px-5 sm:px-8">
         <BreadcrumbNav
           centered
           items={[
@@ -208,10 +215,21 @@ export function ContactPage({
 
         {/* Centered Hero Heading */}
         <div className="text-center">
-          <h1 className="font-display text-[44px] sm:text-[58px] lg:text-[64px] font-medium leading-[1.08] tracking-[-0.035em] text-white">
-            Contact me{' '}
+          <div className="inline-flex items-center justify-center gap-3">
+            <SplitText
+              text="Contact me"
+              delay={70}
+              duration={0.55}
+              splitType="words"
+              from={{ opacity: 0, y: 24 }}
+              to={{ opacity: 1, y: 0 }}
+              textAlign="center"
+              tag="h1"
+              trigger="load"
+              className="font-display text-[44px] sm:text-[58px] lg:text-[64px] font-medium leading-[1.08] tracking-[-0.035em] text-white"
+            />
             <motion.span
-              className="inline-block origin-bottom"
+              className="inline-block text-[40px] sm:text-[52px] origin-bottom"
               animate={isDesktopMotion ? { rotate: [0, -10, 12, -4, 0] } : undefined}
               transition={{ duration: 1.4, delay: 0.35, ease: 'easeInOut' }}
               whileHover={isDesktopMotion ? { rotate: [0, -12, 14, 0], scale: 1.1 } : undefined}
@@ -219,7 +237,7 @@ export function ContactPage({
             >
               👍🏼
             </motion.span>
-          </h1>
+          </div>
           <p className="mx-auto mt-4 max-w-[440px] text-[15px] sm:text-base leading-[1.68] text-[#9CA2AF]">
             Have a new product idea, redesign, or Webflow launch in mind? Send a quick
             note and I&apos;ll reply within one business day.
@@ -229,7 +247,9 @@ export function ContactPage({
         {/* Main 2-Column Contact Form & Info Grid */}
         <div className="mt-12 sm:mt-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left Floating Obsidian Contact Card */}
-          <div className="lg:col-span-8 rounded-[28px] border border-white/[0.08] bg-[#14161B] p-7 sm:p-10 shadow-[0_24px_65px_rgba(0,0,0,0.5)]">
+          <div className="relative overflow-hidden lg:col-span-8 rounded-[28px] border border-white/[0.08] bg-[#14161B] p-7 sm:p-10 shadow-[0_24px_65px_rgba(0,0,0,0.5)]">
+            <BorderBeam durationSec={11} />
+            <div className="relative z-10">
             <AnimatePresence mode="wait">
               {submitted ? (
                 <motion.div
@@ -357,7 +377,7 @@ export function ContactPage({
                         type="text"
                         value={company}
                         onChange={(e) => setCompany(e.target.value)}
-                        placeholder="ex. Studio or Startup"
+                        placeholder="ex. Product Team or Startup"
                         className="w-full rounded-full border border-white/[0.1] bg-[#1B1E25] px-5 py-3 text-sm text-white placeholder:text-white/35 outline-none transition-all focus:border-[#7DE917] focus:ring-2 focus:ring-[#7DE917]/20"
                       />
                     </div>
@@ -461,12 +481,10 @@ export function ContactPage({
                   )}
 
                   <div className="pt-1">
-                    <motion.button
+                    <MagneticButton
                       type="submit"
                       disabled={submitting}
-                      whileHover={isDesktopMotion && !submitting ? { scale: 1.02 } : undefined}
-                      whileTap={{ scale: submitting ? 1 : 0.98 }}
-                      className="inline-flex items-center gap-3 rounded-full bg-[#7DE917] py-1.5 pl-6 pr-1.5 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_32px_rgba(125,233,23,0.3)] transition-colors hover:bg-[#93F334] disabled:opacity-60 cursor-pointer"
+                      className="inline-flex items-center gap-3 rounded-full bg-[#7DE917] py-1.5 pl-6 pr-1.5 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_32px_rgba(125,233,23,0.3)] transition-colors hover:bg-[#93F334] disabled:opacity-60"
                     >
                       <span>{submitting ? 'Sending...' : 'Send message'}</span>
                       <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] text-[#7DE917]">
@@ -476,11 +494,12 @@ export function ContactPage({
                           <ArrowUpRight className="h-4 w-4" />
                         )}
                       </span>
-                    </motion.button>
+                    </MagneticButton>
                   </div>
                 </motion.form>
               )}
             </AnimatePresence>
+            </div>
           </div>
 
           {/* Right Contact Details Sidebar */}
@@ -545,7 +564,7 @@ export function ContactPage({
                 FAQs<span className="text-[#7DE917]">.</span>
               </h2>
               <p className="mt-3 text-sm sm:text-[15px] leading-[1.68] text-[#9CA2AF]">
-                Answers to common questions around collaborations, design sprints, and studio
+                Answers to common questions around collaborations, design sprints, and project
                 availability.
               </p>
             </motion.div>

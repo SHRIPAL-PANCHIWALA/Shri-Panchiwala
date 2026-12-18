@@ -8,7 +8,8 @@ import {
   safeExternalUrl,
 } from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
-import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
+import { MOBILE_SAFE_VIEWPORT } from '../lib/useMotionTier';
+import { BorderBeam, MagneticAnchor } from './MotionWrappers';
 import { toOptimizedAssetSrc } from './ResponsiveImage';
 
 interface FooterProps {
@@ -24,6 +25,7 @@ interface FooterProps {
   onOpenTerms?: () => void;
   onOpenConsentSettings?: () => void;
   onOpenAdmin?: () => void;
+  onOpenGeo?: () => void;
 }
 
 export function Footer({
@@ -39,9 +41,9 @@ export function Footer({
   onOpenTerms,
   onOpenConsentSettings,
   onOpenAdmin,
+  onOpenGeo,
 }: FooterProps) {
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const isDesktopMotion = useIsDesktopMotion();
 
   const handleCopyEmail = () => {
     if (navigator.clipboard) {
@@ -76,6 +78,9 @@ export function Footer({
       action: () => onNavigate('faq'),
     },
     { num: '08', href: '/contact', label: 'Contact', action: onOpenContact },
+    ...(onOpenGeo
+      ? [{ num: '09', href: '/geo', label: 'GEO Tracker', action: onOpenGeo }]
+      : []),
   ];
 
   const logoSrc = toOptimizedAssetSrc(
@@ -93,6 +98,7 @@ export function Footer({
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
           className="relative overflow-hidden rounded-[28px] border border-white/[0.09] bg-[#111318] p-7 sm:p-11 lg:p-12 shadow-[0_26px_70px_rgba(0,0,0,0.55)]"
         >
+          <BorderBeam durationSec={11} />
           {/* Subtle atmospheric lime sheen at top-right corner */}
           <div
             aria-hidden="true"
@@ -144,7 +150,7 @@ export function Footer({
             <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col items-start lg:items-end justify-between gap-5">
               <div className="text-left lg:text-right">
                 <div className="text-xs font-medium text-white/45">
-                  Collaborating worldwide from
+                  Collaborating across India from
                 </div>
                 <div className="mt-1 font-display text-sm sm:text-[15px] font-medium text-white/90">
                   {settings.location}
@@ -163,10 +169,8 @@ export function Footer({
                   Explore work
                 </a>
 
-                <motion.a
+                <MagneticAnchor
                   href="/contact"
-                  whileHover={isDesktopMotion ? { scale: 1.02 } : undefined}
-                  whileTap={{ scale: 0.98 }}
                   onClick={(e) => {
                     e.preventDefault();
                     onOpenContact();
@@ -177,15 +181,15 @@ export function Footer({
                   <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] text-[#7DE917]">
                     <ArrowUpRight className="h-4 w-4" />
                   </span>
-                </motion.a>
+                </MagneticAnchor>
               </div>
             </div>
           </div>
         </motion.div>
 
-        {/* 2. Architectural Hairline Grid: Studio Identity + Indexed Routes + Profiles */}
+        {/* 2. Architectural Hairline Grid: Identity + Indexed Routes + Profiles */}
         <div className="mt-14 sm:mt-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 pb-12 sm:pb-14">
-          {/* Studio Identity */}
+          {/* Practice Identity */}
           <div className="lg:col-span-5 lg:pr-6">
             <a
               href="/"
@@ -297,7 +301,7 @@ export function Footer({
           </div>
         </div>
 
-        {/* 3. Quiet Copyright Strip with Privacy, Terms, Recency <time> & discreet Studio entry */}
+        {/* 3. Quiet Copyright Strip with Privacy, Terms, Recency <time> & discreet colophon entry */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-white/[0.08] pt-7 text-xs text-white/50">
           <div className="flex flex-wrap items-center gap-3">
             <span>
@@ -349,7 +353,7 @@ export function Footer({
               <button
                 type="button"
                 onClick={onOpenAdmin}
-                aria-label="Colophon and studio index"
+                aria-label="Colophon and owner workspace"
                 className="text-white/25 transition-colors hover:text-white/70 cursor-pointer"
               >
                 Colophon

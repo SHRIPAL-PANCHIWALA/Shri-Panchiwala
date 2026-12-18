@@ -49,11 +49,13 @@ import {
   buildSitemapArtifacts,
   writeSitemapFilesToDir,
 } from './lib/sitemapGenerator.ts';
+import { renderRouteMetaHtml } from './lib/ssrMeta.ts';
 import {
   type AuthRequest,
   requireAdmin,
   verifyAdminFromAuthHeader,
 } from './middleware/auth.ts';
+import { registerGeoRoutes } from './geoRoutes.ts';
 
 export const UPLOAD_DIR = path.resolve(process.cwd(), 'public/uploads');
 const UPLOAD_TMP_DIR = path.resolve(process.cwd(), '.upload-tmp');
@@ -620,6 +622,7 @@ const STATIC_SPA_ROUTES = new Set([
   '/thank-you',
   '/privacy',
   '/terms',
+  '/geo',
   '/admin',
   '/login',
 ]);
@@ -928,13 +931,14 @@ export function createApp() {
     const lines = [
       `# ${fullName} (${brandName}) — Product Designer, UX/UI Designer & UX Researcher`,
       '',
-      `> Official portfolio of ${fullName}, independent Product Designer, UI/UX Designer, UX Researcher, and No-Code Framer Developer based in ${location}, collaborating with startups, SaaS teams, and enterprises worldwide.`,
+      `> Official portfolio of ${fullName}, independent Product Designer, UI/UX Designer, UX Researcher, and No-Code Framer Developer based in ${location}, partnering with startups, SaaS teams, and enterprises across India.`,
       '',
       '## Key Pages',
       `- [Home](${baseUrl}/): Portfolio overview, selected work, core services, and client testimonials`,
       `- [About](${baseUrl}/about): Design philosophy, experience, education, and capabilities`,
       `- [Work](${baseUrl}/work): SaaS, fintech, agency, and mobile product case studies`,
       `- [Services](${baseUrl}/services): Product Design, UX/UI Design, Graphic & Brand Design, and No-Code Development`,
+      `- [GEO & AEO Tracker](${baseUrl}/geo): Live Google Search grounded AI visibility tracker and SRO page readiness auditor`,
       `- [Blog](${baseUrl}/blog): Essays on UI/UX workflows, design systems, and typography`,
       `- [Contact](${baseUrl}/contact): Project enquiries and frequently asked questions`,
       '',
@@ -2399,6 +2403,8 @@ export function createApp() {
     }
   });
 
+  registerGeoRoutes(app);
+
   // On Vercel serverless runtime, serve SPA HTML with authentic 200 vs 404 status codes
   if (isVercelRuntime()) {
     let cachedDistHtml: string | null = null;
@@ -2431,7 +2437,8 @@ export function createApp() {
         return res.end();
       }
       if (cachedDistHtml) {
-        return res.send(cachedDistHtml);
+        const renderedHtml = await renderRouteMetaHtml(cachedDistHtml, req, known);
+        return res.send(renderedHtml);
       }
       return res.send(
         `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${
@@ -2442,6 +2449,10 @@ export function createApp() {
       );
     });
   }
+
+  app.use('/api', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
+  });
 
   // Safe JSON error handler for API routes
   app.use('/api', (err: Error, _req: Request, res: Response, _next: NextFunction) => {

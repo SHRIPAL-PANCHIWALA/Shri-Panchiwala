@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -8,7 +8,13 @@ import {
   PenTool,
   SquareCode,
 } from 'lucide-react';
-import { motion, useMotionTemplate, useMotionValue } from 'motion/react';
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useScroll,
+  useTransform,
+} from 'motion/react';
 import {
   CoreServiceSpec,
   DEFAULT_CLIENT_SITE_SETTINGS,
@@ -18,6 +24,12 @@ import {
 } from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
 import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
+import {
+  BorderBeam,
+  MagneticAnchor,
+  PortfolioBackdrop,
+  TextBlurReveal,
+} from './MotionWrappers';
 
 interface ServicesSectionProps {
   settings?: SiteSettingsRecord;
@@ -113,8 +125,12 @@ function DarkServiceCard({
           style={{ background: spotlight }}
         />
       )}
+      <BorderBeam
+        durationSec={9}
+        className="opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+      />
 
-      {/* Subtle top-edge orange accent shimmer on hover */}
+      {/* Subtle top-edge lime accent shimmer on hover */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[#7DE917]/0 to-transparent transition-all duration-300 group-hover:via-[#7DE917]/80"
@@ -193,6 +209,12 @@ export function ServicesSection({
   onSelectService,
 }: ServicesSectionProps) {
   const isDesktopMotion = useIsDesktopMotion();
+  const servicesBandRef = useRef<HTMLDivElement | null>(null);
+  const { scrollYProgress: bandScroll } = useScroll({
+    target: servicesBandRef,
+    offset: ['start end', 'end start'],
+  });
+  const glowY = useTransform(bandScroll, [0, 1], [-40, 48]);
 
   const handleCardSelect = (col: CoreServiceSpec, item?: ServiceDetail) => {
     onSelectService(col.title, {
@@ -206,7 +228,7 @@ export function ServicesSection({
 
   return (
     <section id="services" className="pt-12 sm:pt-16 bg-[#0B0C0F]">
-      {/* Featured On Strip */}
+      {/* Featured On Strip — Smooth Masked Marquee */}
       {siteContent.sectionVisibility.featuredBrands && siteContent.featuredBrands.length > 0 && (
         <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
           <motion.div
@@ -219,25 +241,51 @@ export function ServicesSection({
             <p className="text-sm font-medium text-white/50">
               My work has been featured on:
             </p>
-            <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 items-center">
-              {siteContent.featuredBrands.map((brand, idx) => (
-                <BrandGlyph key={`${brand}-${idx}`} name={brand} />
-              ))}
+            <div
+              className="mt-8 overflow-hidden"
+              style={{
+                maskImage: 'linear-gradient(to right, transparent, #000 10%, #000 90%, transparent)',
+                WebkitMaskImage: 'linear-gradient(to right, transparent, #000 10%, #000 90%, transparent)',
+              }}
+            >
+              <div className="flex w-max items-center gap-12 sm:gap-16 animate-portfolio-marquee hover:[animation-play-state:paused]">
+                {siteContent.featuredBrands.map((brand, idx) => (
+                  <div key={`${brand}-${idx}`} className="shrink-0 px-2">
+                    <BrandGlyph name={brand} />
+                  </div>
+                ))}
+                <div aria-hidden="true" className="flex items-center gap-12 sm:gap-16">
+                  {siteContent.featuredBrands.map((brand, idx) => (
+                    <div key={`dup-${brand}-${idx}`} className="shrink-0 px-2">
+                      <BrandGlyph name={brand} />
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </motion.div>
         </div>
       )}
 
-      {/* Obsidian Dark Premium Services Band with Vibrant Orange Accents */}
-      <div className="relative overflow-hidden bg-[#0B0C0F] text-white border-y border-white/[0.06] py-16 sm:py-24 lg:py-28">
-        {/* Ambient architectural glow (desktop only) */}
-        <div
+      {/* Obsidian Dark Premium Services Band with Horizon Grid & Parallax Aura */}
+      <div
+        ref={servicesBandRef}
+        className="relative overflow-hidden bg-[#0B0C0F] text-white border-y border-white/[0.06] py-16 sm:py-24 lg:py-28"
+      >
+        <PortfolioBackdrop variant="horizon-grid" />
+        {/* Scroll-linked atmospheric accent orb (desktop only) */}
+        <motion.div
           aria-hidden="true"
-          className="hidden sm:block pointer-events-none absolute -top-36 right-[10%] h-[420px] w-[420px] rounded-full opacity-[0.12] blur-3xl"
-          style={{
-            background: `radial-gradient(circle, ${BRAND_ACCENT} 0%, transparent 70%)`,
-          }}
-        />
+          style={isDesktopMotion ? { y: glowY } : undefined}
+          className="hidden sm:block pointer-events-none absolute -top-28 right-[10%] h-[420px] w-[420px] rounded-full opacity-[0.12] blur-3xl will-change-transform"
+        >
+          <div
+            className="h-full w-full rounded-full"
+            style={{
+              background: `radial-gradient(circle, ${BRAND_ACCENT} 0%, transparent 70%)`,
+            }}
+          />
+        </motion.div>
         <div
           aria-hidden="true"
           className="hidden sm:block pointer-events-none absolute -bottom-44 left-[4%] h-[360px] w-[360px] rounded-full opacity-[0.07] blur-3xl"
@@ -285,9 +333,11 @@ export function ServicesSection({
               transition={{ duration: 0.45, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
               className="max-w-[420px] lg:pt-8"
             >
-              <p className="text-[15px] leading-[1.72] tracking-[0.005em] text-white/70">
-                {siteContent.servicesSummary}
-              </p>
+              <TextBlurReveal
+                text={siteContent.servicesSummary}
+                delay={0.05}
+                className="text-[15px] leading-[1.72] tracking-[0.005em] text-white/70"
+              />
 
               <div className="mt-7 flex flex-wrap items-center gap-4 sm:gap-6">
                 <motion.a
@@ -301,10 +351,8 @@ export function ServicesSection({
                   </span>
                 </motion.a>
 
-                <motion.a
+                <MagneticAnchor
                   href="/contact"
-                  whileHover={isDesktopMotion ? { scale: 1.03 } : undefined}
-                  whileTap={{ scale: 0.97 }}
                   onClick={(e) => {
                     e.preventDefault();
                     onOpenContact();
@@ -313,7 +361,7 @@ export function ServicesSection({
                 >
                   <span>Contact via Form</span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-1" />
-                </motion.a>
+                </MagneticAnchor>
               </div>
             </motion.div>
           </div>

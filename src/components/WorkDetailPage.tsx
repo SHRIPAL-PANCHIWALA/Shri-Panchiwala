@@ -28,6 +28,13 @@ import {
   WorkDetailHeroVisual,
 } from './MockupVisuals';
 import { BreadcrumbNav } from './BreadcrumbNav';
+import {
+  BorderBeam,
+  MagneticButton,
+  NumberTicker,
+  PortfolioBackdrop,
+} from './MotionWrappers';
+import SplitText from './SplitText';
 import { formatFileSize } from '../lib/mediaUpload';
 import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
 
@@ -206,7 +213,10 @@ export function WorkDetailPage({
   const [lightboxFullScale, setLightboxFullScale] = useState(false);
 
   const heroWrapRef = useRef<HTMLDivElement | null>(null);
-  const { scrollYProgress } = useScroll();
+  const { scrollYProgress } = useScroll({
+    target: heroWrapRef,
+    offset: ['start end', 'end start'],
+  });
   const heroY = useTransform(scrollYProgress, [0, 1], [0, 26]);
 
   const activeProjects = projects.length > 0 ? projects : PROJECTS;
@@ -285,8 +295,9 @@ export function WorkDetailPage({
     lightboxIndex !== null ? lightboxSlides[lightboxIndex] : null;
 
   return (
-    <div className="pt-8 sm:pt-12 overflow-x-clip bg-[#0B0C0F] text-white">
-      <div className="mx-auto max-w-[1080px] px-5 sm:px-8">
+    <div className="relative pt-8 sm:pt-12 overflow-x-clip bg-[#0B0C0F] text-white">
+      <PortfolioBackdrop variant="horizon-grid" className="opacity-70" />
+      <div className="relative z-10 mx-auto max-w-[1080px] px-5 sm:px-8">
         {/* Top Breadcrumb + Pill Back Link */}
         <BreadcrumbNav
           items={[
@@ -318,9 +329,18 @@ export function WorkDetailPage({
             >
               {project.icon}
             </motion.span>
-            <h1 className="font-display text-[42px] sm:text-[60px] lg:text-[70px] font-bold leading-[1.03] tracking-[-0.036em] text-white text-balance">
-              {project.title}
-            </h1>
+            <SplitText
+              text={project.title}
+              delay={60}
+              duration={0.55}
+              splitType="words"
+              from={{ opacity: 0, y: 24 }}
+              to={{ opacity: 1, y: 0 }}
+              textAlign="left"
+              tag="h1"
+              trigger="load"
+              className="font-display text-[42px] sm:text-[60px] lg:text-[70px] font-bold leading-[1.03] tracking-[-0.036em] text-white text-balance"
+            />
           </div>
 
           <p className="mt-5 max-w-[680px] text-lg sm:text-[22px] leading-[1.48] font-normal text-[#9CA2AF]">
@@ -873,7 +893,7 @@ export function WorkDetailPage({
                   transition={{ duration: 0.4, delay: idx * 0.06 }}
                 >
                   <div className="font-display text-[42px] sm:text-[52px] font-bold leading-none tracking-[-0.03em] text-white tabular-nums">
-                    {outcome.value}
+                    <NumberTicker valueStr={outcome.value} />
                   </div>
                   <div className="mt-2.5 text-sm font-medium text-white/55">
                     {outcome.label}
@@ -905,12 +925,13 @@ export function WorkDetailPage({
             <motion.div
               whileHover={isDesktopMotion ? { y: -4 } : undefined}
               transition={{ duration: 0.2 }}
-              className="rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 flex flex-col justify-between min-h-[225px]"
+              className="relative overflow-hidden rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 flex flex-col justify-between min-h-[225px]"
             >
-              <div className="text-xs font-semibold text-[#7DE917]">
+              <BorderBeam durationSec={10} />
+              <div className="relative z-10 text-xs font-semibold text-[#7DE917]">
                 Ready to craft a similar outcome?
               </div>
-              <div className="my-4">
+              <div className="relative z-10 my-4">
                 <div className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
                   Let&apos;s build your next {project.category} flagship
                 </div>
@@ -918,19 +939,16 @@ export function WorkDetailPage({
                   End-to-end UX research, product design, and high-craft execution.
                 </p>
               </div>
-              <div>
-                <motion.button
-                  type="button"
-                  whileHover={isDesktopMotion ? { scale: 1.03 } : undefined}
-                  whileTap={{ scale: 0.97 }}
+              <div className="relative z-10">
+                <MagneticButton
                   onClick={() => onOpenContact(`${project.title}-style Project`)}
-                  className="inline-flex items-center gap-2.5 rounded-full bg-[#7DE917] py-1.5 pl-5 pr-1.5 text-xs sm:text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_28px_rgba(125,233,23,0.28)] transition-colors hover:bg-[#93F334] cursor-pointer"
+                  className="inline-flex items-center gap-2.5 rounded-full bg-[#7DE917] py-1.5 pl-5 pr-1.5 text-xs sm:text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_28px_rgba(125,233,23,0.28)] transition-colors hover:bg-[#93F334]"
                 >
                   <span>Request similar build</span>
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0B0C0F] text-[#7DE917]">
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </span>
-                </motion.button>
+                </MagneticButton>
               </div>
             </motion.div>
           </div>

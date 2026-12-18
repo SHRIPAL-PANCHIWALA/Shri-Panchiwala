@@ -21,6 +21,7 @@ export type ActiveRoutePage =
   | 'blog-detail'
   | 'privacy'
   | 'terms'
+  | 'geo'
   | 'admin'
   | 'not-found';
 
@@ -94,6 +95,7 @@ export function SeoHead({
       'thank-you': '/thank-you',
       privacy: '/privacy',
       terms: '/terms',
+      geo: '/geo',
       admin: '/admin',
       'not-found': window.location.pathname || '/404',
     };
@@ -153,6 +155,9 @@ export function SeoHead({
     } else if (activePage === 'terms') {
       title = `Terms of Service | ${brandName}`;
       description = `Review the portfolio terms of use, intellectual property rights, and project collaboration guidelines for ${brandName}.`;
+    } else if (activePage === 'geo') {
+      title = `GEO & AEO Visibility Tracker | ${brandName}`;
+      description = `Track brand visibility, citations, competitors, and Search Readiness Optimization (SRO) scores across live Google Search grounded AI responses.`;
     } else if (activePage === 'admin') {
       title = `Private Workspace | ${brandName}`;
       description = 'Private owner workspace for managing portfolio case studies, blog articles, and enquiries.';
@@ -335,6 +340,8 @@ export function SeoHead({
     } else if (activePage === 'thank-you') {
       breadcrumbItems.push({ name: 'Contact', item: `${origin}/contact` });
       breadcrumbItems.push({ name: 'Thank You', item: `${origin}/thank-you` });
+    } else if (activePage === 'geo') {
+      breadcrumbItems.push({ name: 'GEO & AEO Tracker', item: `${origin}/geo` });
     } else if (activePage === 'privacy') {
       breadcrumbItems.push({ name: 'Privacy', item: `${origin}/privacy` });
     } else if (activePage === 'terms') {
@@ -355,7 +362,29 @@ export function SeoHead({
       },
     ];
 
-    if (activePage === 'about' || activePage === 'home') {
+    if (activePage === 'geo') {
+      graph.push({
+        '@type': 'WebApplication',
+        '@id': `${origin}/geo#app`,
+        name: 'GEO & AEO AI Visibility Tracker',
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'All',
+        url: `${origin}/geo`,
+        description,
+        creator: { '@id': `${origin}/#person` },
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
+        },
+        featureList: [
+          'Google Search Grounded AI Mention & Citation Tracking',
+          'Visibility Score, Rank Position & Sentiment Analysis',
+          'Competitor Discovery & Domain Attribution',
+          'Live SRO (Search Readiness Optimization) Page Auditor',
+        ],
+      });
+    } else if (activePage === 'about' || activePage === 'home') {
       graph.push({
         '@type': 'ProfilePage',
         mainEntity: { '@id': `${origin}/#person` },

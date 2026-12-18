@@ -35,3 +35,59 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+@keyframes portfolio-aurora-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, -18px, 0) scale(1.06);
+  }
+}
+
+@keyframes portfolio-aurora-float-alt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-26px, 20px, 0) scale(1.05);
+  }
+}
+
+@keyframes portfolio-marquee-x {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes portfolio-border-beam {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-aurora-float {
+  animation: portfolio-aurora-float 16s ease-in-out infinite;
+}
+
+.animate-aurora-float-alt {
+  animation: portfolio-aurora-float-alt 20s ease-in-out infinite;
+}
+
+.animate-portfolio-marquee {
+  animation: portfolio-marquee-x 34s linear infinite;
+}
+
+.animate-portfolio-marquee:hover {
+  animation-play-state: paused;
+}
+
+.animate-border-beam-spin {
+  animation: portfolio-border-beam 7s linear infinite;
+}

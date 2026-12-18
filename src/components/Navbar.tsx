@@ -139,7 +139,7 @@ export function Navbar({
 
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-6"
+            className="hidden md:flex items-center gap-5"
           >
             {primaryLinks.map((link) => (
               <a
@@ -149,9 +149,13 @@ export function Navbar({
                   e.preventDefault();
                   link.action();
                 }}
-                className="text-sm font-medium text-white/75 transition-colors hover:text-[#7DE917]"
+                className="group relative text-sm font-medium whitespace-nowrap text-white/75 transition-colors hover:text-[#7DE917]"
               >
-                {link.label}
+                <span>{link.label}</span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-1 left-0 h-[1.5px] w-full origin-left scale-x-0 bg-[#7DE917] transition-transform duration-300 group-hover:scale-x-100"
+                />
               </a>
             ))}
           </nav>
@@ -256,7 +260,7 @@ export function Navbar({
                 >
                   <div className="overflow-hidden">
                     <div className="mt-3.5 flex flex-col gap-3">
-                      {primaryLinks.slice(0, 5).map((link) => (
+                      {primaryLinks.slice(0, 6).map((link) => (
                         <a
                           key={link.label}
                           href={link.href}

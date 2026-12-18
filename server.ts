@@ -3,6 +3,7 @@ import path from 'node:path';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { createServer as createViteServer } from 'vite';
 import { createApp, isKnownSpaPageRoute, UPLOAD_DIR } from './src/serverApp.ts';
+import { renderRouteMetaHtml } from './src/lib/ssrMeta.ts';
 
 const PORT = Number(process.env.PORT || 3000);
 const isProduction = process.env.NODE_ENV === 'production';
@@ -56,23 +57,24 @@ async function startServer() {
         const vite = await vitePromise;
         if (isHtmlPageNavigation(req)) {
           const known = await isKnownSpaPageRoute(req.path);
+          res
+            .status(known ? 200 : 404)
+            .setHeader('Content-Type', 'text/html; charset=utf-8');
           if (!known) {
-            res
-              .status(404)
-              .setHeader('Content-Type', 'text/html; charset=utf-8')
-              .setHeader('X-Robots-Tag', 'noindex, nofollow');
-            if (req.method === 'HEAD') {
-              res.end();
-              return;
-            }
-            const template = fs.readFileSync(
-              path.resolve(process.cwd(), 'index.html'),
-              'utf-8'
-            );
-            const html = await vite.transformIndexHtml(req.originalUrl, template);
-            res.end(html);
+            res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+          }
+          if (req.method === 'HEAD') {
+            res.end();
             return;
           }
+          const template = fs.readFileSync(
+            path.resolve(process.cwd(), 'index.html'),
+            'utf-8'
+          );
+          const transformed = await vite.transformIndexHtml(req.originalUrl, template);
+          const html = await renderRouteMetaHtml(transformed, req, known);
+          res.end(html);
+          return;
         }
         vite.middlewares(req, res, next);
       } catch (err) {
@@ -81,17 +83,34 @@ async function startServer() {
     });
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir, { maxAge: '7d', dotfiles: 'ignore' }));
+    let cachedDistHtml = '';
+    const distIndexPath = path.join(distDir, 'index.html');
+    if (fs.existsSync(distIndexPath)) {
+      cachedDistHtml = fs.readFileSync(distIndexPath, 'utf-8');
+    }
+
+    app.use(express.static(distDir, { index: false, maxAge: '7d', dotfiles: 'ignore' }));
     app.get('*', async (req: Request, res: Response) => {
       const known = await isKnownSpaPageRoute(req.path);
       if (!known) {
         res.setHeader('X-Robots-Tag', 'noindex, nofollow');
       }
+      res
+        .status(known ? 200 : 404)
+        .setHeader('Content-Type', 'text/html; charset=utf-8');
       if (req.method === 'HEAD') {
-        res.status(known ? 200 : 404).end();
+        res.end();
         return;
       }
-      res.status(known ? 200 : 404).sendFile(path.join(distDir, 'index.html'));
+      if (!cachedDistHtml && fs.existsSync(distIndexPath)) {
+        cachedDistHtml = fs.readFileSync(distIndexPath, 'utf-8');
+      }
+      if (cachedDistHtml) {
+        const html = await renderRouteMetaHtml(cachedDistHtml, req, known);
+        res.send(html);
+        return;
+      }
+      res.sendFile(distIndexPath);
     });
   }
 

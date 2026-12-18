@@ -145,3 +145,41 @@ export const trustedCompanies = pgTable('trusted_companies', {
   sortOrder: integer('sort_order').notNull().default(0),
   createdAt: timestamp('created_at').defaultNow(),
 });
+
+export const geoPrompts = pgTable('geo_prompts', {
+  id: serial('id').primaryKey(),
+  promptText: text('prompt_text').notNull(),
+  brandName: text('brand_name').notNull(),
+  domain: text('domain').notNull().default(''),
+  region: text('region').notNull().default('India'),
+  niche: text('niche').notNull().default('Product & UX Design'),
+  createdAt: timestamp('created_at').defaultNow(),
+});
+
+export const geoTrackingRuns = pgTable('geo_tracking_runs', {
+  id: serial('id').primaryKey(),
+  promptId: integer('prompt_id'),
+  promptText: text('prompt_text').notNull(),
+  brandName: text('brand_name').notNull(),
+  domain: text('domain').notNull().default(''),
+  region: text('region').notNull().default('India'),
+  engine: text('engine').notNull().default('gemini-4-hydrogen + Google Search'),
+  mentioned: boolean('mentioned').notNull().default(false),
+  mentionCount: integer('mention_count').notNull().default(0),
+  rankPosition: integer('rank_position'),
+  visibilityScore: integer('visibility_score').notNull().default(0),
+  sentiment: text('sentiment').notNull().default('absent'),
+  citationsJson: text('citations_json').notNull().default('[]'),
+  competitorsJson: text('competitors_json').notNull().default('[]'),
+  answerExcerpt: text('answer_excerpt').notNull().default(''),
+  createdAt: timestamp('created_at').defaultNow(),
+});
+
+export const geoSroAudits = pgTable('geo_sro_audits', {
+  id: serial('id').primaryKey(),
+  targetUrl: text('target_url').notNull(),
+  overallScore: integer('overall_score').notNull().default(0),
+  checksJson: text('checks_json').notNull().default('[]'),
+  recommendationsJson: text('recommendations_json').notNull().default('[]'),
+  createdAt: timestamp('created_at').defaultNow(),
+});

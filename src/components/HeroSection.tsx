@@ -11,8 +11,17 @@ import {
 } from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
 import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
+import {
+  BorderBeam,
+  MagneticAnchor,
+  PortfolioBackdrop,
+  TextBlurReveal,
+  Tilted3DCard,
+} from './MotionWrappers';
+import { Portfolio3DField } from './Portfolio3DField';
 import { ShowcaseCardVisual } from './MockupVisuals';
 import { ResponsiveImage } from './ResponsiveImage';
+import SplitText from './SplitText';
 
 interface HeroSectionProps {
   settings?: SiteSettingsRecord;
@@ -35,12 +44,18 @@ export function HeroSection({
   const stripRef = useRef<HTMLDivElement | null>(null);
   const isDesktopMotion = useIsDesktopMotion();
 
-  const { scrollYProgress: heroScroll } = useScroll();
-  const { scrollYProgress: stripScroll } = useScroll();
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const { scrollYProgress: stripScroll } = useScroll({
+    target: stripRef,
+    offset: ['start end', 'end start'],
+  });
 
-  const cardY = useTransform(heroScroll, [0, 1], [0, 32]);
-  const cardRotate = useTransform(heroScroll, [0, 1], [2.5, -1.5]);
-  const stripX = useTransform(stripScroll, [0, 1], [22, -32]);
+  const cardY = useTransform(heroScroll, [0, 1], [0, 38]);
+  const cardRotate = useTransform(heroScroll, [0, 1], [2.5, -2.5]);
+  const stripX = useTransform(stripScroll, [0, 1], [28, -36]);
 
   const stickers = siteContent.heroStickers;
   const showcases = siteContent.heroShowcases;
@@ -64,20 +79,13 @@ export function HeroSection({
       id="top"
       className="relative pt-10 sm:pt-16 pb-12 overflow-x-clip bg-[#0B0C0F]"
     >
-      {/* Subtle architectural lime aura behind right portrait card (desktop only) */}
-      <div
-        aria-hidden="true"
-        className="hidden sm:block pointer-events-none absolute top-6 right-[8%] h-[420px] w-[420px] rounded-full opacity-[0.12] blur-3xl"
-        style={{
-          background: 'radial-gradient(circle, #7DE917 0%, transparent 70%)',
-        }}
-      />
+      <PortfolioBackdrop variant="dot-grid" />
 
       <div className="relative z-10 mx-auto max-w-[1160px] px-5 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
           {/* Left Hero Copy: zero vertical shift for crisp LCP & 0 CLS */}
           <div className="lg:col-span-6">
-            <div className="inline-flex items-center gap-2 text-lg sm:text-[22px] font-normal tracking-[-0.015em] text-[#9CA2AF]">
+            <div className="flex items-center gap-2 text-lg sm:text-[22px] font-normal tracking-[-0.015em] text-[#9CA2AF]">
               <motion.span
                 className="inline-block origin-[70%_70%]"
                 animate={isDesktopMotion ? { rotate: [0, 14, -8, 12, 0] } : undefined}
@@ -91,23 +99,46 @@ export function HeroSection({
               >
                 👋
               </motion.span>
-              <span>{settings.heroGreeting}</span>
+              <SplitText
+                text={settings.heroGreeting}
+                delay={45}
+                duration={0.6}
+                ease="power3.out"
+                splitType="chars"
+                from={{ opacity: 0, y: 20 }}
+                to={{ opacity: 1, y: 0 }}
+                textAlign="left"
+                tag="span"
+                trigger="load"
+                accentColor="#7DE917"
+                className="leading-[1.4] pb-0.5"
+              />
             </div>
 
-            <h1
+            <SplitText
               id="hero-heading"
-              className="mt-3 font-display text-[44px] sm:text-[60px] lg:text-[68px] font-medium leading-[1.06] tracking-[-0.038em] text-white"
-            >
-              {settings.heroHeadline}
-            </h1>
+              text={settings.heroHeadline}
+              delay={100}
+              duration={0.6}
+              ease="power3.out"
+              splitType="words"
+              from={{ opacity: 0, y: 28 }}
+              to={{ opacity: 1, y: 0 }}
+              textAlign="left"
+              tag="h1"
+              trigger="load"
+              className="mt-3 font-display text-[44px] sm:text-[60px] lg:text-[68px] font-medium leading-[1.12] tracking-[-0.038em] text-white pb-1"
+            />
 
-            <p className="speakable-summary mt-6 max-w-[520px] text-[15px] sm:text-[16px] font-normal leading-[1.68] text-[#9CA2AF]">
-              {settings.heroSummary}
-            </p>
+            <TextBlurReveal
+              text={settings.heroSummary}
+              delay={0.18}
+              className="speakable-summary mt-6 max-w-[520px] text-[15px] sm:text-[16px] font-normal leading-[1.68] text-[#9CA2AF]"
+            />
 
             {/* Primary internal action links & in-page section anchors */}
             <div className="mt-7 flex flex-wrap items-center gap-3.5">
-              <a
+              <MagneticAnchor
                 href="/contact"
                 onClick={(e) => {
                   if (onOpenContact) {
@@ -121,10 +152,11 @@ export function HeroSection({
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0B0C0F] text-[#7DE917]">
                   <ArrowUpRight className="h-4 w-4" />
                 </span>
-              </a>
+              </MagneticAnchor>
 
-              <a
+              <MagneticAnchor
                 href="/work"
+                strength={0.18}
                 onClick={(e) => {
                   if (onOpenWork) {
                     e.preventDefault();
@@ -135,15 +167,18 @@ export function HeroSection({
               >
                 <span>Explore portfolio work</span>
                 <ArrowUpRight className="h-4 w-4 text-[#7DE917]" />
-              </a>
+              </MagneticAnchor>
             </div>
           </div>
 
           {/* Right Tilted Lanyard-Style Portrait Card + Glossy Dark-Tuned Sticker Tags */}
-          <div className="lg:col-span-6 flex justify-center lg:justify-end">
+          <div className="lg:col-span-6 relative flex justify-center lg:justify-end">
+            {isDesktopMotion && (
+              <Portfolio3DField className="hidden lg:block absolute -top-12 -right-8 h-[280px] w-[280px] opacity-60 z-0" />
+            )}
             <motion.div
               style={isDesktopMotion ? { y: cardY } : undefined}
-              className="relative mx-auto w-full max-w-[360px] py-6 sm:px-4"
+              className="relative z-10 mx-auto w-full max-w-[360px] py-6 sm:px-4"
             >
               {/* 1. Sticker 1 — Top Left Sky-Blue Glass Sticker */}
               {stickers[0] && (
@@ -213,42 +248,45 @@ export function HeroSection({
                 </motion.div>
               )}
 
-              {/* Tilted Obsidian Lanyard Card with Top-Right Punch Hole */}
-              <motion.div
-                style={isDesktopMotion ? { rotate: cardRotate } : undefined}
-                whileHover={isDesktopMotion ? { rotate: 0, scale: 1.015 } : undefined}
-                className="relative z-20 rotate-[2deg] lg:rotate-0 rounded-[28px] border border-white/[0.09] bg-[#14161B] p-3.5 shadow-[0_28px_75px_rgba(0,0,0,0.65)]"
-              >
-                {/* Lanyard circular hole cutout top-right */}
-                <span
-                  aria-hidden="true"
-                  className="absolute right-5 top-5 z-20 h-3.5 w-3.5 rounded-full bg-[#0B0C0F] border border-white/[0.08] shadow-[inset_0_1px_2px_rgba(0,0,0,0.6)]"
-                />
-
-                <div className="aspect-square overflow-hidden rounded-[20px] bg-[#1B1E25]">
-                  <ResponsiveImage
-                    src={siteContent.heroPortraitUrl}
-                    alt={getEditorialImageAlt(
-                      siteContent.heroPortraitUrl,
-                      `Illustrated portrait of ${settings.fullName}`
-                    )}
-                    width={1024}
-                    height={1024}
-                    priority
-                    sizes="(max-width: 640px) 320px, 360px"
-                    className="h-full w-full object-cover object-top"
+              {/* Tilted Obsidian Lanyard Card with Top-Right Punch Hole + 3D Perspective Tilt + BorderBeam */}
+              <Tilted3DCard maxTilt={5} className="group z-20">
+                <motion.div
+                  style={isDesktopMotion ? { rotate: cardRotate } : undefined}
+                  whileHover={isDesktopMotion ? { rotate: 0, scale: 1.015 } : undefined}
+                  className="relative z-20 rotate-[2deg] lg:rotate-0 overflow-hidden rounded-[28px] border border-white/[0.09] bg-[#14161B] p-3.5 shadow-[0_28px_75px_rgba(0,0,0,0.65)]"
+                >
+                  <BorderBeam durationSec={9} />
+                  {/* Lanyard circular hole cutout top-right */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-5 top-5 z-20 h-3.5 w-3.5 rounded-full bg-[#0B0C0F] border border-white/[0.08] shadow-[inset_0_1px_2px_rgba(0,0,0,0.6)]"
                   />
-                </div>
-                <div className="flex items-center justify-center gap-2.5 pt-3.5 pb-1 text-sm font-normal tracking-[-0.01em] text-white/75">
-                  {siteContent.showAvailabilityDot && (
-                    <span
-                      className="h-3.5 w-3.5 rounded-full bg-gradient-to-br from-[#6EE7B7] via-[#22C55E] to-[#15803D] shadow-[0_0_10px_rgba(34,197,94,0.6)] shrink-0"
-                      aria-hidden="true"
+
+                  <div className="aspect-square overflow-hidden rounded-[20px] bg-[#1B1E25]">
+                    <ResponsiveImage
+                      src={siteContent.heroPortraitUrl}
+                      alt={getEditorialImageAlt(
+                        siteContent.heroPortraitUrl,
+                        `Illustrated portrait of ${settings.fullName}`
+                      )}
+                      width={1024}
+                      height={1024}
+                      priority
+                      sizes="(max-width: 640px) 320px, 360px"
+                      className="h-full w-full object-cover object-top"
                     />
-                  )}
-                  <span>{siteContent.availabilityText}</span>
-                </div>
-              </motion.div>
+                  </div>
+                  <div className="flex items-center justify-center gap-2.5 pt-3.5 pb-1 text-sm font-normal tracking-[-0.01em] text-white/75">
+                    {siteContent.showAvailabilityDot && (
+                      <span
+                        className="h-3.5 w-3.5 rounded-full bg-gradient-to-br from-[#6EE7B7] via-[#22C55E] to-[#15803D] shadow-[0_0_10px_rgba(34,197,94,0.6)] shrink-0"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>{siteContent.availabilityText}</span>
+                  </div>
+                </motion.div>
+              </Tilted3DCard>
             </motion.div>
           </div>
         </div>
@@ -276,8 +314,9 @@ export function HeroSection({
                   }}
                   whileHover={isDesktopMotion ? { y: -8, scale: 1.015 } : undefined}
                   onClick={() => onSelectShowcase(item)}
-                  className="group relative h-[250px] w-full text-left rounded-[26px] bg-[#14161B] p-2 border border-white/[0.08] shadow-[0_14px_35px_rgba(0,0,0,0.45)] transition-colors hover:border-[#7DE917]/45 hover:shadow-[0_22px_50px_rgba(0,0,0,0.65)] cursor-pointer"
+                  className="group relative overflow-hidden h-[250px] w-full text-left rounded-[26px] bg-[#14161B] p-2 border border-white/[0.08] shadow-[0_14px_35px_rgba(0,0,0,0.45)] transition-colors hover:border-[#7DE917]/45 hover:shadow-[0_22px_50px_rgba(0,0,0,0.65)] cursor-pointer"
                 >
+                  <BorderBeam durationSec={10} className="opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
                   <ShowcaseCardVisual item={item} />
                 </motion.button>
               ))}

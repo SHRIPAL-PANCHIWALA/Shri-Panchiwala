@@ -7,7 +7,14 @@ import {
   ExtendedSiteContent,
 } from '../data/portfolioData';
 import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
+import {
+  BorderBeam,
+  FuturisticCard,
+  MagneticAnchor,
+  PortfolioBackdrop,
+} from './MotionWrappers';
 import { ResponsiveImage } from './ResponsiveImage';
+import SplitText from './SplitText';
 
 interface TestimonialsAndCtaProps {
   siteContent?: ExtendedSiteContent;
@@ -23,10 +30,14 @@ export function TestimonialsAndCta({
   const bannerRef = useRef<HTMLDivElement | null>(null);
   const isDesktopMotion = useIsDesktopMotion();
 
-  const { scrollYProgress } = useScroll();
+  const { scrollYProgress } = useScroll({
+    target: bannerRef,
+    offset: ['start end', 'end start'],
+  });
 
-  const collageYLeft = useTransform(scrollYProgress, [0, 1], [20, -20]);
-  const collageYRight = useTransform(scrollYProgress, [0, 1], [-16, 18]);
+  const collageYLeft = useTransform(scrollYProgress, [0, 1], [24, -24]);
+  const collageYRight = useTransform(scrollYProgress, [0, 1], [-20, 22]);
+  const collageYBottom = useTransform(scrollYProgress, [0, 1], [12, -14]);
 
   const testimonials =
     siteContent.testimonials.length > 0
@@ -114,8 +125,9 @@ export function TestimonialsAndCta({
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: direction * -14 }}
                       transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                      className="rounded-[28px] border border-white/[0.08] bg-[#14161B] p-8 sm:p-11 shadow-[0_24px_55px_rgba(0,0,0,0.5)]"
+                      className="relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#14161B] p-8 sm:p-11 shadow-[0_24px_55px_rgba(0,0,0,0.5)]"
                     >
+                      <BorderBeam durationSec={10} />
                       <p className="text-base sm:text-lg leading-[1.7] text-white/85">
                         {current.quote}
                       </p>
@@ -231,9 +243,9 @@ export function TestimonialsAndCta({
 
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
               {faqs.map((faq, idx) => (
-                <article
+                <FuturisticCard
                   key={`${faq.question}-${idx}`}
-                  className="rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 transition-colors hover:border-[#7DE917]/35"
+                  className="p-6"
                 >
                   <h3
                     id={`faq-q-${idx}`}
@@ -244,7 +256,7 @@ export function TestimonialsAndCta({
                   <p className="mt-3 text-sm leading-[1.7] text-[#9CA2AF]">
                     {faq.answer}
                   </p>
-                </article>
+                </FuturisticCard>
               ))}
             </div>
           </div>
@@ -262,14 +274,8 @@ export function TestimonialsAndCta({
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               className="relative overflow-hidden rounded-[36px] border border-white/[0.09] bg-[#14161B] px-7 py-12 sm:px-14 sm:py-16 text-white shadow-[0_28px_75px_rgba(0,0,0,0.55)]"
             >
-              {/* Subtle glow accent */}
-              <div
-                aria-hidden="true"
-                className="hidden sm:block pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full opacity-[0.16] blur-3xl"
-                style={{
-                  background: 'radial-gradient(circle, #7DE917 0%, transparent 70%)',
-                }}
-              />
+              <PortfolioBackdrop variant="aurora" />
+              <BorderBeam durationSec={9} />
 
               <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 {/* Left Tilted Portfolio Collage with scroll parallax (desktop only) */}
@@ -303,6 +309,7 @@ export function TestimonialsAndCta({
                     </motion.div>
 
                     <motion.div
+                      style={isDesktopMotion ? { y: collageYBottom } : undefined}
                       whileHover={isDesktopMotion ? { y: -4, rotate: 0 } : undefined}
                       className="absolute left-16 bottom-0 w-[205px] rotate-1 rounded-2xl border border-white/15 bg-[#1F222A] p-3.5 shadow-2xl"
                     >
@@ -331,21 +338,29 @@ export function TestimonialsAndCta({
                   >
                     👀
                   </motion.div>
-                  <h2
+                  <SplitText
                     id="cta-heading"
-                    className="font-display text-3xl sm:text-[42px] font-bold tracking-[-0.025em] text-white"
-                  >
-                    {siteContent.ctaTitle.replace(/!$/, '')}
-                    <span className="text-[#7DE917]">!</span>
-                  </h2>
+                    text={siteContent.ctaTitle}
+                    delay={100}
+                    duration={0.6}
+                    ease="power3.out"
+                    splitType="words"
+                    from={{ opacity: 0, y: 24 }}
+                    to={{ opacity: 1, y: 0 }}
+                    threshold={0.1}
+                    rootMargin="-40px"
+                    textAlign="left"
+                    tag="h2"
+                    trigger="view"
+                    accentColor="#7DE917"
+                    className="font-display text-3xl sm:text-[42px] font-bold leading-[1.15] tracking-[-0.025em] text-white pb-1"
+                  />
                   <p className="mt-4 max-w-[440px] text-[15px] leading-[1.7] text-[#9CA2AF]">
                     {siteContent.ctaDescription}
                   </p>
                   <div className="mt-8">
-                    <motion.a
+                    <MagneticAnchor
                       href="/contact"
-                      whileHover={isDesktopMotion ? { scale: 1.03 } : undefined}
-                      whileTap={{ scale: 0.98 }}
                       onClick={(e) => {
                         e.preventDefault();
                         onOpenContact();
@@ -356,7 +371,7 @@ export function TestimonialsAndCta({
                       <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] text-[#7DE917]">
                         <ArrowUpRight className="h-4 w-4" />
                       </span>
-                    </motion.a>
+                    </MagneticAnchor>
                   </div>
                 </div>
               </div>

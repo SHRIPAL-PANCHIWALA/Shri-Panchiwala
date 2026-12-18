@@ -31,6 +31,12 @@ import {
 } from '../data/portfolioData';
 import type { SiteSettingsRecord } from '../db/repository';
 import { BreadcrumbNav } from './BreadcrumbNav';
+import {
+  BorderBeam,
+  MagneticButton,
+  PortfolioBackdrop,
+  Tilted3DCard,
+} from './MotionWrappers';
 import { ResponsiveImage } from './ResponsiveImage';
 import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
 
@@ -261,35 +267,49 @@ export function AboutPage({
   const eduListRef = useRef<HTMLDivElement | null>(null);
   const bentoRef = useRef<HTMLElement | null>(null);
 
-  const { scrollYProgress: heroScroll } = useScroll();
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
   const heroPortraitY = useTransform(heroScroll, [0, 1], [0, 38]);
   const heroPortraitRotate = useTransform(heroScroll, [0, 1], [0, -2.8]);
   const heroTextY = useTransform(heroScroll, [0, 1], [0, -18]);
 
-  const { scrollYProgress: storyScroll } = useScroll();
+  const { scrollYProgress: storyScroll } = useScroll({
+    target: storyRef,
+    offset: ['start end', 'end start'],
+  });
   const badgeRotate = useTransform(storyScroll, [0, 1], [7, -4]);
   const badgeY = useTransform(storyScroll, [0, 1], [30, -28]);
   const workspaceRotate = useTransform(storyScroll, [0, 1], [-6, 3]);
   const workspaceY = useTransform(storyScroll, [0, 1], [32, -26]);
 
-  const { scrollYProgress: skillsScroll } = useScroll();
+  const { scrollYProgress: skillsScroll } = useScroll({
+    target: skillsRef,
+    offset: ['start end', 'end start'],
+  });
   const skillsTrackX = useTransform(skillsScroll, [0, 0.5, 1], [16, 0, -12]);
 
-  const { scrollYProgress: resumeScroll } = useScroll();
-  const resumeLineScale = useSpring(resumeScroll, {
-    stiffness: 160,
-    damping: 26,
-    restDelta: 0.001,
+  const { scrollYProgress: resumeScroll } = useScroll({
+    target: resumeListRef,
+    offset: ['start end', 'end start'],
   });
+  const resumeOpacity = useTransform(resumeScroll, [0, 0.2], [0.88, 1]);
 
-  const { scrollYProgress: eduScroll } = useScroll();
+  const { scrollYProgress: eduScroll } = useScroll({
+    target: eduListRef,
+    offset: ['start end', 'end center'],
+  });
   const eduLineScale = useSpring(eduScroll, {
     stiffness: 160,
     damping: 26,
     restDelta: 0.001,
   });
 
-  const { scrollYProgress: bentoScroll } = useScroll();
+  const { scrollYProgress: bentoScroll } = useScroll({
+    target: bentoRef,
+    offset: ['start end', 'end start'],
+  });
   const bentoLeftY = useTransform(bentoScroll, [0, 1], [28, -28]);
   const bentoCenterY = useTransform(bentoScroll, [0, 1], [-16, 18]);
   const bentoCenterScale = useTransform(bentoScroll, [0, 0.5, 1], [0.96, 1.02, 0.98]);
@@ -299,8 +319,9 @@ export function AboutPage({
     activeProjects.find((p) => p.id === id) || activeProjects[0];
 
   return (
-    <div className="pt-10 sm:pt-14 pb-20 sm:pb-24 overflow-x-clip bg-[#0B0C0F]">
-      <div className="mx-auto max-w-[1040px] px-5 sm:px-8">
+    <div className="relative pt-10 sm:pt-14 pb-20 sm:pb-24 overflow-x-clip bg-[#0B0C0F]">
+      <PortfolioBackdrop variant="dot-grid" />
+      <div className="relative z-10 mx-auto max-w-[1040px] px-5 sm:px-8">
         <BreadcrumbNav
           items={[
             { label: 'Home', onClick: onNavigateHome },
@@ -320,35 +341,38 @@ export function AboutPage({
             }
             className="lg:col-span-5"
           >
-            <motion.div
-              whileHover={isDesktopMotion ? { y: -8, scale: 1.025, rotate: 1.5 } : undefined}
-              transition={{ type: 'spring', stiffness: 230, damping: 20 }}
-              className="group relative mx-auto w-full max-w-[390px] overflow-hidden rounded-[28px] border border-white/[0.09] bg-[#14161B] p-3.5 shadow-[0_28px_70px_rgba(0,0,0,0.65)] transition-colors duration-500 hover:border-[#7DE917]/45"
-            >
-              <span
-                aria-hidden="true"
-                className="absolute right-5 top-5 z-20 h-3.5 w-3.5 rounded-full bg-[#0B0C0F] border border-white/[0.08] shadow-[inset_0_1px_2px_rgba(0,0,0,0.6)]"
-              />
-              {/* Subtle glass sheen sweep on hover */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-10 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-full"
-              />
-              <div className="aspect-[4/4.6] overflow-hidden rounded-[20px] bg-[#1B1E25]">
-                <ResponsiveImage
-                  priority
-                  src={portraitSrc}
-                  alt={getEditorialImageAlt(
-                    portraitSrc,
-                    `Illustrated portrait of ${settings.fullName}`
-                  )}
-                  width={1024}
-                  height={1024}
-                  sizes="(max-width: 640px) 90vw, 390px"
-                  className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+            <Tilted3DCard maxTilt={5} className="group mx-auto w-full max-w-[390px]">
+              <motion.div
+                whileHover={isDesktopMotion ? { y: -8, scale: 1.025, rotate: 1.5 } : undefined}
+                transition={{ type: 'spring', stiffness: 230, damping: 20 }}
+                className="relative w-full overflow-hidden rounded-[28px] border border-white/[0.09] bg-[#14161B] p-3.5 shadow-[0_28px_70px_rgba(0,0,0,0.65)] transition-colors duration-500 hover:border-[#7DE917]/45"
+              >
+                <BorderBeam durationSec={9} />
+                <span
+                  aria-hidden="true"
+                  className="absolute right-5 top-5 z-20 h-3.5 w-3.5 rounded-full bg-[#0B0C0F] border border-white/[0.08] shadow-[inset_0_1px_2px_rgba(0,0,0,0.6)]"
                 />
-              </div>
-            </motion.div>
+                {/* Subtle glass sheen sweep on hover */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-10 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-full"
+                />
+                <div className="aspect-[4/4.6] overflow-hidden rounded-[20px] bg-[#1B1E25]">
+                  <ResponsiveImage
+                    priority
+                    src={portraitSrc}
+                    alt={getEditorialImageAlt(
+                      portraitSrc,
+                      `Illustrated portrait of ${settings.fullName}`
+                    )}
+                    width={1024}
+                    height={1024}
+                    sizes="(max-width: 640px) 90vw, 390px"
+                    className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                  />
+                </div>
+              </motion.div>
+            </Tilted3DCard>
           </motion.div>
 
           <motion.div
@@ -380,18 +404,15 @@ export function AboutPage({
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-6">
-              <motion.button
-                type="button"
-                whileHover={isDesktopMotion ? { scale: 1.04, y: -2 } : undefined}
-                whileTap={{ scale: 0.96 }}
+              <MagneticButton
                 onClick={onOpenAllProjects}
-                className="group inline-flex items-center gap-2.5 rounded-full bg-[#7DE917] py-1.5 pl-6 pr-1.5 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_30px_rgba(125,233,23,0.3)] transition-colors hover:bg-[#93F334] cursor-pointer"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-[#7DE917] py-1.5 pl-6 pr-1.5 text-sm font-semibold text-[#0B0C0F] shadow-[0_12px_30px_rgba(125,233,23,0.3)] transition-colors hover:bg-[#93F334]"
               >
                 <span>View my work</span>
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0B0C0F] text-[#7DE917] transition-transform duration-300 group-hover:rotate-45">
                   <ArrowUpRight className="h-4 w-4" />
                 </span>
-              </motion.button>
+              </MagneticButton>
 
               <motion.button
                 type="button"
@@ -435,7 +456,7 @@ export function AboutPage({
         </section>
 
         {/* 2. About me + My story Alternating Section */}
-        <section ref={storyRef} className="py-20 sm:py-24 space-y-20 sm:space-y-24">
+        <section ref={storyRef as React.RefObject<HTMLElement>} className="py-20 sm:py-24 space-y-20 sm:space-y-24">
           {/* Row 1: About me + 3D Toolkit Card */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <motion.div
@@ -550,7 +571,7 @@ export function AboutPage({
                     src={workspaceSrc}
                     alt={getEditorialImageAlt(
                       workspaceSrc,
-                      'Designer working at a dual-monitor studio desk'
+                      'Designer working at a dual-monitor workspace desk'
                     )}
                     width={1024}
                     height={1024}
@@ -695,7 +716,11 @@ export function AboutPage({
         </section>
 
         {/* 4. My Career — Immersive Editorial Experience & Focus Matrix */}
-        <section className="py-16 sm:py-24">
+        <motion.section
+          ref={resumeListRef as React.RefObject<HTMLElement>}
+          style={isDesktopMotion ? { opacity: resumeOpacity } : undefined}
+          className="py-16 sm:py-24"
+        >
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/[0.08] pb-10">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#7DE917]/30 bg-[#7DE917]/10 px-3 py-1 text-xs font-semibold text-[#7DE917]">
@@ -720,10 +745,11 @@ export function AboutPage({
                 viewport={MOBILE_SAFE_VIEWPORT}
                 transition={{ duration: 0.42, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
                 whileHover={isDesktopMotion ? { y: -5, scale: 1.01 } : undefined}
-                className={`group relative rounded-[28px] border border-white/[0.08] bg-[#14161B] p-7 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.5)] transition-all duration-300 hover:border-[#7DE917]/50 ${
+                className={`group relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#14161B] p-7 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.5)] transition-all duration-300 hover:border-[#7DE917]/50 ${
                   idx === 0 ? 'lg:col-span-12 bg-gradient-to-r from-[#14161B] via-[#1B2118] to-[#14161B]' : 'lg:col-span-6'
                 }`}
               >
+                {idx === 0 && <BorderBeam durationSec={10} />}
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
                   <div className="flex items-center gap-4">
                     <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#7DE917]/35 bg-[#7DE917]/15 text-[#7DE917] shadow-sm">
@@ -759,7 +785,7 @@ export function AboutPage({
               </motion.div>
             ))}
           </div>
-        </section>
+        </motion.section>
 
           {/* Core Capabilities Block */}
         <section className="pb-16 sm:pb-24">

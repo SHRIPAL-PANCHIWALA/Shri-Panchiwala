@@ -1,8 +1,19 @@
 import React, { useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { motion, useScroll, useTransform } from 'motion/react';
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useScroll,
+  useTransform,
+} from 'motion/react';
 import { PROJECTS, ProjectItem } from '../data/portfolioData';
 import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
+import {
+  BorderBeam,
+  MagneticAnchor,
+  PortfolioBackdrop,
+} from './MotionWrappers';
 import { ProjectMockupCanvas } from './MockupVisuals';
 
 interface ProjectsSectionProps {
@@ -37,15 +48,21 @@ function ProjectCard({
   onSelectProject: (project: ProjectItem) => void;
 }) {
   const cardRef = useRef<HTMLElement | null>(null);
+  const mouseX = useMotionValue(-220);
+  const mouseY = useMotionValue(-220);
+  const spotlight = useMotionTemplate`radial-gradient(420px circle at ${mouseX}px ${mouseY}px, rgba(125,233,23,0.12), transparent 72%)`;
 
-  const { scrollYProgress } = useScroll();
+  const { scrollYProgress } = useScroll({
+    target: cardRef,
+    offset: ['start end', 'end start'],
+  });
 
   // Parallax motion for the tilted laptop/tablet inside each project frame (desktop only)
-  const deviceY = useTransform(scrollYProgress, [0, 0.5, 1], [28, 0, -22]);
+  const deviceY = useTransform(scrollYProgress, [0, 0.5, 1], [30, 0, -24]);
   const deviceRotate = useTransform(
     scrollYProgress,
     [0, 0.5, 1],
-    index === 1 ? [5, 2, -1] : [-7, -3.5, -0.5]
+    index === 1 ? [5, 2, -1.5] : [-7, -3.5, -0.5]
   );
   // Subtle depth scale when scrolling past sticky stacked cards (desktop only)
   const cardScale = useTransform(
@@ -58,6 +75,13 @@ function ProjectCard({
   const stickyClass = stickyOffsets[index] ?? 'lg:top-28';
   const projectHref = `/work/${encodeURIComponent(project.id)}`;
 
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (!isDesktopMotion) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    mouseX.set(e.clientX - rect.left);
+    mouseY.set(e.clientY - rect.top);
+  };
+
   return (
     <motion.article
       ref={cardRef}
@@ -66,11 +90,23 @@ function ProjectCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={MOBILE_SAFE_VIEWPORT}
       transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+      onMouseMove={handleMouseMove}
       onClick={() => onSelectProject(project)}
-      className={`group ${stickyClass} lg:sticky grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch rounded-[32px] border border-white/[0.08] bg-[#14161B] p-6 sm:p-8 lg:p-10 shadow-[0_24px_65px_rgba(0,0,0,0.5)] transition-all duration-300 hover:border-[#7DE917]/45 hover:bg-[#171920] hover:shadow-[0_28px_75px_rgba(0,0,0,0.7)] cursor-pointer`}
+      className={`group relative overflow-hidden ${stickyClass} lg:sticky grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch rounded-[32px] border border-white/[0.08] bg-[#14161B] p-6 sm:p-8 lg:p-10 shadow-[0_24px_65px_rgba(0,0,0,0.5)] transition-all duration-300 hover:border-[#7DE917]/45 hover:bg-[#171920] hover:shadow-[0_28px_75px_rgba(0,0,0,0.7)] cursor-pointer`}
     >
+      {isDesktopMotion && (
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-px opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          style={{ background: spotlight }}
+        />
+      )}
+      <BorderBeam
+        durationSec={9}
+        className="opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+      />
       {/* Left column: Top title+quarter, Bottom description+CTA */}
-      <div className="lg:col-span-5 flex flex-col justify-between py-2 sm:py-3">
+      <div className="relative z-10 lg:col-span-5 flex flex-col justify-between py-2 sm:py-3">
         <div>
           <h3
             id={`project-${project.id}`}
@@ -106,7 +142,7 @@ function ProjectCard({
       </div>
 
       {/* Right column: Vibrant Showcase Container with Scroll Parallax Device */}
-      <div className="lg:col-span-7">
+      <div className="relative z-10 lg:col-span-7">
         <ProjectMockupCanvas
           project={project}
           deviceY={isDesktopMotion ? deviceY : undefined}
@@ -127,8 +163,9 @@ export function ProjectsSection({
   const featuredProjects = activeProjects.filter((p) => p.featured);
 
   return (
-    <section id="projects" className="py-12 sm:py-20 bg-[#0B0C0F]">
-      <div className="mx-auto max-w-[1160px] px-5 sm:px-8">
+    <section id="projects" className="relative py-12 sm:py-20 bg-[#0B0C0F] overflow-x-clip">
+      <PortfolioBackdrop variant="dot-grid" className="opacity-55" />
+      <div className="relative z-10 mx-auto max-w-[1160px] px-5 sm:px-8">
         {/* Header row */}
         <motion.div
           initial={{ opacity: 0, y: 14 }}
@@ -143,19 +180,20 @@ export function ProjectsSection({
           >
             Selected Product Design Projects<span className="text-[#7DE917]">.</span>
           </h2>
-          <a
+          <MagneticAnchor
             href="/work"
+            strength={0.2}
             onClick={(e) => {
               e.preventDefault();
               onBrowseAllProjects();
             }}
-            className="inline-flex w-fit items-center gap-2.5 rounded-full border border-white/[0.12] bg-[#14161B] py-2 pl-6 pr-2 text-sm font-semibold text-white shadow-sm transition-all hover:border-[#7DE917]/50 hover:scale-[1.02]"
+            className="inline-flex w-fit items-center gap-2.5 rounded-full border border-white/[0.12] bg-[#14161B] py-2 pl-6 pr-2 text-sm font-semibold text-white shadow-sm transition-colors hover:border-[#7DE917]/50"
           >
             <span>Browse all projects</span>
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#7DE917] text-[#0B0C0F]">
               <ArrowUpRight className="h-4 w-4" />
             </span>
-          </a>
+          </MagneticAnchor>
         </motion.div>
 
         {/* Stacked obsidian split cards with sticky scroll deck + internal device parallax */}

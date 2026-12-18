@@ -1,5 +1,12 @@
 import React from 'react';
 import { ArrowLeft, ArrowUpRight, Compass } from 'lucide-react';
+import { motion } from 'motion/react';
+import {
+  BorderBeam,
+  MagneticAnchor,
+  PortfolioBackdrop,
+} from './MotionWrappers';
+import SplitText from './SplitText';
 
 interface NotFoundPageProps {
   onNavigateHome: () => void;
@@ -17,27 +24,48 @@ export function NotFoundPage({
   onOpenContact,
 }: NotFoundPageProps) {
   return (
-    <section className="pt-14 sm:pt-24 pb-24 bg-[#0B0C0F]">
-      <div className="mx-auto max-w-[760px] px-5 sm:px-8">
-        <div className="rounded-[28px] border border-white/[0.08] bg-[#14161B] p-8 sm:p-12 text-center shadow-[0_24px_65px_rgba(0,0,0,0.5)]">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#7DE917]/35 bg-[#7DE917]/15 text-[#7DE917]">
+    <section className="relative overflow-hidden pt-14 sm:pt-24 pb-24 bg-[#0B0C0F]">
+      <PortfolioBackdrop variant="aurora" />
+      <div className="relative z-10 mx-auto max-w-[760px] px-5 sm:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="relative overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#14161B] p-8 sm:p-12 text-center shadow-[0_24px_65px_rgba(0,0,0,0.5)]"
+        >
+          <BorderBeam durationSec={10} />
+          <motion.div
+            whileHover={{ rotate: 45, scale: 1.08 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 16 }}
+            className="relative z-10 mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#7DE917]/35 bg-[#7DE917]/15 text-[#7DE917]"
+          >
             <Compass className="h-7 w-7" />
-          </div>
+          </motion.div>
 
-          <p className="mt-6 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#7DE917]">
+          <p className="relative z-10 mt-6 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#7DE917]">
             404 · Page Not Found
           </p>
 
-          <h1 className="mt-3 font-display text-3xl sm:text-[46px] font-medium leading-[1.1] tracking-[-0.03em] text-white">
-            This page isn&apos;t available<span className="text-[#7DE917]">.</span>
-          </h1>
+          <SplitText
+            text="This page isn't available."
+            delay={60}
+            duration={0.55}
+            splitType="words"
+            from={{ opacity: 0, y: 20 }}
+            to={{ opacity: 1, y: 0 }}
+            textAlign="center"
+            tag="h1"
+            trigger="load"
+            accentColor="#7DE917"
+            className="relative z-10 mt-3 font-display text-3xl sm:text-[46px] font-medium leading-[1.1] tracking-[-0.03em] text-white"
+          />
 
-          <p className="mx-auto mt-4 max-w-[460px] text-[15px] sm:text-base leading-[1.7] text-[#9CA2AF]">
+          <p className="relative z-10 mx-auto mt-4 max-w-[460px] text-[15px] sm:text-base leading-[1.7] text-[#9CA2AF]">
             The link you followed may be outdated or mistyped. You can head back to the portfolio homepage or jump directly to case studies, design services, or contact.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <a
+          <div className="relative z-10 mt-8 flex flex-wrap items-center justify-center gap-4">
+            <MagneticAnchor
               href="/"
               onClick={(e) => {
                 e.preventDefault();
@@ -47,10 +75,11 @@ export function NotFoundPage({
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Back to Portfolio Home</span>
-            </a>
+            </MagneticAnchor>
 
-            <a
+            <MagneticAnchor
               href="/work"
+              strength={0.18}
               onClick={(e) => {
                 e.preventDefault();
                 onOpenWork();
@@ -59,12 +88,12 @@ export function NotFoundPage({
             >
               <span>Browse Case Studies</span>
               <ArrowUpRight className="h-4 w-4 text-[#7DE917]" />
-            </a>
+            </MagneticAnchor>
           </div>
 
           <nav
             aria-label="Helpful portfolio links"
-            className="mt-10 border-t border-white/[0.08] pt-6 flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-white/65"
+            className="relative z-10 mt-10 border-t border-white/[0.08] pt-6 flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-white/65"
           >
             <a
               href="/services"
@@ -97,7 +126,7 @@ export function NotFoundPage({
               Start a Project
             </a>
           </nav>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
