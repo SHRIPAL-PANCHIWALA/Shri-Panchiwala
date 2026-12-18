@@ -10,6 +10,8 @@ import { ActiveRoutePage, SeoHead } from './components/SeoHead';
 import { ConsentBanner } from './components/ConsentBanner';
 import { Footer } from './components/Footer';
 import { BorderBeam, PortfolioBackdrop } from './components/MotionWrappers';
+import { DesignLoaderScreen } from './components/DesignLoaderScreen';
+import { smoothScrollToTarget } from './lib/gsapSetup';
 import {
   AboutModal,
   AllProjectsModal,
@@ -247,6 +249,9 @@ export default function App() {
   } | null>(null);
 
   const [aboutModalOpen, setAboutModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(() => {
+    return typeof window !== 'undefined' && sessionStorage.getItem('shri_loader_seen') !== 'true';
+  });
   const [consentSettingsOpen, setConsentSettingsOpen] = useState(false);
   const [publicDataLoaded, setPublicDataLoaded] = useState(false);
 
@@ -363,10 +368,10 @@ export default function App() {
         return;
       }
       window.setTimeout(() => {
-        document.getElementById(sectionId)?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-        });
+        const el = document.getElementById(sectionId);
+        if (el) {
+          smoothScrollToTarget(el, 76, 0.85);
+        }
       }, 90);
       return;
     }
@@ -376,12 +381,12 @@ export default function App() {
     }
 
     if (sectionId === 'top') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      smoothScrollToTarget(0, 0, 0.75);
       return;
     }
     const el = document.getElementById(sectionId);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      smoothScrollToTarget(el, 76, 0.85);
     }
   };
 
@@ -470,6 +475,16 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#0B0C0F] text-white">
+        <AnimatePresence>
+          {isLoading && (
+            <DesignLoaderScreen
+              onComplete={() => setIsLoading(false)}
+              brandName={siteSettings.brandName}
+              fullName={siteSettings.fullName}
+            />
+          )}
+        </AnimatePresence>
+
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:bg-[#7DE917] focus:px-5 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-[#0B0C0F] focus:shadow-lg"

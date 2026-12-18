@@ -5,11 +5,12 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText as GSAPSplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
+import { ensureGsapRegistered } from '../lib/gsapSetup';
 
-gsap.registerPlugin(ScrollTrigger, GSAPSplitText, useGSAP);
+ensureGsapRegistered();
 
 export type SplitTextType = 'chars' | 'words' | 'lines' | 'chars,words' | 'words,lines' | 'chars,words,lines';
-export type SplitTextEffect = 'rise' | 'fade' | 'blur' | 'flip' | 'pop' | 'skew' | 'wave';
+export type SplitTextEffect = 'rise' | 'fade' | 'blur' | 'flip' | 'pop' | 'skew' | 'wave' | 'slide-down';
 export type SplitTextTrigger = 'view' | 'load' | 'hover' | 'click';
 export type SplitTextHoverEffect = 'none' | 'lift' | 'wave';
 export type SplitTextTag = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' | 'span' | 'div';
@@ -85,6 +86,12 @@ const getEffect = (
       };
     case 'wave':
       return { from: { opacity: 0, y: em * 0.45 }, to: { opacity: 1, y: 0 }, ease: waveEase };
+    case 'slide-down':
+      return {
+        from: { opacity: 0, y: -em * 1.2 },
+        to: { opacity: 1, y: 0 },
+        ease: 'power3.out',
+      };
     default:
       return { from: { ...DEFAULT_FROM }, to: { ...DEFAULT_TO }, ease: 'power3.out' };
   }

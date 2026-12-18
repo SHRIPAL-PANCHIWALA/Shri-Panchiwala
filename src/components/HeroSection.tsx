@@ -22,6 +22,7 @@ import { Portfolio3DField } from './Portfolio3DField';
 import { ShowcaseCardVisual } from './MockupVisuals';
 import { ResponsiveImage } from './ResponsiveImage';
 import SplitText from './SplitText';
+import { GsapDrawUnderline, ScrambleLabel } from './GsapAccents';
 
 interface HeroSectionProps {
   settings?: SiteSettingsRecord;
@@ -118,12 +119,12 @@ export function HeroSection({
             <SplitText
               id="hero-heading"
               text={settings.heroHeadline}
-              delay={100}
-              duration={0.6}
+              delay={40}
+              duration={0.75}
               ease="power3.out"
-              splitType="words"
-              from={{ opacity: 0, y: 28 }}
-              to={{ opacity: 1, y: 0 }}
+              splitType="chars"
+              effect="slide-down"
+              mask={true}
               textAlign="left"
               tag="h1"
               trigger="load"
@@ -348,7 +349,7 @@ export function HeroSection({
                 }}
                 className="font-medium text-white/75 transition-colors hover:text-[#7DE917]"
               >
-                {anchor.label}
+                <ScrambleLabel text={anchor.label} />
               </a>
             ))}
           </div>
