@@ -50,6 +50,7 @@ import {
   setOwnerMemorySession,
   subscribeOwnerMemorySession,
 } from '../lib/ownerSession';
+import { UpworkTestimonialsCard } from './UpworkTestimonialsCard';
 
 interface EnquiryRecord {
   id: number;
@@ -3491,6 +3492,14 @@ export function AdminDashboardPage({
             </button>
           </div>
 
+          <UpworkTestimonialsCard
+            authorizedFetch={authorizedFetch}
+            onSynced={async () => {
+              await loadDashboard();
+              await onRefreshPublicData();
+            }}
+          />
+
           <div className="rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex-1 min-w-[240px]">
@@ -3542,11 +3551,17 @@ export function AdminDashboardPage({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <img
-                        src={t.avatar}
-                        alt={t.name}
-                        className="h-10 w-10 rounded-full object-cover border border-white/10"
-                      />
+                      {t.avatar ? (
+                        <img
+                          src={t.avatar}
+                          alt={t.name}
+                          className="h-10 w-10 rounded-full object-cover border border-white/10"
+                        />
+                      ) : (
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#7DE917]/35 bg-[#14161B] text-xs font-mono font-semibold text-[#7DE917]">
+                          {(t.name || 'CL').slice(0, 2).toUpperCase()}
+                        </div>
+                      )}
                       <label className="rounded-full border border-white/[0.12] bg-[#14161B] px-3 py-1 text-[11px] font-semibold text-[#7DE917] cursor-pointer hover:border-[#7DE917]">
                         {uploadingAssetField === `testimonial-${idx}`
                           ? 'Uploading...'
@@ -3597,6 +3612,17 @@ export function AdminDashboardPage({
                       className="rounded-xl border border-white/[0.08] bg-[#14161B] px-3.5 py-2 text-xs text-white focus:border-[#7DE917] focus:outline-none"
                     />
                   </div>
+                  <input
+                    type="text"
+                    placeholder="Client location (optional, e.g. London, UK)"
+                    value={t.location || ''}
+                    onChange={(e) => {
+                      const next = [...siteContentForm.testimonials];
+                      next[idx] = { ...next[idx], location: e.target.value || undefined };
+                      setSiteContentForm({ ...siteContentForm, testimonials: next });
+                    }}
+                    className="w-full rounded-xl border border-white/[0.08] bg-[#14161B] px-3.5 py-2 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                  />
                   <textarea
                     rows={2}
                     placeholder="Client quote"

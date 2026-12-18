@@ -56,6 +56,7 @@ import {
   verifyAdminFromAuthHeader,
 } from './middleware/auth.ts';
 import { registerGeoRoutes } from './geoRoutes.ts';
+import { registerUpworkRoutes } from './upworkRoutes.ts';
 
 export const UPLOAD_DIR = path.resolve(process.cwd(), 'public/uploads');
 const UPLOAD_TMP_DIR = path.resolve(process.cwd(), '.upload-tmp');
@@ -506,9 +507,10 @@ const testimonialSchema = z.object({
   quote: z.string().min(5).max(800),
   name: z.string().min(1).max(120),
   role: z.string().min(1).max(140),
-  avatar: safeImagePathSchema.refine((v) => v.length > 0, {
-    message: 'Avatar image is required.',
-  }),
+  avatar: safeImagePathSchema.optional().default(''),
+  location: z.string().max(120).optional(),
+  lat: z.number().min(-90).max(90).optional(),
+  lng: z.number().min(-180).max(180).optional(),
 });
 
 const showcasePreviewSchema = z.object({
@@ -2404,6 +2406,7 @@ export function createApp() {
   });
 
   registerGeoRoutes(app);
+  registerUpworkRoutes(app);
 
   // On Vercel serverless runtime, serve SPA HTML with authentic 200 vs 404 status codes
   if (isVercelRuntime()) {
