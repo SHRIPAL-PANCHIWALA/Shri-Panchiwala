@@ -23,7 +23,7 @@ import { ShowcaseCardVisual } from './MockupVisuals';
 import { ResponsiveImage } from './ResponsiveImage';
 import SplitText from './SplitText';
 import { GsapDrawUnderline, ScrambleLabel } from './GsapAccents';
-import { MotionMeshBackground } from './MotionMeshBackground';
+import Galaxy from './Galaxy';
 
 interface HeroSectionProps {
   settings?: SiteSettingsRecord;
@@ -81,7 +81,20 @@ export function HeroSection({
       id="top"
       className="relative pt-10 sm:pt-16 pb-12 overflow-x-clip bg-[#07080A]"
     >
-      <MotionMeshBackground />
+      {isDesktopMotion && (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          <Galaxy
+            transparent
+            mouseInteraction={false}
+            density={0.85}
+            speed={0.35}
+            glowIntensity={0.25}
+            saturation={0}
+            opacity={0.45}
+            dpr={1}
+          />
+        </div>
+      )}
 
       <div className="relative z-10 mx-auto max-w-[1160px] px-5 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
