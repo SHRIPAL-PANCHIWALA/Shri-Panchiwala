@@ -69,7 +69,10 @@ npm start        # Serves Express API + dist/ production bundle
 - **Contact Form Validation & Spam Guard**: `curl -X POST https://your-domain.com/api/contact -H "Content-Type: application/json" -d '{"fullName":"Test"}'` -> Must return `400`. Submitting with `websiteUrl` filled -> Must return `400`.
 - **Rate Limit Verification**: Send 13 rapid requests to `/api/newsletter` -> 13th must return `429 Too Many Requests`.
 - **Header Inspection**: Check response headers with `curl -I https://your-domain.com/api/health` for `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, and `Referrer-Policy`.
-- **Bundle Secret Scan**: Confirm `dist/` contains zero `SQL_PASSWORD`, `SMTP_PASS`, or private keys.
+- **Bundle Secret Scan**: Confirm `dist/` contains zero `SQL_PASSWORD`, `SMTP_PASS`, `UPWORK_CLIENT_SECRET`, or private keys.
+- **Automated Checks & CI**: Run `npm run lint && npm test && npm run build` (also enforced automatically in `.github/workflows/ci.yml`).
+- **Dependency Audits**: Run `bun audit` before each release to triage transitive advisories and test upgrades against `npm test`.
+- **Secret Rotation**: If any server credential (`SQL_PASSWORD`, `ADMIN_PASSCODE`, `UPWORK_CLIENT_SECRET`, `GEMINI_API_KEY`, `SMTP_PASS`) is exposed, rotate it immediately in the provider console, update Settings > Secrets / hosting environment variables, and redeploy. Never commit `.env`, `*.pem`, or `*.key` files.
 
 ---
 

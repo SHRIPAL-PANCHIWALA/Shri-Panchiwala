@@ -1,0 +1,540 @@
+{
+  "meta": {
+    "report_id": "SC-DDF08C",
+    "analysis_id": "6b26ab7e5a222338fbddf08c",
+    "project_id": "6b26ab7e7ebc8967fc468713",
+    "project_name": "shri",
+    "mode": "website",
+    "mode_label": "Website analysis",
+    "methodology_version": "1.0.0",
+    "generated_at": "2026-12-19T16:06:29.549Z"
+  },
+  "project": {
+    "name": "shri",
+    "kind": "SaaS product",
+    "description": "",
+    "website_url": "https://shri-panchiwala.vercel.app/",
+    "repo_url": ""
+  },
+  "input": {
+    "website_url": "https://shri-panchiwala.vercel.app/",
+    "repo_url": "",
+    "idea": {},
+    "kind": "SaaS product"
+  },
+  "facts": {
+    "page": {
+      "title": "Shripal Panchiwala — Product & UX/UI Designer | Shri Design",
+      "description": "Shripal Panchiwala is a Product Designer and UX/UI Designer in India. Explore SaaS, fintech, and brand design case studies or start a project.",
+      "ogTitle": "Shripal Panchiwala — Product & UX/UI Designer | Shri Design",
+      "ogDescription": "Shripal Panchiwala is a Product Designer and UX/UI Designer in India. Explore SaaS, fintech, and brand design case studies or start a project.",
+      "canonical": "https://shri-panchiwala.vercel.app/",
+      "lang": "en",
+      "viewport": true,
+      "h1": [],
+      "h1Count": 0,
+      "h2Count": 0,
+      "linkCount": 0,
+      "internalLinks": 0,
+      "ctas": [],
+      "mailto": false,
+      "tel": false,
+      "contactLink": false,
+      "imageCount": 0,
+      "imagesWithAlt": 0,
+      "wordCount": 0,
+      "excerpt": ""
+    },
+    "url": "https://shri-panchiwala.vercel.app/",
+    "http_status": 200,
+    "retrieved_at": "2026-12-19T16:06:25.124Z"
+  },
+  "scores": {
+    "categories": [
+      {
+        "key": "presence",
+        "label": "Page presence",
+        "weight": 2,
+        "checks": {
+          "pass": 1,
+          "partial": 0,
+          "fail": 2,
+          "not_assessed": 0,
+          "not_applicable": 0
+        },
+        "score": 20,
+        "coverage": 100,
+        "applicable": 5,
+        "assessed": 5
+      },
+      {
+        "key": "clarity",
+        "label": "Message clarity",
+        "weight": 3,
+        "checks": {
+          "pass": 2,
+          "partial": 0,
+          "fail": 1,
+          "not_assessed": 0,
+          "not_applicable": 0
+        },
+        "score": 67,
+        "coverage": 100,
+        "applicable": 6,
+        "assessed": 6
+      },
+      {
+        "key": "conversion",
+        "label": "Conversion paths",
+        "weight": 3,
+        "checks": {
+          "pass": 0,
+          "partial": 0,
+          "fail": 2,
+          "not_assessed": 0,
+          "not_applicable": 0
+        },
+        "score": 0,
+        "coverage": 100,
+        "applicable": 5,
+        "assessed": 5
+      },
+      {
+        "key": "accessibility",
+        "label": "Accessibility basics",
+        "weight": 2,
+        "checks": {
+          "pass": 2,
+          "partial": 0,
+          "fail": 0,
+          "not_assessed": 0,
+          "not_applicable": 1
+        },
+        "score": 100,
+        "coverage": 100,
+        "applicable": 3,
+        "assessed": 3
+      },
+      {
+        "key": "technical",
+        "label": "Technical basics",
+        "weight": 2,
+        "checks": {
+          "pass": 2,
+          "partial": 0,
+          "fail": 0,
+          "not_assessed": 0,
+          "not_applicable": 0
+        },
+        "score": 100,
+        "coverage": 100,
+        "applicable": 3,
+        "assessed": 3
+      }
+    ],
+    "overall": 53,
+    "coverage": 100,
+    "assessment": "complete",
+    "verdict": {
+      "key": "blockers",
+      "label": "Critical blockers identified",
+      "description": "At least one critical finding must be resolved before a launch decision is defensible."
+    },
+    "min_coverage": 60
+  },
+  "checks": [
+    {
+      "id": "W01",
+      "label": "Served over HTTPS",
+      "category": "technical",
+      "status": "pass",
+      "detail": "The retrieved page was served over HTTPS.",
+      "weight": 2
+    },
+    {
+      "id": "W02",
+      "label": "Page title is present and descriptive",
+      "category": "clarity",
+      "status": "pass",
+      "detail": "Title found (59 characters).",
+      "weight": 2
+    },
+    {
+      "id": "W03",
+      "label": "Meta description is present",
+      "category": "clarity",
+      "status": "pass",
+      "detail": "Description found (142 characters).",
+      "weight": 2
+    },
+    {
+      "id": "W04",
+      "label": "A single primary heading",
+      "category": "clarity",
+      "status": "fail",
+      "detail": "No H1 was found on the page.",
+      "weight": 2
+    },
+    {
+      "id": "W05",
+      "label": "Mobile viewport is declared",
+      "category": "accessibility",
+      "status": "pass",
+      "detail": "A viewport meta tag was found.",
+      "weight": 2
+    },
+    {
+      "id": "W06",
+      "label": "Page language is declared",
+      "category": "accessibility",
+      "status": "pass",
+      "detail": "Language declared as \"en\".",
+      "weight": 1
+    },
+    {
+      "id": "W07",
+      "label": "Images carry alt text",
+      "category": "accessibility",
+      "status": "not_applicable",
+      "detail": "No <img> elements were found on the page.",
+      "weight": 2
+    },
+    {
+      "id": "W08",
+      "label": "A primary call to action is visible",
+      "category": "conversion",
+      "status": "fail",
+      "detail": "No button or link with an action label was found.",
+      "weight": 3
+    },
+    {
+      "id": "W09",
+      "label": "A contact path exists",
+      "category": "conversion",
+      "status": "fail",
+      "detail": "No contact address, phone link or contact page was found.",
+      "weight": 2
+    },
+    {
+      "id": "W10",
+      "label": "Internal navigation is present",
+      "category": "presence",
+      "status": "fail",
+      "detail": "No internal links were found.",
+      "weight": 2
+    },
+    {
+      "id": "W11",
+      "label": "The page explains the product",
+      "category": "presence",
+      "status": "fail",
+      "detail": "Only 0 words of visible copy found.",
+      "weight": 2
+    },
+    {
+      "id": "W12",
+      "label": "Share metadata is present",
+      "category": "presence",
+      "status": "pass",
+      "detail": "Open Graph title and description were found.",
+      "weight": 1
+    },
+    {
+      "id": "W13",
+      "label": "Canonical URL is declared",
+      "category": "technical",
+      "status": "pass",
+      "detail": "A canonical link was found.",
+      "weight": 1
+    }
+  ],
+  "summary": {
+    "headline": "Product marketing page is currently empty",
+    "overview": "The website for Shri is technically structured but contains no visible text or interactive elements to explain the product or guide users.",
+    "strengths": [
+      "Site is served over HTTPS",
+      "Correct viewport and language settings are in place",
+      "Essential metadata like title and description are present"
+    ],
+    "limitations": [
+      "The page contains zero words of visible copy",
+      "No primary heading is defined",
+      "Missing call to action buttons or links",
+      "No contact information or navigation available"
+    ],
+    "next_action": "Add core content, headings, and clear call-to-action elements to the page.",
+    "source": "ai"
+  },
+  "findings": [
+    {
+      "title": "Zero content displayed",
+      "severity": "critical",
+      "category": "presence",
+      "kind": "ai",
+      "description": "The page has no visible text content despite a meta description existing.",
+      "why": "Visitors cannot understand the product without readable content.",
+      "recommendation": "Add descriptive text and value propositions to the page body.",
+      "verification": "ai_interpretation",
+      "check_id": "",
+      "horizon": "before_launch",
+      "evidence_refs": [],
+      "sort_order": 0
+    },
+    {
+      "title": "A primary call to action is visible",
+      "severity": "high",
+      "category": "conversion",
+      "kind": "check",
+      "description": "No button or link with an action label was found.",
+      "why": "A visitor who cannot see the next step leaves.",
+      "recommendation": "Add one obvious primary action above the fold, using a verb and an outcome.",
+      "verification": "verified",
+      "check_id": "W08",
+      "horizon": "before_launch",
+      "evidence_refs": [
+        "W08"
+      ],
+      "sort_order": 1
+    },
+    {
+      "title": "No primary heading present",
+      "severity": "high",
+      "category": "presence",
+      "kind": "ai",
+      "description": "The page fails the requirement for a single primary heading.",
+      "why": "Headings are essential for clear structure and visitor guidance.",
+      "recommendation": "Include an H1 element that clearly states what the product is.",
+      "verification": "ai_interpretation",
+      "check_id": "",
+      "horizon": "before_launch",
+      "evidence_refs": [],
+      "sort_order": 2
+    },
+    {
+      "title": "Missing call to action",
+      "severity": "high",
+      "category": "presence",
+      "kind": "ai",
+      "description": "There are no buttons or links to invite user interaction.",
+      "why": "A marketing page must guide visitors to the next step, such as a contact form or signup.",
+      "recommendation": "Add a prominent button to encourage user engagement.",
+      "verification": "ai_interpretation",
+      "check_id": "",
+      "horizon": "before_launch",
+      "evidence_refs": [],
+      "sort_order": 3
+    },
+    {
+      "title": "A single primary heading",
+      "severity": "medium",
+      "category": "clarity",
+      "kind": "check",
+      "description": "No H1 was found on the page.",
+      "why": "One clear H1 tells a first-time visitor what the page is about.",
+      "recommendation": "Use exactly one H1 that states the product's outcome, and use H2 for sections.",
+      "verification": "verified",
+      "check_id": "W04",
+      "horizon": "month_1",
+      "evidence_refs": [
+        "W04"
+      ],
+      "sort_order": 4
+    },
+    {
+      "title": "A contact path exists",
+      "severity": "medium",
+      "category": "conversion",
+      "kind": "check",
+      "description": "No contact address, phone link or contact page was found.",
+      "why": "Customers who cannot reach you cannot buy, complain or stay.",
+      "recommendation": "Expose a contact address, a support link or a form on the public site.",
+      "verification": "verified",
+      "check_id": "W09",
+      "horizon": "month_1",
+      "evidence_refs": [
+        "W09"
+      ],
+      "sort_order": 5
+    },
+    {
+      "title": "Internal navigation is present",
+      "severity": "medium",
+      "category": "presence",
+      "kind": "check",
+      "description": "No internal links were found.",
+      "why": "A single-page site with no navigation cannot explain a product in depth.",
+      "recommendation": "Link to the pages a buyer needs: product, pricing, about and legal.",
+      "verification": "verified",
+      "check_id": "W10",
+      "horizon": "month_1",
+      "evidence_refs": [
+        "W10"
+      ],
+      "sort_order": 6
+    },
+    {
+      "title": "The page explains the product",
+      "severity": "medium",
+      "category": "presence",
+      "kind": "check",
+      "description": "Only 0 words of visible copy found.",
+      "why": "A page with almost no text cannot answer a buyer's questions.",
+      "recommendation": "Add a clear explanation of the problem, the product and who it is for.",
+      "verification": "verified",
+      "check_id": "W11",
+      "horizon": "month_1",
+      "evidence_refs": [
+        "W11"
+      ],
+      "sort_order": 7
+    },
+    {
+      "title": "Lack of contact information",
+      "severity": "medium",
+      "category": "presence",
+      "kind": "ai",
+      "description": "No email, phone number, or contact form is present.",
+      "why": "Potential customers cannot reach out to learn more or start a project.",
+      "recommendation": "Include a contact link or email address in the footer or navigation.",
+      "verification": "ai_interpretation",
+      "check_id": "",
+      "horizon": "before_launch",
+      "evidence_refs": [],
+      "sort_order": 8
+    }
+  ],
+  "evidence": [
+    {
+      "source_type": "website",
+      "source_title": "Page retrieved: Shripal Panchiwala — Product & UX/UI Designer | Shri Design",
+      "source_url": "https://shri-panchiwala.vercel.app/",
+      "retrieved_at": "2026-12-19T16:06:25.124Z",
+      "verification": "verified",
+      "excerpt": "Shripal Panchiwala is a Product Designer and UX/UI Designer in India. Explore SaaS, fintech, and brand design case studies or start a project."
+    },
+    {
+      "source_type": "website",
+      "source_title": "W01 · Served over HTTPS",
+      "source_url": "https://shri-panchiwala.vercel.app/",
+      "retrieved_at": "2026-12-19T16:06:25.124Z",
+      "verification": "verified",
+      "excerpt": "The retrieved page was served over HTTPS.",
+      "check_id": "W01"
+    },
+    {
+      "source_type": "website",
+      "source_title": "W02 · Page title is present and descriptive",
+      "source_url": "https://shri-panchiwala.vercel.app/",
+      "retrieved_at": "2026-12-19T16:06:25.124Z",
+      "verification": "verified",
+      "excerpt": "Title found (59 characters).",
+      "check_id": "W02"
+    },
+    {
+      "source_type": "website",
+      "source_title": "W03 · Meta description is present",
+      "source_url": "https://shri-panchiwala.vercel.app/",
+      "retrieved_at": "2026-12-19T16:06:25.124Z",
+      "verification": "verified",
+      "excerpt": "Description found (142 characters).",
+      "check_id": "W03"
+    },
+    {
+      "source_type": "website",
+      "source_title": "W04 · A single primary heading",
+      "source_url": "https://shri-panchiwala.vercel.app/",
+      "retrieved_at": "2026-12-19T16:06:25.124Z",
+      "verification": "verified",
+      "excerpt": "No H1 was found on the page.",
+      "check_id": "W04"
+    },
+    {
+      "source_type": "website",
+      "source_title": "W05 · Mobile viewport is declared",
+      "source_url": "https://shri-panchiwala.vercel.app/",
+      "retrieved_at": "2026-12-19T16:06:25.124Z",
+      "verification": "verified",
+      "excerpt": "A viewport meta tag was found.",
+      "check_id": "W05"
+    },
+    {
+      "source_type": "website",
+      "source_title": "W06 · Page language is declared",
+      "source_url": "https://shri-panchiwala.vercel.app/",
+      "retrieved_at": "2026-12-19T16:06:25.124Z",
+      "verification": "verified",
+      "excerpt": "Language declared as \"en\".",
+      "check_id": "W06"
+    },
+    {
+      "source_type": "website",
+      "source_title": "W08 · A primary call to action is visible",
+      "source_url": "https://shri-panchiwala.vercel.app/",
+      "retrieved_at": "2026-12-19T16:06:25.124Z",
+      "verification": "verified",
+      "excerpt": "No button or link with an action label was found.",
+      "check_id": "W08"
+    },
+    {
+      "source_type": "website",
+      "source_title": "W09 · A contact path exists",
+      "source_url": "https://shri-panchiwala.vercel.app/",
+      "retrieved_at": "2026-12-19T16:06:25.124Z",
+      "verification": "verified",
+      "excerpt": "No contact address, phone link or contact page was found.",
+      "check_id": "W09"
+    },
+    {
+      "source_type": "website",
+      "source_title": "W10 · Internal navigation is present",
+      "source_url": "https://shri-panchiwala.vercel.app/",
+      "retrieved_at": "2026-12-19T16:06:25.124Z",
+      "verification": "verified",
+      "excerpt": "No internal links were found.",
+      "check_id": "W10"
+    },
+    {
+      "source_type": "website",
+      "source_title": "W11 · The page explains the product",
+      "source_url": "https://shri-panchiwala.vercel.app/",
+      "retrieved_at": "2026-12-19T16:06:25.124Z",
+      "verification": "verified",
+      "excerpt": "Only 0 words of visible copy found.",
+      "check_id": "W11"
+    },
+    {
+      "source_type": "website",
+      "source_title": "W12 · Share metadata is present",
+      "source_url": "https://shri-panchiwala.vercel.app/",
+      "retrieved_at": "2026-12-19T16:06:25.124Z",
+      "verification": "verified",
+      "excerpt": "Open Graph title and description were found.",
+      "check_id": "W12"
+    },
+    {
+      "source_type": "website",
+      "source_title": "W13 · Canonical URL is declared",
+      "source_url": "https://shri-panchiwala.vercel.app/",
+      "retrieved_at": "2026-12-19T16:06:25.124Z",
+      "verification": "verified",
+      "excerpt": "A canonical link was found.",
+      "check_id": "W13"
+    },
+    {
+      "source_type": "ai_interpretation",
+      "source_title": "AI interpretation of the collected evidence",
+      "retrieved_at": "2026-12-19T16:06:25.124Z",
+      "verification": "ai_interpretation",
+      "excerpt": "The website for Shri is technically structured but contains no visible text or interactive elements to explain the product or guide users."
+    }
+  ],
+  "limitations": [
+    "Only the single public page ShipCheck retrieved was examined. Other pages, authenticated areas, load timings, Lighthouse scores and full accessibility compliance were not tested.",
+    "Scores come only from methodology v1.0.0 checks that could be assessed. Missing evidence is never counted as a pass, and an overall score is withheld below 60% coverage.",
+    "Findings marked AI interpretation are qualitative readings of the collected evidence, not verified facts."
+  ],
+  "ai": {
+    "used": true,
+    "error": ""
+  }
+}

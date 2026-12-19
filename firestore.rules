@@ -28,12 +28,19 @@ service cloud.firestore {
     }
 
     match /enquiries/{docId} {
-      allow create: if request.resource.data.keys().hasAll(['fullName', 'email', 'subject', 'message']);
+      allow create: if request.resource.data.keys().hasAll(['fullName', 'email', 'subject', 'message'])
+        && request.resource.data.keys().hasOnly(['fullName', 'email', 'phone', 'company', 'service', 'subject', 'message', 'consentAccepted', 'createdAt'])
+        && request.resource.data.fullName is string && request.resource.data.fullName.size() >= 2 && request.resource.data.fullName.size() <= 120
+        && request.resource.data.email is string && request.resource.data.email.size() >= 5 && request.resource.data.email.size() <= 180
+        && request.resource.data.subject is string && request.resource.data.subject.size() >= 2 && request.resource.data.subject.size() <= 160
+        && request.resource.data.message is string && request.resource.data.message.size() >= 10 && request.resource.data.message.size() <= 3000;
       allow read, update, delete: if isOwner();
     }
 
     match /newsletter_subscribers/{docId} {
-      allow create: if request.resource.data.keys().hasAll(['email']);
+      allow create: if request.resource.data.keys().hasAll(['email'])
+        && request.resource.data.keys().hasOnly(['email', 'createdAt'])
+        && request.resource.data.email is string && request.resource.data.email.size() >= 5 && request.resource.data.email.size() <= 180;
       allow read, update, delete: if isOwner();
     }
 

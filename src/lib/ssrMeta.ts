@@ -469,5 +469,86 @@ export async function renderRouteMetaHtml(
     `<script id="dynamic-json-ld" type="application/ld+json">${meta.jsonLd}</script>`
   );
 
+  const safeHref = (raw: string, fallback: string) =>
+    /^https?:\/\//i.test(raw) || raw.startsWith('/') ? raw : fallback;
+  const safeEmail = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(
+    settings.email || ''
+  )
+    ? settings.email
+    : 'modishri6@gmail.com';
+  const headingText =
+    cleanPath === '/'
+      ? `${settings.fullName} — ${settings.heroHeadline || 'Product Designer from India'}`
+      : meta.title.split('|')[0]?.trim() || settings.fullName;
+  const introText =
+    cleanPath === '/'
+      ? settings.heroSummary || meta.description
+      : meta.description;
+  const brandLabel = escapeHtmlText(settings.brandName || 'Shri Design');
+  const portraitSrc = escapeHtmlAttr(
+    safeHref('/assets/aistudio/shripal_portrait-960w.webp', '/assets/aistudio/shripal_portrait-960w.webp')
+  );
+  const projectLinksHtml = projects
+    .slice(0, 6)
+    .map(
+      (p) =>
+        `<li><a href="/work/${escapeHtmlAttr(encodeURIComponent(p.id))}">${escapeHtmlText(
+          p.title
+        )}</a> — ${escapeHtmlText(p.tagline)}</li>`
+    )
+    .join('');
+
+  const fallbackHtml = `<div class="min-h-screen bg-[#0B0C0F] text-[#E5E7EB] px-6 py-10">
+      <div class="mx-auto max-w-5xl space-y-10">
+        <header class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
+          <a href="/" class="text-lg font-semibold tracking-tight text-white">${brandLabel}</a>
+          <nav aria-label="Primary navigation" class="flex flex-wrap gap-5 text-sm text-[#9CA2AF]">
+            <a href="/about" class="hover:text-white">About</a>
+            <a href="/work" class="hover:text-white">Work</a>
+            <a href="/services" class="hover:text-white">Services</a>
+            <a href="/blog" class="hover:text-white">Blog</a>
+            <a href="/contact" class="hover:text-white">Contact</a>
+          </nav>
+        </header>
+        <main class="space-y-10">
+          <section class="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-8 items-center">
+            <div class="space-y-4">
+              <h1 class="text-4xl font-semibold tracking-tight text-white">${escapeHtmlText(headingText)}</h1>
+              <p class="max-w-2xl text-base leading-relaxed text-[#9CA2AF]">${escapeHtmlText(introText)}</p>
+              <div class="flex flex-wrap items-center gap-4 pt-2">
+                <a href="/contact" class="inline-block rounded-lg bg-[#7DE917] px-5 py-2.5 text-sm font-semibold text-[#0B0C0F]">Start a Project</a>
+                <a href="/work" class="inline-block rounded-lg border border-white/15 px-5 py-2.5 text-sm font-medium text-white">View Case Studies</a>
+              </div>
+            </div>
+            <img src="${portraitSrc}" alt="${escapeHtmlAttr(
+              `${settings.fullName}, Product Designer and UX/UI Designer`
+            )}" width="160" height="160" class="h-40 w-40 rounded-2xl object-cover border border-white/10" />
+          </section>
+          <section class="space-y-3">
+            <h2 class="text-xl font-semibold text-white">Core Services &amp; Selected Work</h2>
+            <p class="max-w-3xl text-sm leading-relaxed text-[#9CA2AF]">${escapeHtmlText(
+              settings.aboutStory ||
+                'Product Design, UX/UI Design, UX Research, Graphic & Brand Design, and No-Code Framer Development for SaaS, fintech, and enterprise product teams.'
+            )}</p>
+            ${projectLinksHtml ? `<ul class="space-y-1.5 text-sm text-[#9CA2AF]">${projectLinksHtml}</ul>` : ''}
+          </section>
+        </main>
+        <footer class="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm text-[#9CA2AF]">
+          <p>Contact: <a href="mailto:${escapeHtmlAttr(safeEmail)}" class="text-[#7DE917]">${escapeHtmlText(
+            safeEmail
+          )}</a> · ${escapeHtmlText(settings.location || 'Ahmedabad, Gujarat, India')}</p>
+          <div class="flex gap-5">
+            <a href="/privacy" class="hover:text-white">Privacy Policy</a>
+            <a href="/terms" class="hover:text-white">Terms of Service</a>
+          </div>
+        </footer>
+      </div>
+    </div>`;
+
+  html = html.replace(
+    /<div id="root">[\s\S]*?<\/div>\s*(?=<script\b[^>]*src=["']\/src\/main\.tsx["']|<script\b[^>]*type=["']module["'])/i,
+    `<div id="root">${fallbackHtml}</div>\n    `
+  );
+
   return html;
 }

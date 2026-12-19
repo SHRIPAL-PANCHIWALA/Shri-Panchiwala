@@ -1,0 +1,1048 @@
+{
+  "exportFormat": "shipcheck-report-v1",
+  "sample": false,
+  "label": "RELEASE REVIEW SNAPSHOT",
+  "reportId": "rev_53050e667f8e48",
+  "projectName": "Shri-Panchiwala",
+  "repositoryFullName": "SHRIPAL-PANCHIWALA/Shri-Panchiwala",
+  "branch": "main",
+  "revision": "945d64ec1181b166aae00bd99e4265c6425eda94",
+  "catalogVersion": "1.2",
+  "methodologyVersion": "1.2.0",
+  "exportedAt": "2026-12-19T17:45:43.726Z",
+  "outcome": "Incomplete",
+  "counts": {
+    "totalChecks": 40,
+    "applicableChecks": 40,
+    "reviewedChecks": 0,
+    "verifiedCount": 0,
+    "failedCount": 0,
+    "pendingCount": 40,
+    "staleCount": 0,
+    "naCount": 0,
+    "evidenceCoveragePct": 18,
+    "readinessScore": null
+  },
+  "scopeNotes": "Real read-only GitHub inspection for SHRIPAL-PANCHIWALA/Shri-Panchiwala (main / 945d64e).",
+  "limitations": [
+    "Read-only inspection of repository metadata and file structure. No repository code was executed.",
+    "Static file detection never counts as a passing runtime, security, or production test."
+  ],
+  "decisions": [
+    {
+      "controlId": "P01",
+      "domain": "production",
+      "category": "Security & Access",
+      "title": "Authentication",
+      "criterion": "Session lifecycle tests cover sign-in, logout, expiry and recovery.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [
+        "L01",
+        "L02",
+        "L03",
+        "L18"
+      ],
+      "evidence": []
+    },
+    {
+      "controlId": "P02",
+      "domain": "production",
+      "category": "Security & Access",
+      "title": "Authorization",
+      "criterion": "Server policy tests cover owner, other tenant and restricted role for each affected action.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [
+        "R02"
+      ],
+      "evidence": []
+    },
+    {
+      "controlId": "P03",
+      "domain": "production",
+      "category": "Reliability & Data",
+      "title": "Validation",
+      "criterion": "Boundary tests reject malformed and oversized data before side effects.",
+      "status": "pending",
+      "stale": false,
+      "note": "Runtime validation library declared in dependencies. Boundary rejection tests remain pending.",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": "GitHub Static Check",
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [
+        "L07"
+      ],
+      "evidence": [
+        {
+          "id": "ev-gh-p03-1",
+          "source": "github_static",
+          "title": "Validation dependency present",
+          "detail": "Detected schema validation library in package.json at 945d64e.",
+          "filePath": "package.json",
+          "url": "https://github.com/SHRIPAL-PANCHIWALA/Shri-Panchiwala/blob/945d64ec1181b166aae00bd99e4265c6425eda94/package.json",
+          "retrievedAt": "2026-12-19T17:44:50.326Z",
+          "isStaticOnly": true
+        }
+      ]
+    },
+    {
+      "controlId": "P04",
+      "domain": "production",
+      "category": "Reliability & Data",
+      "title": "Transactions",
+      "criterion": "Simulated partial failure leaves coherent records. Concurrent retries preserve invariants.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [],
+      "evidence": []
+    },
+    {
+      "controlId": "P05",
+      "domain": "production",
+      "category": "Reliability & Data",
+      "title": "Rate limits",
+      "criterion": "Config and isolated tests show fair limits, bounded expensive jobs and predictable retry guidance.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [
+        "L08",
+        "R08"
+      ],
+      "evidence": []
+    },
+    {
+      "controlId": "P06",
+      "domain": "production",
+      "category": "Reliability & Data",
+      "title": "Errors",
+      "criterion": "A simulated dependency failure gives a safe message and traceable request ID.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [
+        "L06",
+        "L13",
+        "R14"
+      ],
+      "evidence": []
+    },
+    {
+      "controlId": "P07",
+      "domain": "production",
+      "category": "Testing & Delivery",
+      "title": "Automation",
+      "criterion": "Cover a business rule, integration boundary and critical user journey. Confirm CI runs required checks.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [
+        "R17",
+        "R19"
+      ],
+      "evidence": []
+    },
+    {
+      "controlId": "P08",
+      "domain": "production",
+      "category": "Security & Access",
+      "title": "Secrets",
+      "criterion": "Confirm server-only configuration, limited access and documented rotation. Never print values.",
+      "status": "pending",
+      "stale": false,
+      "note": "No committed .env or .pem files seen in tree; found .env.example; .gitignore ignores .env. Manual verification of secret rotation and client bundles is still required.",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": "GitHub Static Check",
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [
+        "L11",
+        "R01",
+        "R07"
+      ],
+      "evidence": [
+        {
+          "id": "ev-gh-p08-1",
+          "source": "github_static",
+          "title": "Environment template observed",
+          "detail": "Tree check found no committed .env/.pem filenames at 945d64e. Static checks cannot confirm secret history or runtime rotation.",
+          "filePath": ".env.example",
+          "url": "https://github.com/SHRIPAL-PANCHIWALA/Shri-Panchiwala/blob/945d64ec1181b166aae00bd99e4265c6425eda94/.env.example",
+          "retrievedAt": "2026-12-19T17:44:50.326Z",
+          "isStaticOnly": true
+        }
+      ]
+    },
+    {
+      "controlId": "P09",
+      "domain": "production",
+      "category": "Code & Architecture",
+      "title": "Dependencies",
+      "criterion": "Check lockfiles, existing advisory reports, remediation status and upgrade tests.",
+      "status": "pending",
+      "stale": false,
+      "note": "Lockfile detected (bun.lock). 30 runtime and 9 dev dependencies parsed. Advisory triage and upgrade testing still need verification.",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": "GitHub Static Check",
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [
+        "R10"
+      ],
+      "evidence": [
+        {
+          "id": "ev-gh-p09-1",
+          "source": "github_static",
+          "title": "Lockfile present: bun.lock",
+          "detail": "Observed bun.lock at 945d64e. Lockfile presence does not confirm zero known vulnerabilities.",
+          "filePath": "bun.lock",
+          "url": "https://github.com/SHRIPAL-PANCHIWALA/Shri-Panchiwala/blob/945d64ec1181b166aae00bd99e4265c6425eda94/bun.lock",
+          "retrievedAt": "2026-12-19T17:44:50.326Z",
+          "isStaticOnly": true
+        }
+      ]
+    },
+    {
+      "controlId": "P10",
+      "domain": "production",
+      "category": "Reliability & Data",
+      "title": "Migrations",
+      "criterion": "Verify old and new versions coexist during rollout. Check data preservation on disposable fixtures.",
+      "status": "pending",
+      "stale": false,
+      "note": "Database migration or schema file observed (src/db/drizzle.config.ts). Rollout compatibility and disposable-fixture testing remain unverified.",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": "GitHub Static Check",
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [
+        "R11"
+      ],
+      "evidence": [
+        {
+          "id": "ev-gh-p10-1",
+          "source": "github_static",
+          "title": "Schema/migration file: src/db/drizzle.config.ts",
+          "detail": "Detected at 945d64e. Static presence cannot confirm zero-downtime migration safety.",
+          "filePath": "src/db/drizzle.config.ts",
+          "url": "https://github.com/SHRIPAL-PANCHIWALA/Shri-Panchiwala/blob/945d64ec1181b166aae00bd99e4265c6425eda94/src/db/drizzle.config.ts",
+          "retrievedAt": "2026-12-19T17:44:50.326Z",
+          "isStaticOnly": true
+        }
+      ]
+    },
+    {
+      "controlId": "P11",
+      "domain": "production",
+      "category": "Testing & Delivery",
+      "title": "Delivery",
+      "criterion": "Confirm failed checks block promotion and the tested artifact is the one promoted.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [],
+      "evidence": []
+    },
+    {
+      "controlId": "P12",
+      "domain": "production",
+      "category": "Operations",
+      "title": "Monitoring",
+      "criterion": "Identify latency, failures, throughput, queue depth or saturation signals and alert owner. Seek delivery evidence.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [
+        "L14",
+        "L15"
+      ],
+      "evidence": []
+    },
+    {
+      "controlId": "P13",
+      "domain": "production",
+      "category": "Operations",
+      "title": "Logging",
+      "criterion": "Trace a synthetic request across services without recording sensitive content.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [
+        "R15"
+      ],
+      "evidence": []
+    },
+    {
+      "controlId": "P14",
+      "domain": "production",
+      "category": "Operations",
+      "title": "Performance",
+      "criterion": "Compare representative normal and peak p95 latency, errors and resource use to agreed targets. Avoid live load tests.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [
+        "R12",
+        "R13"
+      ],
+      "evidence": []
+    },
+    {
+      "controlId": "P15",
+      "domain": "production",
+      "category": "Quality & UX",
+      "title": "Accessibility",
+      "criterion": "Complete the main flow with keyboard, inspect focus, labels, contrast and announced errors.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [
+        "L04",
+        "L05",
+        "L19"
+      ],
+      "evidence": []
+    },
+    {
+      "controlId": "P16",
+      "domain": "production",
+      "category": "Quality & UX",
+      "title": "Responsive UI",
+      "criterion": "Inspect phone, tablet and desktop layouts with long text, zoom and touch controls.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [
+        "L12"
+      ],
+      "evidence": []
+    },
+    {
+      "controlId": "P17",
+      "domain": "production",
+      "category": "Operations",
+      "title": "Recovery",
+      "criterion": "Seek isolated restore results, integrity checks and measured recovery time and data loss against targets.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [
+        "L09"
+      ],
+      "evidence": []
+    },
+    {
+      "controlId": "P18",
+      "domain": "production",
+      "category": "Testing & Delivery",
+      "title": "Rollback",
+      "criterion": "Confirm a previous build or feature flag works with current data. Avoid destructive reversal.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [
+        "R16"
+      ],
+      "evidence": []
+    },
+    {
+      "controlId": "P19",
+      "domain": "production",
+      "category": "Code & Architecture",
+      "title": "Review",
+      "criterion": "Compare diff with requirements and conventions. Document tradeoffs, API changes and outstanding human review.",
+      "status": "pending",
+      "stale": false,
+      "note": "Documentation/review artifacts observed (README.md, lint/typecheck script). Human code review still required.",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": "GitHub Static Check",
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [
+        "R18",
+        "R20"
+      ],
+      "evidence": [
+        {
+          "id": "ev-gh-p19-1",
+          "source": "github_static",
+          "title": "Project docs & lint scripts found",
+          "detail": "Observed at 945d64e.",
+          "filePath": "README.md",
+          "url": "https://github.com/SHRIPAL-PANCHIWALA/Shri-Panchiwala/blob/945d64ec1181b166aae00bd99e4265c6425eda94/README.md",
+          "retrievedAt": "2026-12-19T17:44:50.326Z",
+          "isStaticOnly": true
+        }
+      ]
+    },
+    {
+      "controlId": "P20",
+      "domain": "production",
+      "category": "Security & Access",
+      "title": "Security assurance",
+      "criterion": "Map sensitive flows to relevant backend controls and existing defensive test results. Retest corrected behavior.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [
+        "L16",
+        "L17"
+      ],
+      "evidence": []
+    },
+    {
+      "controlId": "B01",
+      "domain": "backend",
+      "category": "Security & Access",
+      "title": "Passwords",
+      "criterion": "Confirm managed identity or maintained password hashing with appropriate settings and migration support.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [
+        "R05"
+      ],
+      "evidence": []
+    },
+    {
+      "controlId": "B02",
+      "domain": "backend",
+      "category": "Security & Access",
+      "title": "Login limits",
+      "criterion": "Verify throttling accounts for both identity and source while allowing legitimate recovery.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [],
+      "evidence": []
+    },
+    {
+      "controlId": "B03",
+      "domain": "backend",
+      "category": "Security & Access",
+      "title": "Token keys",
+      "criterion": "Confirm managed keys, limited access and a rotation procedure.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [],
+      "evidence": []
+    },
+    {
+      "controlId": "B04",
+      "domain": "backend",
+      "category": "Security & Access",
+      "title": "Token validity",
+      "criterion": "Confirm trusted library verifies signature, allowed algorithms, issuer, audience and expiration as applicable.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [],
+      "evidence": []
+    },
+    {
+      "controlId": "B05",
+      "domain": "backend",
+      "category": "Security & Access",
+      "title": "Authorization",
+      "criterion": "Test server-side action, role and tenant policies with synthetic records. Include background jobs.",
+      "status": "pending",
+      "stale": false,
+      "note": "Policy/authorization file observed (firestore.rules). Server-side cross-tenant and role tests must still be verified.",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": "GitHub Static Check",
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [
+        "L10",
+        "R09"
+      ],
+      "evidence": [
+        {
+          "id": "ev-gh-b05-1",
+          "source": "github_static",
+          "title": "Policy file detected: firestore.rules",
+          "detail": "Static discovery only at 945d64e. Human/test review required to confirm isolation.",
+          "filePath": "firestore.rules",
+          "url": "https://github.com/SHRIPAL-PANCHIWALA/Shri-Panchiwala/blob/945d64ec1181b166aae00bd99e4265c6425eda94/firestore.rules",
+          "retrievedAt": "2026-12-19T17:44:50.326Z",
+          "isStaticOnly": true
+        }
+      ]
+    },
+    {
+      "controlId": "B06",
+      "domain": "backend",
+      "category": "Reliability & Data",
+      "title": "Inputs",
+      "criterion": "Validate types, allowed fields, lengths and business constraints at trusted boundaries.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [
+        "R04"
+      ],
+      "evidence": []
+    },
+    {
+      "controlId": "B07",
+      "domain": "backend",
+      "category": "Reliability & Data",
+      "title": "Queries",
+      "criterion": "Use parameter binding for values and explicit mappings for dynamic identifiers.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [
+        "R03"
+      ],
+      "evidence": []
+    },
+    {
+      "controlId": "B08",
+      "domain": "backend",
+      "category": "Reliability & Data",
+      "title": "Size limits",
+      "criterion": "Check proxy, parser and upload limits before costly processing.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [],
+      "evidence": []
+    },
+    {
+      "controlId": "B09",
+      "domain": "backend",
+      "category": "Security & Access",
+      "title": "CORS",
+      "criterion": "Permit only required browser origins and credentials. Verify authorization independently.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [
+        "R06"
+      ],
+      "evidence": []
+    },
+    {
+      "controlId": "B10",
+      "domain": "backend",
+      "category": "Security & Access",
+      "title": "Response data",
+      "criterion": "Check explicit response fields for each role and exclude internal data.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [],
+      "evidence": []
+    },
+    {
+      "controlId": "B11",
+      "domain": "backend",
+      "category": "Security & Access",
+      "title": "Database credentials",
+      "criterion": "Use scoped runtime secrets or workload identity, separated by environment.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [],
+      "evidence": []
+    },
+    {
+      "controlId": "B12",
+      "domain": "backend",
+      "category": "Security & Access",
+      "title": "Database privileges",
+      "criterion": "Separate application permissions from schema administration.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [],
+      "evidence": []
+    },
+    {
+      "controlId": "B13",
+      "domain": "backend",
+      "category": "Security & Access",
+      "title": "Sensitive records",
+      "criterion": "Minimize retention and verify transport, storage, backup and key access controls.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [],
+      "evidence": []
+    },
+    {
+      "controlId": "B14",
+      "domain": "backend",
+      "category": "Security & Access",
+      "title": "Sessions",
+      "criterion": "Renew sessions on authentication and privilege changes. Check secure cookie attributes and CSRF protection where applicable.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [],
+      "evidence": []
+    },
+    {
+      "controlId": "B15",
+      "domain": "backend",
+      "category": "Security & Access",
+      "title": "Refresh tokens",
+      "criterion": "Check revocation and rotation or sender binding according to provider design. Verify logout behavior.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [],
+      "evidence": []
+    },
+    {
+      "controlId": "B16",
+      "domain": "backend",
+      "category": "Code & Architecture",
+      "title": "Debug settings",
+      "criterion": "Confirm production configuration disables debug output and developer tools.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [],
+      "evidence": []
+    },
+    {
+      "controlId": "B17",
+      "domain": "backend",
+      "category": "Reliability & Data",
+      "title": "Exceptions",
+      "criterion": "Check generic client errors and redacted diagnostic logs using synthetic failures.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [],
+      "evidence": []
+    },
+    {
+      "controlId": "B18",
+      "domain": "backend",
+      "category": "Security & Access",
+      "title": "Browser headers",
+      "criterion": "Inspect relevant content, framing, transport and MIME policies for the deployed context.",
+      "status": "pending",
+      "stale": false,
+      "note": "Observed helmet middleware dependency. Actual deployed HTTP response headers must be inspected on staging.",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": "GitHub Static Check",
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [],
+      "evidence": [
+        {
+          "id": "ev-gh-b18-1",
+          "source": "github_static",
+          "title": "helmet declared",
+          "detail": "Static discovery only at 945d64e. Cannot confirm live headers without inspecting a deployed origin.",
+          "filePath": "package.json",
+          "url": "https://github.com/SHRIPAL-PANCHIWALA/Shri-Panchiwala/blob/945d64ec1181b166aae00bd99e4265c6425eda94/package.json",
+          "retrievedAt": "2026-12-19T17:44:50.326Z",
+          "isStaticOnly": true
+        }
+      ]
+    },
+    {
+      "controlId": "B19",
+      "domain": "backend",
+      "category": "Code & Architecture",
+      "title": "Dependencies",
+      "criterion": "Confirm ownership of advisory triage and tested updates.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [],
+      "evidence": []
+    },
+    {
+      "controlId": "B20",
+      "domain": "backend",
+      "category": "Operations",
+      "title": "Audit events",
+      "criterion": "Verify actor, tenant, action, outcome, timestamp and correlation ID for sensitive operations. Restrict access and retention.",
+      "status": "pending",
+      "stale": false,
+      "note": "",
+      "naReason": null,
+      "naApprovedByOwner": false,
+      "reviewerName": null,
+      "updatedAt": "2026-12-19T17:44:50.326Z",
+      "linkedPromptIds": [],
+      "evidence": []
+    }
+  ],
+  "guideMapping": [
+    {
+      "promptId": "L01",
+      "group": "launch",
+      "title": "Sign in and sign out",
+      "parentControlId": "P01"
+    },
+    {
+      "promptId": "L02",
+      "group": "launch",
+      "title": "Password recovery",
+      "parentControlId": "P01"
+    },
+    {
+      "promptId": "L03",
+      "group": "launch",
+      "title": "Email verification",
+      "parentControlId": "P01"
+    },
+    {
+      "promptId": "L04",
+      "group": "launch",
+      "title": "Loading feedback",
+      "parentControlId": "P15"
+    },
+    {
+      "promptId": "L05",
+      "group": "launch",
+      "title": "Empty states",
+      "parentControlId": "P15"
+    },
+    {
+      "promptId": "L06",
+      "group": "launch",
+      "title": "Actionable errors",
+      "parentControlId": "P06"
+    },
+    {
+      "promptId": "L07",
+      "group": "launch",
+      "title": "Form validation",
+      "parentControlId": "P03"
+    },
+    {
+      "promptId": "L08",
+      "group": "launch",
+      "title": "Rate limits",
+      "parentControlId": "P05"
+    },
+    {
+      "promptId": "L09",
+      "group": "launch",
+      "title": "Database backups",
+      "parentControlId": "P17"
+    },
+    {
+      "promptId": "L10",
+      "group": "launch",
+      "title": "Row-level access",
+      "parentControlId": "B05"
+    },
+    {
+      "promptId": "L11",
+      "group": "launch",
+      "title": "Private API keys",
+      "parentControlId": "P08"
+    },
+    {
+      "promptId": "L12",
+      "group": "launch",
+      "title": "Mobile layout",
+      "parentControlId": "P16"
+    },
+    {
+      "promptId": "L13",
+      "group": "launch",
+      "title": "Missing pages",
+      "parentControlId": "P06"
+    },
+    {
+      "promptId": "L14",
+      "group": "launch",
+      "title": "Product analytics",
+      "parentControlId": "P12"
+    },
+    {
+      "promptId": "L15",
+      "group": "launch",
+      "title": "Error tracking",
+      "parentControlId": "P12"
+    },
+    {
+      "promptId": "L16",
+      "group": "launch",
+      "title": "Privacy notice",
+      "parentControlId": "P20"
+    },
+    {
+      "promptId": "L17",
+      "group": "launch",
+      "title": "Terms of use",
+      "parentControlId": "P20"
+    },
+    {
+      "promptId": "L18",
+      "group": "launch",
+      "title": "Account deletion",
+      "parentControlId": "P01"
+    },
+    {
+      "promptId": "L19",
+      "group": "launch",
+      "title": "First-run onboarding",
+      "parentControlId": "P15"
+    },
+    {
+      "promptId": "R01",
+      "group": "engineering",
+      "title": "Browser credentials",
+      "parentControlId": "P08"
+    },
+    {
+      "promptId": "R02",
+      "group": "engineering",
+      "title": "Roles and permissions",
+      "parentControlId": "P02"
+    },
+    {
+      "promptId": "R03",
+      "group": "engineering",
+      "title": "Database queries",
+      "parentControlId": "B07"
+    },
+    {
+      "promptId": "R04",
+      "group": "engineering",
+      "title": "Safe rendering",
+      "parentControlId": "B06"
+    },
+    {
+      "promptId": "R05",
+      "group": "engineering",
+      "title": "Password storage",
+      "parentControlId": "B01"
+    },
+    {
+      "promptId": "R06",
+      "group": "engineering",
+      "title": "Cross-origin access",
+      "parentControlId": "B09"
+    },
+    {
+      "promptId": "R07",
+      "group": "engineering",
+      "title": "Environment files",
+      "parentControlId": "P08"
+    },
+    {
+      "promptId": "R08",
+      "group": "engineering",
+      "title": "Resource limits",
+      "parentControlId": "P05"
+    },
+    {
+      "promptId": "R09",
+      "group": "engineering",
+      "title": "Record ownership",
+      "parentControlId": "B05"
+    },
+    {
+      "promptId": "R10",
+      "group": "engineering",
+      "title": "Package maintenance",
+      "parentControlId": "P09"
+    },
+    {
+      "promptId": "R11",
+      "group": "engineering",
+      "title": "Schema planning",
+      "parentControlId": "P10"
+    },
+    {
+      "promptId": "R12",
+      "group": "engineering",
+      "title": "Queries and indexes",
+      "parentControlId": "P14"
+    },
+    {
+      "promptId": "R13",
+      "group": "engineering",
+      "title": "Caching decisions",
+      "parentControlId": "P14"
+    },
+    {
+      "promptId": "R14",
+      "group": "engineering",
+      "title": "Failure handling",
+      "parentControlId": "P06"
+    },
+    {
+      "promptId": "R15",
+      "group": "engineering",
+      "title": "Logs and monitoring",
+      "parentControlId": "P13"
+    },
+    {
+      "promptId": "R16",
+      "group": "engineering",
+      "title": "Recovery and rollback",
+      "parentControlId": "P18"
+    },
+    {
+      "promptId": "R17",
+      "group": "engineering",
+      "title": "Automated coverage",
+      "parentControlId": "P07"
+    },
+    {
+      "promptId": "R18",
+      "group": "engineering",
+      "title": "Code structure",
+      "parentControlId": "P19"
+    },
+    {
+      "promptId": "R19",
+      "group": "engineering",
+      "title": "Regression after AI edits",
+      "parentControlId": "P07"
+    },
+    {
+      "promptId": "R20",
+      "group": "engineering",
+      "title": "Debugging handoff",
+      "parentControlId": "P19"
+    }
+  ]
+}

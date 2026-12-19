@@ -664,6 +664,19 @@ export function createApp() {
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
 
+  // Attach traceable X-Request-Id on every request/response for safe diagnostics
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    const incoming = req.headers['x-request-id'];
+    const validIncoming =
+      typeof incoming === 'string' && /^[A-Za-z0-9._-]{8,64}$/.test(incoming.trim())
+        ? incoming.trim()
+        : '';
+    const requestId = validIncoming || crypto.randomUUID();
+    res.locals.requestId = requestId;
+    res.setHeader('X-Request-Id', requestId);
+    next();
+  });
+
   // Enforce HTTPS in production behind reverse proxies (skipping local dev)
   app.use((req: Request, res: Response, next: NextFunction) => {
     if (!isProduction) return next();
@@ -2460,13 +2473,24 @@ export function createApp() {
   }
 
   app.use('/api', (_req: Request, res: Response) => {
-    res.status(404).json({ error: 'API endpoint not found.' });
+    const requestId = typeof res.locals.requestId === 'string' ? res.locals.requestId : undefined;
+    res.status(404).json({ error: 'API endpoint not found.', requestId });
   });
 
-  // Safe JSON error handler for API routes
-  app.use('/api', (err: Error, _req: Request, res: Response, _next: NextFunction) => {
-    console.error('API Error:', err);
-    res.status(500).json({ error: 'An unexpected server error occurred.' });
+  // Safe JSON error handler for API routes (redacted diagnostic log + traceable requestId)
+  app.use('/api', (err: Error, req: Request, res: Response, _next: NextFunction) => {
+    const requestId = typeof res.locals.requestId === 'string' ? res.locals.requestId : crypto.randomUUID();
+    console.error(
+      JSON.stringify({
+        level: 'error',
+        requestId,
+        method: req.method,
+        path: req.path,
+        errorName: err?.name || 'Error',
+        timestamp: new Date().toISOString(),
+      })
+    );
+    res.status(500).json({ error: 'An unexpected server error occurred.', requestId });
   });
 
   return app;
