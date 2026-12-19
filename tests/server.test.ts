@@ -130,6 +130,28 @@ describe('Shri Design server controls', () => {
     assert.ok(csp.includes("object-src 'none'"), 'CSP should block object embeds');
     assert.ok(csp.includes("base-uri 'self'"), 'CSP should restrict base-uri');
     assert.ok(csp.includes('frame-ancestors'), 'CSP should declare frame-ancestors');
+    assert.equal(res.headers.get('access-control-allow-origin'), null);
+
+    const vercelConfig = JSON.parse(
+      fs.readFileSync(path.resolve(process.cwd(), 'vercel.json'), 'utf-8')
+    ) as {
+      headers?: Array<{ headers?: Array<{ key: string; value: string }> }>;
+      rewrites?: Array<{ source: string; destination: string }>;
+    };
+    const headerKeys = new Set(
+      (vercelConfig.headers?.[0]?.headers || []).map((h) => h.key.toLowerCase())
+    );
+    assert.ok(headerKeys.has('content-security-policy'), 'vercel.json must set CSP');
+    assert.ok(headerKeys.has('x-frame-options'), 'vercel.json must set X-Frame-Options');
+    assert.ok(headerKeys.has('strict-transport-security'), 'vercel.json must set HSTS');
+    assert.ok(
+      !(vercelConfig.rewrites || []).some((r) => r.source === '/robots.txt'),
+      'robots.txt should be served statically rather than rewritten to /api/index'
+    );
+
+    const robots = fs.readFileSync(path.resolve(process.cwd(), 'public/robots.txt'), 'utf-8');
+    assert.match(robots, /User-agent:\s*\*/i);
+    assert.match(robots, /Sitemap:\s*https:\/\/shri-panchiwala\.vercel\.app\/sitemap\.xml/i);
   });
 
   it('enforces secret hygiene and Firestore policy guardrails (P08, B05)', () => {
