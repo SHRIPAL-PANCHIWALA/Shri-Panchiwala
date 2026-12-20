@@ -1,6 +1,5 @@
 import crypto from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
-import type { DecodedIdToken } from 'firebase-admin/auth';
 import firebaseConfig from '../../firebase-applet-config.json' with { type: 'json' };
 import { hashClientIp } from '../db/repository.ts';
 import {
@@ -8,14 +7,19 @@ import {
   isConfiguredAdminEmail,
   writeAuditLog,
 } from '../db/users.ts';
-import { adminAuth } from '../lib/firebase-admin.ts';
 import {
   isOwnerSessionToken,
   verifyOwnerSessionToken,
 } from '../lib/ownerAuth.ts';
 
+export interface VerifiedAuthUser {
+  uid: string;
+  email: string;
+  email_verified: boolean;
+}
+
 export interface AuthRequest extends Request {
-  user?: DecodedIdToken;
+  user?: VerifiedAuthUser;
   dbUser?: {
     id: number;
     uid: string;
@@ -34,7 +38,9 @@ async function fetchGooglePublicCerts(): Promise<Record<string, string>> {
   if (Date.now() < certsExpiresAt && Object.keys(cachedCerts).length > 0) {
     return cachedCerts;
   }
-  const res = await fetch(GOOGLE_CERTS_URL);
+  const res = await fetch(GOOGLE_CERTS_URL, {
+    signal: AbortSignal.timeout(8000),
+  });
   if (!res.ok) {
     throw new Error(`Failed to fetch Firebase public keys: ${res.status}`);
   }
@@ -113,6 +119,9 @@ async function verifyFirebaseJwtWithPublicCerts(token: string): Promise<{
   if (!payload.exp || payload.exp + 30 <= nowSec) {
     throw new Error('JWT token expired');
   }
+  if (typeof payload.iat === 'number' && payload.iat - 300 > nowSec) {
+    throw new Error('JWT issued-at time is invalid');
+  }
   if (!payload.sub || typeof payload.sub !== 'string') {
     throw new Error('JWT missing subject');
   }
@@ -133,25 +142,12 @@ async function verifyIdTokenMultiStrategy(token: string): Promise<{
     return verifyOwnerSessionToken(token);
   }
 
-  try {
-    const decodedToken = await adminAuth.verifyIdToken(token, false);
-    return {
-      email: decodedToken.email || '',
-      uid: decodedToken.uid || '',
-      emailVerified: decodedToken.email_verified === true,
-    };
-  } catch (adminErr) {
-    console.warn(
-      'Falling back to direct X.509 Firebase JWT check:',
-      adminErr instanceof Error ? adminErr.message : adminErr
-    );
-    const verified = await verifyFirebaseJwtWithPublicCerts(token);
-    return {
-      email: verified.email,
-      uid: verified.uid,
-      emailVerified: verified.email_verified,
-    };
-  }
+  const verified = await verifyFirebaseJwtWithPublicCerts(token);
+  return {
+    email: verified.email,
+    uid: verified.uid,
+    emailVerified: verified.email_verified,
+  };
 }
 
 export async function verifyAdminFromAuthHeader(authHeader?: string): Promise<{
@@ -220,7 +216,7 @@ export const requireAuth = async (
       return;
     }
 
-    req.user = { email, uid, email_verified: emailVerified } as unknown as DecodedIdToken;
+    req.user = { email, uid, email_verified: emailVerified };
 
     const dbUser = await getOrCreateUser(uid, email);
     req.dbUser = {
@@ -265,7 +261,7 @@ export const requireAdmin = async (
       return;
     }
 
-    req.user = { email, uid, email_verified: emailVerified } as unknown as DecodedIdToken;
+    req.user = { email, uid, email_verified: emailVerified };
     const dbUser = await getOrCreateUser(uid, email);
     req.dbUser = {
       id: dbUser.id,

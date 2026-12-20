@@ -66,6 +66,16 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://ais-dev-2vcnagl7vuvf663nfu5xqe-438396294934.asia-east1.run.app/work/vizman-7vih</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://ais-dev-2vcnagl7vuvf663nfu5xqe-438396294934.asia-east1.run.app/uploads/e563d98f-d325-4857-97ea-e5c0549dbb05.webp</image:loc>
+      <image:title>Vizman</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://ais-dev-2vcnagl7vuvf663nfu5xqe-438396294934.asia-east1.run.app/work/creativflow-x</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>

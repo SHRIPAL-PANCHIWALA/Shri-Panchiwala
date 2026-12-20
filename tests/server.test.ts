@@ -195,4 +195,14 @@ describe('Shri Design server controls', () => {
     assert.match(html, /<img\b[^>]*alt="[^"]{5,}"/i);
     assert.match(html, /name="keywords"[^>]*Naapbooks/i);
   });
+
+  it('keeps serverless auth middleware free of firebase-admin/jwks-rsa ESM crashes', () => {
+    const authSource = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/middleware/auth.ts'),
+      'utf-8'
+    );
+    assert.doesNotMatch(authSource, /from\s+['"]firebase-admin/);
+    assert.doesNotMatch(authSource, /firebase-admin\.ts/);
+    assert.match(authSource, /verifyFirebaseJwtWithPublicCerts/);
+  });
 });
