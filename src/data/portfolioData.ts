@@ -1509,6 +1509,45 @@ export interface SectionVisibilityConfig {
   ctaBanner: boolean;
 }
 
+export interface FigmaCommunityResource {
+  id: string;
+  title: string;
+  views: number;
+  viewsDelta?: number;
+  usages: number;
+  usagesDelta?: number;
+  saves: number;
+  comments: number;
+  url?: string;
+  imageUrl?: string;
+  profileHandle?: string;
+}
+
+export interface CommunityPlatformItem {
+  id: string;
+  title: string;
+  category?: string;
+  url?: string;
+  imageUrl?: string;
+  views?: number;
+  likes?: number;
+}
+
+export interface FigmaCommunityConfig {
+  profileUrl: string;
+  profileHandle: string;
+  secondaryProfileUrl?: string;
+  secondaryProfileHandle?: string;
+  lastUpdated: string;
+  weeklyViews: number;
+  weeklyUsages: number;
+  resources: FigmaCommunityResource[];
+  behanceHandle?: string;
+  behanceItems?: CommunityPlatformItem[];
+  dribbbleHandle?: string;
+  dribbbleItems?: CommunityPlatformItem[];
+}
+
 export interface ExtendedSiteContent {
   logoUrl: string;
   availabilityText: string;
@@ -1538,7 +1577,302 @@ export interface ExtendedSiteContent {
   footerBio: string;
   faqs: FaqItem[];
   sectionVisibility: SectionVisibilityConfig;
+  figmaCommunity?: FigmaCommunityConfig;
 }
+
+export const DEFAULT_BEHANCE_ITEMS: CommunityPlatformItem[] = [
+  {
+    id: 'behance-259728763',
+    title: 'SALON APP DESIGN',
+    category: 'Behance Case Study',
+    url: 'https://www.behance.net/gallery/259728763/SALON-APP-DESIGN',
+    imageUrl: 'https://mir-s3-cdn-cf.behance.net/projects/808/add087259728763.Y3JvcCwyMDkxLDE2MzYsNjIsMjA.jpg',
+  },
+  {
+    id: 'behance-259052107',
+    title: 'Going Solo Travel App',
+    category: 'Behance Case Study',
+    url: 'https://www.behance.net/gallery/259052107/Going-Solo-Travel-App',
+    imageUrl: 'https://mir-s3-cdn-cf.behance.net/projects/808/601974259052107.Y3JvcCwzMjAwLDI1MDIsMCww.jpg',
+  },
+  {
+    id: 'behance-253105469',
+    title: 'SHYN (Salon Booking App)',
+    category: 'Behance Case Study',
+    url: 'https://www.behance.net/gallery/253105469/SHYN-%28Salon-Booking-App%29',
+    imageUrl: 'https://mir-s3-cdn-cf.behance.net/projects/808/33b3f7253105469.Y3JvcCwxMjAzLDk0MSw2OCww.png',
+  },
+  {
+    id: 'behance-201437759',
+    title: 'Meal Subscription App',
+    category: 'Behance Case Study',
+    url: 'https://www.behance.net/gallery/201437759/Meal-Subscription-App',
+    imageUrl: 'https://mir-s3-cdn-cf.behance.net/projects/808/94342f201437759.Y3JvcCw1NjA0LDQzODQsMzAzOCww.png',
+  },
+  {
+    id: 'behance-181984391',
+    title: 'HomeStyle Hub App',
+    category: 'Behance Case Study',
+    url: 'https://www.behance.net/gallery/181984391/HomeStyle-Hub-App',
+    imageUrl: 'https://mir-s3-cdn-cf.behance.net/projects/808/62d396181984391.Y3JvcCwxNDcyLDExNTIsMzIsMA.png',
+  },
+  {
+    id: 'behance-172667689',
+    title: 'SMS Marketing Software',
+    category: 'Behance Case Study',
+    url: 'https://www.behance.net/gallery/172667689/SMS-Marketing-Software',
+    imageUrl: 'https://mir-s3-cdn-cf.behance.net/projects/808/491d6a172667689.Y3JvcCwzODA5LDI5ODAsMTgsMA.png',
+  },
+  {
+    id: 'behance-171640277',
+    title: 'Solo Travel Mobile App',
+    category: 'Behance Case Study',
+    url: 'https://www.behance.net/gallery/171640277/Solo-Travel-Mobile-App',
+    imageUrl: 'https://mir-s3-cdn-cf.behance.net/projects/808/c60561171640277.Y3JvcCwzMDY4LDI0MDAsNjgsMA.png',
+  },
+  {
+    id: 'behance-164381425',
+    title: 'Food App',
+    category: 'Behance Case Study',
+    url: 'https://www.behance.net/gallery/164381425/Food-App',
+    imageUrl: 'https://mir-s3-cdn-cf.behance.net/projects/808/a4a247164381425.Y3JvcCw0MjIwLDMzMDAsMCwxOTUwMQ.png',
+  },
+  {
+    id: 'behance-164380931',
+    title: 'Trave App Case Study',
+    category: 'Behance Case Study',
+    url: 'https://www.behance.net/gallery/164380931/Trave-App-Case-Study',
+    imageUrl: 'https://mir-s3-cdn-cf.behance.net/projects/808/3de818164380931.Y3JvcCwxODQ5LDE0NDYsMCww.jpg',
+  },
+  {
+    id: 'behance-164379527',
+    title: 'Business Website',
+    category: 'Behance Case Study',
+    url: 'https://www.behance.net/gallery/164379527/Business-Website',
+    imageUrl: 'https://mir-s3-cdn-cf.behance.net/projects/808/7cf609164379527.Y3JvcCwyODAyLDIxOTEsMCwzOTQ2.jpg',
+  },
+  {
+    id: 'behance-146064239',
+    title: 'Doctor App',
+    category: 'Behance Case Study',
+    url: 'https://www.behance.net/gallery/146064239/Doctor-App',
+    imageUrl: 'https://mir-s3-cdn-cf.behance.net/projects/808/7b3952146064239.Y3JvcCw1ODExLDQ1NDUsMCw3ODk2.png',
+  },
+  {
+    id: 'behance-146063331',
+    title: 'Genious - e-learning Web App',
+    category: 'Behance Case Study',
+    url: 'https://www.behance.net/gallery/146063331/Genious-e-learning-Web-App',
+    imageUrl: 'https://mir-s3-cdn-cf.behance.net/projects/808/1c51c5146063331.Y3JvcCwyNjE4LDIwNDgsMTI5LDA.png',
+  },
+];
+
+export const DEFAULT_DRIBBBLE_ITEMS: CommunityPlatformItem[] = [
+  {
+    id: 'dribbble-27963644',
+    title: 'SALON APP DESIGN',
+    category: 'Dribbble Shot',
+    url: 'https://dribbble.com/shots/27963644-SALON-APP-DESIGN',
+    imageUrl: 'https://cdn.dribbble.com/userupload/49892118/file/18731d0610000614da142818074333d2.png?format=webp&resize=800x600&vertical=center',
+  },
+  {
+    id: 'dribbble-24386201',
+    title: 'Meal Subscription App',
+    category: 'Dribbble Shot',
+    url: 'https://dribbble.com/shots/24386201-Meal-Subscription-App',
+    imageUrl: 'https://cdn.dribbble.com/userupload/15198451/file/original-f7f4dfa31bae82f0507ad749181446c1.png?format=webp&resize=800x600&vertical=center',
+  },
+  {
+    id: 'dribbble-23144126',
+    title: 'Car Rental Web',
+    category: 'Dribbble Shot',
+    url: 'https://dribbble.com/shots/23144126-Car-Rental-Web',
+    imageUrl: 'https://cdn.dribbble.com/userupload/11649380/file/original-aa0edba7f51136d5826685bdc387b97c.png?format=webp&resize=800x600&vertical=center',
+  },
+  {
+    id: 'dribbble-23057256',
+    title: 'Food App',
+    category: 'Dribbble Shot',
+    url: 'https://dribbble.com/shots/23057256-Food-App',
+    imageUrl: 'https://cdn.dribbble.com/userupload/11409957/file/original-90116f4ab145505ac315f5e0c09c41bd.png?format=webp&resize=800x600&vertical=center',
+  },
+  {
+    id: 'dribbble-22790567',
+    title: 'HomeStyle Hub App',
+    category: 'Dribbble Shot',
+    url: 'https://dribbble.com/shots/22790567-HomeStyle-Hub-App',
+    imageUrl: 'https://cdn.dribbble.com/userupload/10682435/file/original-4c70449529de10c00dbc8a2fdb324902.png?format=webp&resize=800x600&vertical=center',
+  },
+  {
+    id: 'dribbble-17959875',
+    title: 'Real estate Web design',
+    category: 'Dribbble Shot',
+    url: 'https://dribbble.com/shots/17959875-Real-estate-Web-design',
+    imageUrl: 'https://cdn.dribbble.com/userupload/36456196/file/original-81c4085e59520c7c05af1ee375748631.jpg?format=webp&resize=800x600&vertical=center',
+  },
+  {
+    id: 'dribbble-17959678',
+    title: 'Full ui ux kit',
+    category: 'Dribbble Shot',
+    url: 'https://dribbble.com/shots/17959678-Full-ui-ux-kit',
+    imageUrl: 'https://cdn.dribbble.com/userupload/36455784/file/original-7a10119cdde9bafb98e9c5f95e4b15c7.png?format=webp&resize=800x600&vertical=center',
+  },
+  {
+    id: 'dribbble-17959667',
+    title: 'Web Design Homepage',
+    category: 'Dribbble Shot',
+    url: 'https://dribbble.com/shots/17959667-Web-Design-Homepage',
+    imageUrl: 'https://cdn.dribbble.com/userupload/36455673/file/original-e1cb2f09e0c44d2e96349d4320c3075b.jpg?format=webp&resize=800x600&vertical=center',
+  },
+  {
+    id: 'dribbble-17959210',
+    title: 'Financial Management Web App Design',
+    category: 'Dribbble Shot',
+    url: 'https://dribbble.com/shots/17959210-Financial-Management-Web-App-Design',
+    imageUrl: 'https://cdn.dribbble.com/userupload/36454475/file/original-41abc0effad5512891a3a8bfcff4941b.png?format=webp&resize=800x600&vertical=center',
+  },
+  {
+    id: 'dribbble-17959145',
+    title: 'Saas Dashboard',
+    category: 'Dribbble Shot',
+    url: 'https://dribbble.com/shots/17959145-Saas-Dashboard',
+    imageUrl: 'https://cdn.dribbble.com/userupload/36454281/file/original-aeefe77c8b4ce4c1c9c171c665621cb5.png?format=webp&resize=800x600&vertical=center',
+  },
+  {
+    id: 'dribbble-17959072',
+    title: 'Dashboard',
+    category: 'Dribbble Shot',
+    url: 'https://dribbble.com/shots/17959072-Dashboard',
+    imageUrl: 'https://cdn.dribbble.com/userupload/36454187/file/original-2c3d568de70ec1299df2ca9181c520e2.png?format=webp&resize=800x600&vertical=center',
+  },
+  {
+    id: 'dribbble-17959004',
+    title: 'Saas Dashboard',
+    category: 'Dribbble Shot',
+    url: 'https://dribbble.com/shots/17959004-Saas-Dashboard',
+    imageUrl: 'https://cdn.dribbble.com/userupload/36454046/file/original-08d45666807db71a57c9bba797b4748d.png?format=webp&resize=800x600&vertical=center',
+  },
+  {
+    id: 'dribbble-17958904',
+    title: 'Figma SaaS Dashboard',
+    category: 'Dribbble Shot',
+    url: 'https://dribbble.com/shots/17958904-Figma-SaaS-Dashboard',
+    imageUrl: 'https://cdn.dribbble.com/userupload/36453627/file/original-51206cd917dff9b025965a0a064dace4.png?format=webp&resize=800x600&vertical=center',
+  },
+  {
+    id: 'dribbble-17904487',
+    title: 'Web Design',
+    category: 'Dribbble Shot',
+    url: 'https://dribbble.com/shots/17904487-Web-Design',
+    imageUrl: 'https://cdn.dribbble.com/userupload/36343965/file/original-d3873ec1f45f1d322b0c46d1491b6ec2.png?format=webp&resize=800x600&vertical=center',
+  },
+  {
+    id: 'dribbble-17173056',
+    title: 'E-gift shop',
+    category: 'Dribbble Shot',
+    url: 'https://dribbble.com/shots/17173056-E-gift-shop',
+    imageUrl: 'https://cdn.dribbble.com/userupload/34808792/file/original-0277dd6eb3cd778d6447ec361dacbf3e.png?format=webp&resize=800x600&vertical=center',
+  },
+  {
+    id: 'dribbble-17172613',
+    title: 'Crypto-Wallet',
+    category: 'Dribbble Shot',
+    url: 'https://dribbble.com/shots/17172613-Crypto-Wallet',
+    imageUrl: 'https://cdn.dribbble.com/userupload/34807387/file/original-7de4c895f90ce3a74dc8ea6747ac62c5.png?format=webp&resize=800x600&vertical=center',
+  },
+  {
+    id: 'dribbble-17172603',
+    title: 'Food Delivery App',
+    category: 'Dribbble Shot',
+    url: 'https://dribbble.com/shots/17172603-Food-Delivery-App',
+    imageUrl: 'https://cdn.dribbble.com/userupload/34807380/file/original-96b892dc6795126a698e7bbd5a2a9c66.png?format=webp&resize=800x600&vertical=center',
+  },
+  {
+    id: 'dribbble-17133704',
+    title: 'Sleep Analysis App',
+    category: 'Dribbble Shot',
+    url: 'https://dribbble.com/shots/17133704-Sleep-Analysis-App',
+    imageUrl: 'https://cdn.dribbble.com/userupload/34733948/file/original-03f4726d5c5558e1e57ee52fe3e5bdd9.png?format=webp&resize=800x600&vertical=center',
+  },
+];
+
+export const DEFAULT_FIGMA_COMMUNITY: FigmaCommunityConfig = {
+  profileUrl: 'https://www.figma.com/@shri3354',
+  profileHandle: '@shri3354',
+  secondaryProfileUrl: 'https://www.figma.com/@shri29',
+  secondaryProfileHandle: '@shri29',
+  lastUpdated: 'Dec 11 – Dec 17, 2026',
+  weeklyViews: 12,
+  weeklyUsages: 3,
+  resources: [
+    {
+      id: 'hotel-booking-app',
+      title: 'Hotel Booking App',
+      views: 19138,
+      viewsDelta: 3,
+      usages: 9316,
+      saves: 65,
+      comments: 3,
+      url: 'https://www.figma.com/@shri3354',
+      imageUrl: '/assets/community/hotel-booking-app.jpg',
+      profileHandle: '@shri3354',
+    },
+    {
+      id: 'genious-e-learning-web-app',
+      title: 'Genious - e-learning Web App',
+      views: 2571,
+      viewsDelta: 1,
+      usages: 1239,
+      usagesDelta: 1,
+      saves: 24,
+      comments: 0,
+      url: 'https://www.figma.com/@shri3354',
+      imageUrl: '/assets/community/genious-elearning.jpg',
+      profileHandle: '@shri3354',
+    },
+    {
+      id: 'sms-marketing-dashboard',
+      title: 'SMS Marketing Dashboard',
+      views: 1069,
+      viewsDelta: 2,
+      usages: 393,
+      saves: 1,
+      comments: 1,
+      url: 'https://www.figma.com/@shri3354',
+      imageUrl: '/assets/community/sms-marketing-dashboard.jpg',
+      profileHandle: '@shri3354',
+    },
+    {
+      id: 'money-laundering-website',
+      title: 'Money Laundering Website',
+      views: 589,
+      viewsDelta: 1,
+      usages: 217,
+      saves: 2,
+      comments: 0,
+      url: 'https://www.figma.com/@shri3354',
+      imageUrl: '/assets/community/aml-monitoring-website.jpg',
+      profileHandle: '@shri3354',
+    },
+    {
+      id: 'courier-delivery-app',
+      title: 'Courier Delivery App',
+      views: 9,
+      viewsDelta: 5,
+      usages: 4,
+      usagesDelta: 2,
+      saves: 0,
+      comments: 0,
+      url: 'https://www.figma.com/@shri3354',
+      imageUrl: '/assets/community/courier-delivery-app.jpg',
+      profileHandle: '@shri3354',
+    },
+  ],
+  behanceHandle: '@shrimanojpanchiwala',
+  behanceItems: DEFAULT_BEHANCE_ITEMS,
+  dribbbleHandle: '@shri2',
+  dribbbleItems: DEFAULT_DRIBBBLE_ITEMS,
+};
 
 export const DEFAULT_CAREER_TRACKS: CareerTrackItem[] = [
   {
@@ -1660,6 +1994,7 @@ export const DEFAULT_EXTENDED_SITE_CONTENT: ExtendedSiteContent = {
     testimonials: true,
     ctaBanner: true,
   },
+  figmaCommunity: DEFAULT_FIGMA_COMMUNITY,
 };
 
 

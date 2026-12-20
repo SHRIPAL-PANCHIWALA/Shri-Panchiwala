@@ -58,6 +58,7 @@ import {
 import { registerGeoRoutes } from './geoRoutes.ts';
 import { registerUpworkRoutes } from './upworkRoutes.ts';
 import { registerAnalyticsRoutes } from './analyticsRoutes.ts';
+import { registerCommunityFeedRoutes } from './communityFeedRoutes.ts';
 
 export const UPLOAD_DIR = path.resolve(process.cwd(), 'public/uploads');
 const UPLOAD_TMP_DIR = path.resolve(process.cwd(), '.upload-tmp');
@@ -594,6 +595,103 @@ const extendedSiteContentSchema = z.object({
       services: z.boolean(),
       testimonials: z.boolean(),
       ctaBanner: z.boolean(),
+    })
+    .optional(),
+  figmaCommunity: z
+    .object({
+      profileUrl: z
+        .string()
+        .trim()
+        .max(300)
+        .refine(
+          (v) => v === '' || /^https?:\/\//i.test(v),
+          'Profile URL must start with https:// or http://'
+        ),
+      profileHandle: z.string().trim().max(80),
+      secondaryProfileUrl: z
+        .string()
+        .trim()
+        .max(300)
+        .refine(
+          (v) => v === '' || /^https?:\/\//i.test(v),
+          'Secondary profile URL must start with https:// or http://'
+        )
+        .optional(),
+      secondaryProfileHandle: z.string().trim().max(80).optional(),
+      lastUpdated: z.string().trim().max(120),
+      weeklyViews: z.number().int().min(0).max(10_000_000),
+      weeklyUsages: z.number().int().min(0).max(10_000_000),
+      resources: z
+        .array(
+          z.object({
+            id: z.string().trim().min(1).max(80),
+            title: z.string().trim().min(1).max(140),
+            views: z.number().int().min(0).max(100_000_000),
+            viewsDelta: z.number().int().min(0).max(10_000_000).optional(),
+            usages: z.number().int().min(0).max(100_000_000),
+            usagesDelta: z.number().int().min(0).max(10_000_000).optional(),
+            saves: z.number().int().min(0).max(10_000_000),
+            comments: z.number().int().min(0).max(10_000_000),
+            url: z
+              .string()
+              .trim()
+              .max(400)
+              .refine(
+                (v) => v === '' || /^https?:\/\//i.test(v),
+                'Resource URL must start with https:// or http://'
+              )
+              .optional(),
+            imageUrl: safeImagePathSchema.optional(),
+            profileHandle: z.string().trim().max(80).optional(),
+          })
+        )
+        .max(24),
+      behanceHandle: z.string().trim().max(80).optional(),
+      behanceItems: z
+        .array(
+          z.object({
+            id: z.string().trim().min(1).max(80),
+            title: z.string().trim().min(1).max(140),
+            category: z.string().trim().max(80).optional(),
+            url: z
+              .string()
+              .trim()
+              .max(400)
+              .refine(
+                (v) => v === '' || /^https?:\/\//i.test(v),
+                'Item URL must start with https:// or http://'
+              )
+              .optional(),
+            imageUrl: safeImagePathSchema.optional(),
+            views: z.number().int().min(0).max(100_000_000).optional(),
+            likes: z.number().int().min(0).max(10_000_000).optional(),
+          })
+        )
+        .max(24)
+        .optional(),
+      dribbbleHandle: z.string().trim().max(80).optional(),
+      dribbbleItems: z
+        .array(
+          z.object({
+            id: z.string().trim().min(1).max(80),
+            title: z.string().trim().min(1).max(140),
+            category: z.string().trim().max(80).optional(),
+            url: z
+              .string()
+              .trim()
+              .max(400)
+              .refine(
+                (v) => v === '' || /^https?:\/\//i.test(v),
+                'Item URL must start with https:// or http://'
+              )
+              .optional(),
+            imageUrl: safeImagePathSchema.optional(),
+            views: z.number().int().min(0).max(100_000_000).optional(),
+            likes: z.number().int().min(0).max(10_000_000).optional(),
+          })
+        )
+        .max(24)
+        .optional(),
     })
     .optional(),
 });
@@ -2440,6 +2538,7 @@ export function createApp() {
   registerGeoRoutes(app);
   registerUpworkRoutes(app);
   registerAnalyticsRoutes(app);
+  registerCommunityFeedRoutes(app);
 
   // On Vercel serverless runtime, serve SPA HTML with authentic 200 vs 404 status codes
   if (isVercelRuntime()) {

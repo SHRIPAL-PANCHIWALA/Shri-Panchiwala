@@ -39,6 +39,7 @@ import {
 } from './MotionWrappers';
 import { ResponsiveImage } from './ResponsiveImage';
 import { MOBILE_SAFE_VIEWPORT, useIsDesktopMotion } from '../lib/useMotionTier';
+import { FigmaCommunitySection } from './FigmaCommunitySection';
 
 interface AboutPageProps {
   settings?: SiteSettingsRecord;
@@ -851,6 +852,13 @@ export function AboutPage({
           </div>
         </section>
 
+        {/* 4.5 Tabbed Community Showcase: Figma (@shri3354 & @shri29) -> Behance -> Dribbble */}
+        <FigmaCommunitySection
+          figmaCommunity={siteContent.figmaCommunity}
+          settings={settings}
+          projects={activeProjects}
+        />
+
         {/* 5. Follow my work Bento Collage */}
         <section ref={bentoRef} className="pt-12 sm:pt-16">
           <motion.h2
@@ -1030,8 +1038,20 @@ export function AboutPage({
             <span className="text-xs font-medium text-white/50">Follow my work on:</span>
             <div className="flex flex-wrap items-center gap-6">
               {[
-                { name: 'Dribbble', url: settings.dribbbleUrl },
+                {
+                  name: 'Figma (@shri3354)',
+                  url:
+                    siteContent.figmaCommunity?.profileUrl ||
+                    'https://www.figma.com/@shri3354',
+                },
+                {
+                  name: 'Figma (@shri29)',
+                  url:
+                    siteContent.figmaCommunity?.secondaryProfileUrl ||
+                    'https://www.figma.com/@shri29',
+                },
                 { name: 'Behance', url: settings.behanceUrl },
+                { name: 'Dribbble', url: settings.dribbbleUrl },
                 { name: 'LinkedIn', url: settings.linkedinUrl },
               ].map((social) => (
                 <a

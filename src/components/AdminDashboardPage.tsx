@@ -34,8 +34,12 @@ import {
 import {
   BlogPost,
   CaseStudyMediaItem,
+  CommunityPlatformItem,
   DEFAULT_EXTENDED_SITE_CONTENT,
+  DEFAULT_FIGMA_COMMUNITY,
   ExtendedSiteContent,
+  FigmaCommunityConfig,
+  FigmaCommunityResource,
   ProjectItem,
 } from '../data/portfolioData';
 import type { SiteSettingsRecord, TrustedCompanyRecord } from '../db/repository';
@@ -225,6 +229,7 @@ export function AdminDashboardPage({
     DEFAULT_EXTENDED_SITE_CONTENT
   );
   const [savingSiteContent, setSavingSiteContent] = useState(false);
+  const [syncingCommunity, setSyncingCommunity] = useState(false);
   const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([]);
   const [subscribers, setSubscribers] = useState<SubscriberRecord[]>([]);
   const [projects, setProjects] = useState<(ProjectItem & { dbId?: number })[]>([]);
@@ -368,7 +373,33 @@ export function AdminDashboardPage({
       };
       setSettingsForm(data.settings);
       if (data.extendedContent) {
-        setSiteContentForm(data.extendedContent);
+        const fc = data.extendedContent.figmaCommunity;
+        setSiteContentForm({
+          ...data.extendedContent,
+          figmaCommunity: fc
+            ? {
+                ...DEFAULT_FIGMA_COMMUNITY,
+                ...fc,
+                secondaryProfileUrl:
+                  fc.secondaryProfileUrl ||
+                  DEFAULT_FIGMA_COMMUNITY.secondaryProfileUrl,
+                secondaryProfileHandle:
+                  fc.secondaryProfileHandle ||
+                  DEFAULT_FIGMA_COMMUNITY.secondaryProfileHandle,
+                resources: Array.isArray(fc.resources)
+                  ? fc.resources
+                  : DEFAULT_FIGMA_COMMUNITY.resources,
+                behanceHandle:
+                  fc.behanceHandle || DEFAULT_FIGMA_COMMUNITY.behanceHandle,
+                behanceItems: Array.isArray(fc.behanceItems) ? fc.behanceItems : [],
+                dribbbleHandle:
+                  fc.dribbbleHandle || DEFAULT_FIGMA_COMMUNITY.dribbbleHandle,
+                dribbbleItems: Array.isArray(fc.dribbbleItems)
+                  ? fc.dribbbleItems
+                  : [],
+              }
+            : DEFAULT_FIGMA_COMMUNITY,
+        });
       }
       setEnquiries(data.enquiries || []);
       setSubscribers(data.subscribers || []);
@@ -2404,6 +2435,624 @@ export function AdminDashboardPage({
               />
             </div>
           </div>
+
+          {/* Design Communities: Figma (@shri3354 + @shri29), Behance & Dribbble */}
+          {(() => {
+            const figma: FigmaCommunityConfig = {
+              ...DEFAULT_FIGMA_COMMUNITY,
+              ...(siteContentForm.figmaCommunity ?? {}),
+              resources: Array.isArray(siteContentForm.figmaCommunity?.resources)
+                ? siteContentForm.figmaCommunity!.resources
+                : DEFAULT_FIGMA_COMMUNITY.resources,
+              behanceItems: Array.isArray(siteContentForm.figmaCommunity?.behanceItems)
+                ? siteContentForm.figmaCommunity!.behanceItems
+                : [],
+              dribbbleItems: Array.isArray(siteContentForm.figmaCommunity?.dribbbleItems)
+                ? siteContentForm.figmaCommunity!.dribbbleItems
+                : [],
+            };
+            const updateFigma = (patch: Partial<FigmaCommunityConfig>) => {
+              setSiteContentForm({
+                ...siteContentForm,
+                figmaCommunity: { ...figma, ...patch },
+              });
+            };
+            const updateResource = (
+              idx: number,
+              patch: Partial<FigmaCommunityResource>
+            ) => {
+              const next = figma.resources.map((item, i) =>
+                i === idx ? { ...item, ...patch } : item
+              );
+              updateFigma({ resources: next });
+            };
+            const removeResource = (idx: number) => {
+              updateFigma({
+                resources: figma.resources.filter((_, i) => i !== idx),
+              });
+            };
+            const addResource = (handle?: string) => {
+              const slug = `resource-${Date.now()}`;
+              const useHandle = handle || figma.profileHandle || '@shri3354';
+              const targetUrl =
+                useHandle === (figma.secondaryProfileHandle || '@shri29')
+                  ? figma.secondaryProfileUrl || DEFAULT_FIGMA_COMMUNITY.secondaryProfileUrl
+                  : figma.profileUrl || DEFAULT_FIGMA_COMMUNITY.profileUrl;
+              updateFigma({
+                resources: [
+                  ...figma.resources,
+                  {
+                    id: slug,
+                    title: 'New Community Resource',
+                    views: 0,
+                    viewsDelta: 0,
+                    usages: 0,
+                    usagesDelta: 0,
+                    saves: 0,
+                    comments: 0,
+                    url: targetUrl,
+                    imageUrl: '',
+                    profileHandle: useHandle,
+                  },
+                ],
+              });
+            };
+
+            const updatePlatformItem = (
+              platform: 'behanceItems' | 'dribbbleItems',
+              idx: number,
+              patch: Partial<CommunityPlatformItem>
+            ) => {
+              const list = figma[platform] || [];
+              updateFigma({
+                [platform]: list.map((item, i) =>
+                  i === idx ? { ...item, ...patch } : item
+                ),
+              });
+            };
+            const addPlatformItem = (platform: 'behanceItems' | 'dribbbleItems') => {
+              const list = figma[platform] || [];
+              const defaultUrl =
+                platform === 'behanceItems'
+                  ? settingsForm.behanceUrl || 'https://www.behance.net/shrimanojpanchiwala'
+                  : settingsForm.dribbbleUrl || 'https://dribbble.com/shri2';
+              updateFigma({
+                [platform]: [
+                  ...list,
+                  {
+                    id: `${platform}-${Date.now()}`,
+                    title:
+                      platform === 'behanceItems'
+                        ? 'New Behance Case Study'
+                        : 'New Dribbble Shot',
+                    category: platform === 'behanceItems' ? 'Case Study' : 'UI Shot',
+                    url: defaultUrl,
+                    imageUrl: '',
+                    views: 0,
+                    likes: 0,
+                  },
+                ],
+              });
+            };
+            const removePlatformItem = (
+              platform: 'behanceItems' | 'dribbbleItems',
+              idx: number
+            ) => {
+              const list = figma[platform] || [];
+              updateFigma({
+                [platform]: list.filter((_, i) => i !== idx),
+              });
+            };
+
+            return (
+              <div className="rounded-[24px] border border-white/[0.08] bg-[#14161B] p-6 sm:p-7 space-y-6">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.08] pb-4">
+                  <div>
+                    <h2 className="font-display text-xl font-medium text-white">
+                      Community Showcase (Figma · Behance · Dribbble)
+                    </h2>
+                    <p className="mt-1 text-xs text-[#9CA2AF]">
+                      Controls the tabbed 4-column visual grid on your About page. Includes
+                      both Figma Community profiles ({figma.profileHandle || '@shri3354'} and{' '}
+                      {figma.secondaryProfileHandle || '@shri29'}), plus Behance and Dribbble.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={syncingCommunity}
+                      onClick={async () => {
+                        setSyncingCommunity(true);
+                        try {
+                          const synced = (await authorizedFetch(
+                            '/api/admin/community/sync',
+                            { method: 'POST' }
+                          )) as {
+                            behanceItems?: CommunityPlatformItem[];
+                            dribbbleItems?: CommunityPlatformItem[];
+                          };
+                          updateFigma({
+                            behanceItems: Array.isArray(synced.behanceItems)
+                              ? synced.behanceItems
+                              : figma.behanceItems,
+                            dribbbleItems: Array.isArray(synced.dribbbleItems)
+                              ? synced.dribbbleItems
+                              : figma.dribbbleItems,
+                          });
+                          setStatusMessage(
+                            `Synced ${synced.behanceItems?.length || 0} Behance projects and ${synced.dribbbleItems?.length || 0} Dribbble shots. Click Save All Website Changes to store.`
+                          );
+                        } catch (err) {
+                          setStatusMessage(
+                            err instanceof Error
+                              ? err.message
+                              : 'Unable to sync Behance and Dribbble feeds.'
+                          );
+                        } finally {
+                          setSyncingCommunity(false);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#7DE917]/40 bg-[#7DE917]/10 px-3.5 py-2 text-xs font-semibold text-[#7DE917] transition-colors hover:bg-[#7DE917] hover:text-[#0B0C0F] disabled:opacity-50 cursor-pointer"
+                    >
+                      <RefreshCw
+                        className={`h-3.5 w-3.5 ${syncingCommunity ? 'animate-spin' : ''}`}
+                      />
+                      {syncingCommunity ? 'Syncing...' : 'Sync Behance & Dribbble'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => addResource(figma.profileHandle || '@shri3354')}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-[#1B1E25] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:border-[#7DE917] hover:text-[#7DE917] cursor-pointer"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Add Figma ({figma.profileHandle || '@shri3354'})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        addResource(figma.secondaryProfileHandle || '@shri29')
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-[#1B1E25] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:border-[#7DE917] hover:text-[#7DE917] cursor-pointer"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Add Figma ({figma.secondaryProfileHandle || '@shri29'})
+                    </button>
+                  </div>
+                </div>
+
+                {/* Profiles & Weekly Digest */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                      Primary Figma URL
+                    </label>
+                    <input
+                      type="url"
+                      value={figma.profileUrl}
+                      onChange={(e) => updateFigma({ profileUrl: e.target.value })}
+                      placeholder="https://www.figma.com/@shri3354"
+                      className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                      Primary Figma Handle
+                    </label>
+                    <input
+                      type="text"
+                      value={figma.profileHandle}
+                      onChange={(e) => updateFigma({ profileHandle: e.target.value })}
+                      placeholder="@shri3354"
+                      className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                      Digest Period Label
+                    </label>
+                    <input
+                      type="text"
+                      value={figma.lastUpdated}
+                      onChange={(e) => updateFigma({ lastUpdated: e.target.value })}
+                      placeholder="Dec 11 – Dec 17, 2026"
+                      className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                      Second Figma URL (@shri29)
+                    </label>
+                    <input
+                      type="url"
+                      value={figma.secondaryProfileUrl || ''}
+                      onChange={(e) =>
+                        updateFigma({ secondaryProfileUrl: e.target.value })
+                      }
+                      placeholder="https://www.figma.com/@shri29"
+                      className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                      Second Figma Handle
+                    </label>
+                    <input
+                      type="text"
+                      value={figma.secondaryProfileHandle || ''}
+                      onChange={(e) =>
+                        updateFigma({ secondaryProfileHandle: e.target.value })
+                      }
+                      placeholder="@shri29"
+                      className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-4 py-2.5 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                        Weekly Views
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        value={figma.weeklyViews}
+                        onChange={(e) =>
+                          updateFigma({
+                            weeklyViews: Math.max(0, Number(e.target.value) || 0),
+                          })
+                        }
+                        className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2.5 text-sm text-white tabular-nums focus:border-[#7DE917] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-white/85 mb-1.5">
+                        Weekly Usages
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        value={figma.weeklyUsages}
+                        onChange={(e) =>
+                          updateFigma({
+                            weeklyUsages: Math.max(0, Number(e.target.value) || 0),
+                          })
+                        }
+                        className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2.5 text-sm text-white tabular-nums focus:border-[#7DE917] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Figma Resources */}
+                <div className="space-y-3">
+                  <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-white/60">
+                    Figma Community Cards ({figma.resources.length})
+                  </h3>
+                  {figma.resources.map((item, idx) => (
+                    <div
+                      key={item.id || idx}
+                      className="rounded-2xl border border-white/[0.08] bg-[#0B0C0F]/60 p-4 space-y-3"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-xs font-semibold text-white/60">
+                          Figma Card #{idx + 1} · {item.profileHandle || figma.profileHandle}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => removeResource(idx)}
+                          aria-label={`Remove ${item.title}`}
+                          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-rose-400 hover:bg-rose-500/10 cursor-pointer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Remove
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-medium text-white/60 mb-1">
+                            Resource Title
+                          </label>
+                          <input
+                            type="text"
+                            value={item.title}
+                            onChange={(e) =>
+                              updateResource(idx, { title: e.target.value })
+                            }
+                            className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-medium text-white/60 mb-1">
+                            Profile Handle
+                          </label>
+                          <select
+                            value={item.profileHandle || figma.profileHandle || '@shri3354'}
+                            onChange={(e) =>
+                              updateResource(idx, { profileHandle: e.target.value })
+                            }
+                            className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                          >
+                            <option value={figma.profileHandle || '@shri3354'}>
+                              {figma.profileHandle || '@shri3354'}
+                            </option>
+                            <option value={figma.secondaryProfileHandle || '@shri29'}>
+                              {figma.secondaryProfileHandle || '@shri29'}
+                            </option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-medium text-white/60 mb-1">
+                            Resource Link
+                          </label>
+                          <input
+                            type="url"
+                            value={item.url || ''}
+                            onChange={(e) =>
+                              updateResource(idx, { url: e.target.value })
+                            }
+                            placeholder="https://www.figma.com/community/file/..."
+                            className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-medium text-white/60 mb-1">
+                            Preview Image URL
+                          </label>
+                          <input
+                            type="text"
+                            value={item.imageUrl || ''}
+                            onChange={(e) =>
+                              updateResource(idx, { imageUrl: e.target.value })
+                            }
+                            placeholder="/assets/community/..."
+                            className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2 text-sm text-white focus:border-[#7DE917] focus:outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-medium text-white/60 mb-1">
+                            Views
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={item.views}
+                            onChange={(e) =>
+                              updateResource(idx, {
+                                views: Math.max(0, Number(e.target.value) || 0),
+                              })
+                            }
+                            className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2 text-sm text-white tabular-nums focus:border-[#7DE917] focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-medium text-white/60 mb-1">
+                            Views +Δ
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={item.viewsDelta || 0}
+                            onChange={(e) =>
+                              updateResource(idx, {
+                                viewsDelta: Math.max(0, Number(e.target.value) || 0),
+                              })
+                            }
+                            className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2 text-sm text-white tabular-nums focus:border-[#7DE917] focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-medium text-white/60 mb-1">
+                            Usages
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={item.usages}
+                            onChange={(e) =>
+                              updateResource(idx, {
+                                usages: Math.max(0, Number(e.target.value) || 0),
+                              })
+                            }
+                            className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2 text-sm text-white tabular-nums focus:border-[#7DE917] focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-medium text-white/60 mb-1">
+                            Usages +Δ
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={item.usagesDelta || 0}
+                            onChange={(e) =>
+                              updateResource(idx, {
+                                usagesDelta: Math.max(0, Number(e.target.value) || 0),
+                              })
+                            }
+                            className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2 text-sm text-white tabular-nums focus:border-[#7DE917] focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-medium text-white/60 mb-1">
+                            Saves
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={item.saves}
+                            onChange={(e) =>
+                              updateResource(idx, {
+                                saves: Math.max(0, Number(e.target.value) || 0),
+                              })
+                            }
+                            className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2 text-sm text-white tabular-nums focus:border-[#7DE917] focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-medium text-white/60 mb-1">
+                            Comments
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={item.comments}
+                            onChange={(e) =>
+                              updateResource(idx, {
+                                comments: Math.max(0, Number(e.target.value) || 0),
+                              })
+                            }
+                            className="w-full rounded-xl border border-white/[0.1] bg-[#1B1E25] px-3 py-2 text-sm text-white tabular-nums focus:border-[#7DE917] focus:outline-none"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Behance & Dribbble Custom Cards (optional) */}
+                {(
+                  [
+                    {
+                      key: 'behanceItems' as const,
+                      label: 'Behance Cards',
+                      handleKey: 'behanceHandle' as const,
+                      handlePlaceholder: '@shrimanojpanchiwala',
+                    },
+                    {
+                      key: 'dribbbleItems' as const,
+                      label: 'Dribbble Cards',
+                      handleKey: 'dribbbleHandle' as const,
+                      handlePlaceholder: '@shri2',
+                    },
+                  ] as const
+                ).map((platform) => {
+                  const items = figma[platform.key] || [];
+                  return (
+                    <div
+                      key={platform.key}
+                      className="border-t border-white/[0.08] pt-5 space-y-3"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-white/60">
+                            {platform.label} ({items.length})
+                          </h3>
+                          <input
+                            type="text"
+                            value={figma[platform.handleKey] || ''}
+                            onChange={(e) =>
+                              updateFigma({ [platform.handleKey]: e.target.value })
+                            }
+                            placeholder={platform.handlePlaceholder}
+                            className="rounded-lg border border-white/[0.1] bg-[#1B1E25] px-2.5 py-1 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => addPlatformItem(platform.key)}
+                          className="inline-flex items-center gap-1 rounded-full border border-white/[0.12] bg-[#1B1E25] px-3 py-1.5 text-xs font-semibold text-white hover:border-[#7DE917] hover:text-[#7DE917] cursor-pointer"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          Add Card
+                        </button>
+                      </div>
+
+                      {items.length === 0 ? (
+                        <p className="text-xs text-white/40">
+                          Empty — automatically showcasing your live portfolio projects on
+                          this tab until you add custom cards.
+                        </p>
+                      ) : (
+                        <div className="space-y-2.5">
+                          {items.map((card, idx) => (
+                            <div
+                              key={card.id || idx}
+                              className="rounded-xl border border-white/[0.08] bg-[#0B0C0F]/55 p-3.5 space-y-2.5"
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="text-[11px] font-medium text-white/50">
+                                  Card #{idx + 1}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => removePlatformItem(platform.key, idx)}
+                                  className="text-xs text-rose-400 hover:underline cursor-pointer"
+                                >
+                                  Remove
+                                </button>
+                              </div>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                                <input
+                                  type="text"
+                                  value={card.title}
+                                  onChange={(e) =>
+                                    updatePlatformItem(platform.key, idx, {
+                                      title: e.target.value,
+                                    })
+                                  }
+                                  placeholder="Title"
+                                  className="rounded-lg border border-white/[0.1] bg-[#1B1E25] px-3 py-1.5 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                                />
+                                <input
+                                  type="url"
+                                  value={card.url || ''}
+                                  onChange={(e) =>
+                                    updatePlatformItem(platform.key, idx, {
+                                      url: e.target.value,
+                                    })
+                                  }
+                                  placeholder="External Link"
+                                  className="rounded-lg border border-white/[0.1] bg-[#1B1E25] px-3 py-1.5 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                                />
+                                <input
+                                  type="text"
+                                  value={card.imageUrl || ''}
+                                  onChange={(e) =>
+                                    updatePlatformItem(platform.key, idx, {
+                                      imageUrl: e.target.value,
+                                    })
+                                  }
+                                  placeholder="Preview Image URL"
+                                  className="rounded-lg border border-white/[0.1] bg-[#1B1E25] px-3 py-1.5 text-xs text-white focus:border-[#7DE917] focus:outline-none"
+                                />
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={card.views || 0}
+                                  onChange={(e) =>
+                                    updatePlatformItem(platform.key, idx, {
+                                      views: Math.max(0, Number(e.target.value) || 0),
+                                    })
+                                  }
+                                  placeholder="Views"
+                                  className="rounded-lg border border-white/[0.1] bg-[#1B1E25] px-3 py-1.5 text-xs text-white tabular-nums focus:border-[#7DE917] focus:outline-none"
+                                />
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={card.likes || 0}
+                                  onChange={(e) =>
+                                    updatePlatformItem(platform.key, idx, {
+                                      likes: Math.max(0, Number(e.target.value) || 0),
+                                    })
+                                  }
+                                  placeholder="Likes"
+                                  className="rounded-lg border border-white/[0.1] bg-[#1B1E25] px-3 py-1.5 text-xs text-white tabular-nums focus:border-[#7DE917] focus:outline-none"
+                                />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })()}
 
           <button
             type="submit"

@@ -6,6 +6,7 @@ import { AboutSection } from './components/AboutSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { ServicesSection } from './components/ServicesSection';
 import { TestimonialsAndCta } from './components/TestimonialsAndCta';
+import { FigmaCommunitySection } from './components/FigmaCommunitySection';
 import { ActiveRoutePage, SeoHead } from './components/SeoHead';
 import { ConsentBanner } from './components/ConsentBanner';
 import { Footer } from './components/Footer';
@@ -592,6 +593,14 @@ export default function App() {
                       }}
                     />
                   )}
+
+                  <div className="relative z-10 mx-auto max-w-[1160px] px-5 sm:px-8 pb-10 sm:pb-14">
+                    <FigmaCommunitySection
+                      figmaCommunity={siteContent.figmaCommunity}
+                      settings={siteSettings}
+                      projects={liveProjects}
+                    />
+                  </div>
 
                   <TestimonialsAndCta
                     siteContent={siteContent}

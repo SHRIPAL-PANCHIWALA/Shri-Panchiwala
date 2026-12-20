@@ -145,16 +145,45 @@ export function hashClientIp(ip: string): string {
 
 async function ensureSchemaTables(): Promise<void> {
   try {
-    const check = await pool.query<{ exists: string | null }>(
-      "SELECT to_regclass('public.site_settings') AS exists"
+    const check = await pool.query<{
+      site_settings: string | null;
+      geo_prompts: string | null;
+      geo_tracking_runs: string | null;
+      geo_sro_audits: string | null;
+      site_analytics_events: string | null;
+    }>(
+      `SELECT
+        to_regclass('public.site_settings') AS site_settings,
+        to_regclass('public.geo_prompts') AS geo_prompts,
+        to_regclass('public.geo_tracking_runs') AS geo_tracking_runs,
+        to_regclass('public.geo_sro_audits') AS geo_sro_audits,
+        to_regclass('public.site_analytics_events') AS site_analytics_events`
     );
-    if (check.rows[0]?.exists) {
+    const row = check.rows[0];
+    if (
+      row?.site_settings &&
+      row?.geo_prompts &&
+      row?.geo_tracking_runs &&
+      row?.geo_sro_audits &&
+      row?.site_analytics_events
+    ) {
+      return;
+    }
+    if (row?.site_settings && process.env.SQL_HOST) {
+      console.warn(
+        'Missing optional DB tables on Cloud SQL; skipping runtime DDL for least-privilege user. Run schema migration to create:',
+        Object.entries(row)
+          .filter(([, exists]) => !exists)
+          .map(([name]) => name)
+          .join(', ')
+      );
       return;
     }
   } catch {
     // Proceed to fallback DDL attempt only if check fails
   }
 
+  try {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
       id SERIAL PRIMARY KEY,
@@ -340,6 +369,15 @@ async function ensureSchemaTables(): Promise<void> {
     CREATE INDEX IF NOT EXISTS idx_site_analytics_event_type
       ON site_analytics_events (event_type);
   `);
+  } catch (error) {
+    const code = (error as { code?: string; cause?: { code?: string } })?.code ||
+      (error as { cause?: { code?: string } })?.cause?.code;
+    if (code === '42501') {
+      console.warn('Skipping runtime DDL: database user lacks CREATE privilege on schema public.');
+      return;
+    }
+    throw error;
+  }
 }
 
 export async function ensureInitialSeedData(): Promise<void> {
@@ -628,6 +666,52 @@ function mergeExtendedContent(raw?: Partial<ExtendedSiteContent> | null): Extend
         ? raw.sectionVisibility
         : {}),
     },
+    figmaCommunity:
+      raw.figmaCommunity && typeof raw.figmaCommunity === 'object'
+        ? {
+            ...DEFAULT_EXTENDED_SITE_CONTENT.figmaCommunity!,
+            ...raw.figmaCommunity,
+            secondaryProfileUrl:
+              raw.figmaCommunity.secondaryProfileUrl ||
+              DEFAULT_EXTENDED_SITE_CONTENT.figmaCommunity!.secondaryProfileUrl,
+            secondaryProfileHandle:
+              raw.figmaCommunity.secondaryProfileHandle ||
+              DEFAULT_EXTENDED_SITE_CONTENT.figmaCommunity!.secondaryProfileHandle,
+            resources: Array.isArray(raw.figmaCommunity.resources)
+              ? raw.figmaCommunity.resources.map((item) => {
+                  const defaultMatch =
+                    DEFAULT_EXTENDED_SITE_CONTENT.figmaCommunity!.resources.find(
+                      (def) => def.id === item.id || def.title === item.title
+                    );
+                  return {
+                    ...item,
+                    imageUrl: item.imageUrl || defaultMatch?.imageUrl || '',
+                    profileHandle:
+                      item.profileHandle ||
+                      defaultMatch?.profileHandle ||
+                      raw.figmaCommunity?.profileHandle ||
+                      '@shri3354',
+                  };
+                })
+              : DEFAULT_EXTENDED_SITE_CONTENT.figmaCommunity!.resources,
+            behanceHandle:
+              raw.figmaCommunity.behanceHandle ||
+              DEFAULT_EXTENDED_SITE_CONTENT.figmaCommunity!.behanceHandle,
+            behanceItems:
+              Array.isArray(raw.figmaCommunity.behanceItems) &&
+              raw.figmaCommunity.behanceItems.length > 0
+                ? raw.figmaCommunity.behanceItems
+                : DEFAULT_EXTENDED_SITE_CONTENT.figmaCommunity!.behanceItems,
+            dribbbleHandle:
+              raw.figmaCommunity.dribbbleHandle ||
+              DEFAULT_EXTENDED_SITE_CONTENT.figmaCommunity!.dribbbleHandle,
+            dribbbleItems:
+              Array.isArray(raw.figmaCommunity.dribbbleItems) &&
+              raw.figmaCommunity.dribbbleItems.length > 0
+                ? raw.figmaCommunity.dribbbleItems
+                : DEFAULT_EXTENDED_SITE_CONTENT.figmaCommunity!.dribbbleItems,
+          }
+        : DEFAULT_EXTENDED_SITE_CONTENT.figmaCommunity,
   };
 }
 
