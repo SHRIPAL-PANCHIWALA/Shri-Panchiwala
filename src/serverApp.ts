@@ -57,6 +57,7 @@ import {
 } from './middleware/auth.ts';
 import { registerGeoRoutes } from './geoRoutes.ts';
 import { registerUpworkRoutes } from './upworkRoutes.ts';
+import { registerAnalyticsRoutes } from './analyticsRoutes.ts';
 
 export const UPLOAD_DIR = path.resolve(process.cwd(), 'public/uploads');
 const UPLOAD_TMP_DIR = path.resolve(process.cwd(), '.upload-tmp');
@@ -401,7 +402,7 @@ const settingsSchema = z.object({
 const safeImagePathSchema = z
   .string()
   .trim()
-  .max(500)
+  .max(1000)
   .refine(
     (val) =>
       val === '' ||
@@ -417,20 +418,20 @@ const caseStudyMediaSchema = z.object({
     message: 'Image URL is required.',
   }),
   caption: z.string().max(240).optional().default(''),
-  width: z.number().int().min(0).max(50000).optional(),
-  height: z.number().int().min(0).max(250000).optional(),
-  sizeBytes: z.number().int().min(0).max(MAX_CASE_MEDIA_BYTES).optional(),
+  width: z.number().int().min(0).max(50000).nullish(),
+  height: z.number().int().min(0).max(250000).nullish(),
+  sizeBytes: z.number().int().min(0).max(MAX_CASE_MEDIA_BYTES).nullish(),
 });
 
 const projectWriteSchema = z.object({
-  title: z.string().min(2).max(120),
-  quarter: z.string().min(2).max(40),
+  title: z.string().trim().min(2).max(120),
+  quarter: z.string().trim().min(2).max(40),
   category: z.enum(['Fintech', 'SaaS', 'Agency', 'Mobile']),
-  summary: z.string().min(10).max(800),
-  tagline: z.string().min(2).max(140),
-  client: z.string().min(2).max(120),
-  role: z.string().min(2).max(120),
-  icon: z.string().max(12).optional(),
+  summary: z.string().trim().min(10).max(1200),
+  tagline: z.string().trim().min(2).max(140),
+  client: z.string().trim().min(2).max(120),
+  role: z.string().trim().min(2).max(120),
+  icon: z.string().max(16).optional(),
   accentColor: z
     .string()
     .regex(/^#[0-9A-Fa-f]{6}$/)
@@ -439,33 +440,41 @@ const projectWriteSchema = z.object({
   featured: z.boolean().optional(),
   headlineMockup: z.string().max(200).optional(),
   sublineMockup: z.string().max(300).optional(),
-  deliverables: z.array(z.string().min(1).max(80)).max(20).optional(),
+  deliverables: z.array(z.string().trim().min(1).max(120)).max(20).optional(),
   outcomes: z
     .array(
       z.object({
-        label: z.string().min(1).max(60),
-        value: z.string().min(1).max(40),
+        label: z.string().trim().min(1).max(60),
+        value: z.string().trim().min(1).max(40),
       })
     )
     .max(8)
     .optional(),
-  challenge: z.string().max(2000).optional(),
-  solution: z.string().max(2000).optional(),
-  overviewPoints: z.array(z.string().min(1).max(350)).max(20).optional(),
-  executionNotes: z.array(z.string().min(1).max(600)).max(20).optional(),
-  resultsSummary: z.string().max(1500).optional(),
-  resultHighlights: z.array(z.string().min(1).max(350)).max(20).optional(),
+  challenge: z.string().max(4000).optional(),
+  solution: z.string().max(4000).optional(),
+  overviewPoints: z.array(z.string().trim().min(1).max(600)).max(20).optional(),
+  executionNotes: z.array(z.string().trim().min(1).max(1200)).max(20).optional(),
+  resultsSummary: z.string().max(2500).optional(),
+  resultHighlights: z.array(z.string().trim().min(1).max(600)).max(20).optional(),
   coverImage: safeImagePathSchema.optional(),
   caseStudyImages: z.array(caseStudyMediaSchema).max(40).optional(),
   liveUrl: z
     .string()
     .trim()
-    .max(300)
+    .max(500)
     .refine((val) => val === '' || /^https?:\/\/.+/i.test(val), {
       message: 'Live URL must start with http:// or https://',
     })
     .optional(),
 });
+
+function formatZodValidationDetails(error: z.ZodError): string {
+  const details = error.issues.slice(0, 3).map((issue) => {
+    const field = issue.path.length > 0 ? issue.path.join('.') : 'payload';
+    return `${field}: ${issue.message}`;
+  });
+  return details.join('; ');
+}
 
 const blogCreateSchema = z.object({
   title: z.string().min(5).max(180),
@@ -1594,9 +1603,9 @@ export function createApp() {
       caseStudyImages: parsedData.caseStudyImages?.map((media) => ({
         url: media.url.trim(),
         caption: media.caption ? sanitizePlainText(media.caption) : '',
-        width: media.width,
-        height: media.height,
-        sizeBytes: media.sizeBytes,
+        width: typeof media.width === 'number' ? media.width : undefined,
+        height: typeof media.height === 'number' ? media.height : undefined,
+        sizeBytes: typeof media.sizeBytes === 'number' ? media.sizeBytes : undefined,
       })),
       liveUrl: parsedData.liveUrl !== undefined ? parsedData.liveUrl.trim() : undefined,
     };
@@ -1605,7 +1614,9 @@ export function createApp() {
   app.post('/api/admin/projects', requireAdmin, async (req: AuthRequest, res: Response) => {
     const parsed = projectWriteSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ error: 'Invalid project payload.' });
+      return res.status(400).json({
+        error: `Invalid project payload (${formatZodValidationDetails(parsed.error)}).`,
+      });
     }
 
     try {
@@ -1637,7 +1648,9 @@ export function createApp() {
       }
       const parsed = projectWriteSchema.safeParse(req.body);
       if (!parsed.success) {
-        return res.status(400).json({ error: 'Invalid project update payload.' });
+        return res.status(400).json({
+          error: `Invalid project update payload (${formatZodValidationDetails(parsed.error)}).`,
+        });
       }
 
       try {
@@ -2426,6 +2439,7 @@ export function createApp() {
 
   registerGeoRoutes(app);
   registerUpworkRoutes(app);
+  registerAnalyticsRoutes(app);
 
   // On Vercel serverless runtime, serve SPA HTML with authentic 200 vs 404 status codes
   if (isVercelRuntime()) {

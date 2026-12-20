@@ -205,4 +205,21 @@ describe('Shri Design server controls', () => {
     assert.doesNotMatch(authSource, /firebase-admin\.ts/);
     assert.match(authSource, /verifyFirebaseJwtWithPublicCerts/);
   });
+
+  it('protects admin analytics endpoints and validates collect payloads', async () => {
+    const unauthSummary = await fetch(`${baseUrl}/api/admin/analytics/summary`);
+    assert.equal(unauthSummary.status, 401);
+
+    const unauthPrune = await fetch(`${baseUrl}/api/admin/analytics/prune`, {
+      method: 'DELETE',
+    });
+    assert.equal(unauthPrune.status, 401);
+
+    const badCollect = await fetch(`${baseUrl}/api/analytics/collect`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ eventType: 'invalid', path: '' }),
+    });
+    assert.equal(badCollect.status, 400);
+  });
 });

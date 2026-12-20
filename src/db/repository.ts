@@ -287,6 +287,58 @@ async function ensureSchemaTables(): Promise<void> {
       sort_order INTEGER NOT NULL DEFAULT 0,
       created_at TIMESTAMP DEFAULT NOW()
     );
+    CREATE TABLE IF NOT EXISTS geo_prompts (
+      id SERIAL PRIMARY KEY,
+      prompt_text TEXT NOT NULL,
+      brand_name TEXT NOT NULL,
+      domain TEXT NOT NULL DEFAULT '',
+      region TEXT NOT NULL DEFAULT 'India',
+      niche TEXT NOT NULL DEFAULT 'Product & UX Design',
+      created_at TIMESTAMP DEFAULT NOW()
+    );
+    CREATE TABLE IF NOT EXISTS geo_tracking_runs (
+      id SERIAL PRIMARY KEY,
+      prompt_id INTEGER,
+      prompt_text TEXT NOT NULL,
+      brand_name TEXT NOT NULL,
+      domain TEXT NOT NULL DEFAULT '',
+      region TEXT NOT NULL DEFAULT 'India',
+      engine TEXT NOT NULL DEFAULT 'gemini-4-hydrogen + Google Search',
+      mentioned BOOLEAN NOT NULL DEFAULT FALSE,
+      mention_count INTEGER NOT NULL DEFAULT 0,
+      rank_position INTEGER,
+      visibility_score INTEGER NOT NULL DEFAULT 0,
+      sentiment TEXT NOT NULL DEFAULT 'absent',
+      citations_json TEXT NOT NULL DEFAULT '[]',
+      competitors_json TEXT NOT NULL DEFAULT '[]',
+      answer_excerpt TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMP DEFAULT NOW()
+    );
+    CREATE TABLE IF NOT EXISTS geo_sro_audits (
+      id SERIAL PRIMARY KEY,
+      target_url TEXT NOT NULL,
+      overall_score INTEGER NOT NULL DEFAULT 0,
+      checks_json TEXT NOT NULL DEFAULT '[]',
+      recommendations_json TEXT NOT NULL DEFAULT '[]',
+      created_at TIMESTAMP DEFAULT NOW()
+    );
+    CREATE TABLE IF NOT EXISTS site_analytics_events (
+      id SERIAL PRIMARY KEY,
+      event_type TEXT NOT NULL,
+      path TEXT NOT NULL,
+      visitor_hash TEXT NOT NULL DEFAULT '',
+      referrer_host TEXT NOT NULL DEFAULT '',
+      country TEXT NOT NULL DEFAULT '',
+      region TEXT NOT NULL DEFAULT '',
+      device_type TEXT NOT NULL DEFAULT 'Desktop',
+      browser TEXT NOT NULL DEFAULT 'Other',
+      error_message TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMP DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_site_analytics_created_at
+      ON site_analytics_events (created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_site_analytics_event_type
+      ON site_analytics_events (event_type);
   `);
 }
 

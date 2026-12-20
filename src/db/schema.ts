@@ -183,3 +183,17 @@ export const geoSroAudits = pgTable('geo_sro_audits', {
   recommendationsJson: text('recommendations_json').notNull().default('[]'),
   createdAt: timestamp('created_at').defaultNow(),
 });
+
+export const siteAnalyticsEvents = pgTable('site_analytics_events', {
+  id: serial('id').primaryKey(),
+  eventType: text('event_type').notNull(),
+  path: text('path').notNull(),
+  visitorHash: text('visitor_hash').notNull().default(''),
+  referrerHost: text('referrer_host').notNull().default(''),
+  country: text('country').notNull().default(''),
+  region: text('region').notNull().default(''),
+  deviceType: text('device_type').notNull().default('Desktop'),
+  browser: text('browser').notNull().default('Other'),
+  errorMessage: text('error_message').notNull().default(''),
+  createdAt: timestamp('created_at').defaultNow(),
+});

@@ -12,6 +12,7 @@ import { Footer } from './components/Footer';
 import { BorderBeam, PortfolioBackdrop } from './components/MotionWrappers';
 import { DesignLoaderScreen } from './components/DesignLoaderScreen';
 import { smoothScrollToTarget } from './lib/gsapSetup';
+import { installClientErrorTracker, trackPageView } from './lib/siteAnalytics';
 import {
   AboutModal,
   AllProjectsModal,
@@ -364,6 +365,14 @@ export default function App() {
       window.removeEventListener('popstate', syncRouteFromLocation);
     };
   }, [publicDataLoaded]);
+
+  useEffect(() => {
+    return installClientErrorTracker();
+  }, []);
+
+  useEffect(() => {
+    trackPageView(window.location.pathname);
+  }, [activePage, detailProject.id, detailPost.id]);
 
   const pushCleanRoute = (targetPath: string) => {
     if (window.location.pathname !== targetPath || window.location.hash) {

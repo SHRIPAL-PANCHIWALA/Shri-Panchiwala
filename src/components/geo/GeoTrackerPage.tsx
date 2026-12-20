@@ -32,6 +32,7 @@ import type {
 
 interface GeoTrackerPageProps {
   onNavigatePortfolio: () => void;
+  embedded?: boolean;
 }
 
 type GeoTab = 'visibility' | 'citations' | 'sro';
@@ -53,6 +54,7 @@ function formatShortDate(iso: string): string {
 
 export function GeoTrackerPage({
   onNavigatePortfolio,
+  embedded = false,
 }: GeoTrackerPageProps) {
   const [tab, setTab] = useState<GeoTab>('visibility');
   const [loading, setLoading] = useState(true);
@@ -255,22 +257,36 @@ export function GeoTrackerPage({
   const latestAudit = audits[0] ?? null;
 
   return (
-    <div className="min-h-screen bg-[#0B0C0F] text-white">
+    <div className={embedded ? 'mt-8 text-white space-y-6' : 'min-h-screen bg-[#0B0C0F] text-white'}>
       {/* Top Bar */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0B0C0F]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5">
+      <header
+        className={
+          embedded
+            ? 'rounded-[24px] border border-white/[0.08] bg-[#14161B] px-5 py-4'
+            : 'sticky top-0 z-40 border-b border-white/[0.08] bg-[#0B0C0F]/90 backdrop-blur-md'
+        }
+      >
+        <div
+          className={
+            embedded
+              ? 'flex flex-wrap items-center justify-between gap-3'
+              : 'mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5'
+          }
+        >
           <div className="flex items-center gap-3">
-            <a
-              href="/"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigatePortfolio();
-              }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#14161B] px-2.5 py-1.5 text-xs font-medium text-white/80 hover:border-[#7DE917] hover:text-white transition-colors"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Portfolio</span>
-            </a>
+            {!embedded && (
+              <a
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigatePortfolio();
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#14161B] px-2.5 py-1.5 text-xs font-medium text-white/80 hover:border-[#7DE917] hover:text-white transition-colors"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Portfolio</span>
+              </a>
+            )}
 
             <div className="flex items-center gap-2">
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#7DE917] text-[#0B0C0F]">
@@ -284,7 +300,7 @@ export function GeoTrackerPage({
 
           <nav
             aria-label="GEO tracker views"
-            className="flex items-center gap-1 rounded-xl border border-white/[0.08] bg-[#14161B] p-1"
+            className="flex items-center gap-1 rounded-xl border border-white/[0.08] bg-[#0B0C0F] p-1"
           >
             {(
               [
@@ -305,7 +321,7 @@ export function GeoTrackerPage({
               >
                 {tab === item.id && (
                   <motion.span
-                    layoutId="geo-tab-pill"
+                    layoutId={embedded ? 'geo-tab-pill-admin' : 'geo-tab-pill'}
                     transition={{ type: 'spring', stiffness: 360, damping: 30 }}
                     className="absolute inset-0 rounded-lg bg-[#7DE917]"
                   />
@@ -316,9 +332,20 @@ export function GeoTrackerPage({
           </nav>
 
           <div className="flex items-center gap-2">
+            {embedded && (
+              <a
+                href="/geo"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#0B0C0F] px-3 py-1.5 text-xs font-medium text-white/85 hover:border-[#7DE917] transition-colors"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                <span>Full Page</span>
+              </a>
+            )}
             <a
               href="/api/geo/export.csv"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#14161B] px-3 py-1.5 text-xs font-medium text-white/85 hover:border-[#7DE917] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#0B0C0F] px-3 py-1.5 text-xs font-medium text-white/85 hover:border-[#7DE917] transition-colors"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Export CSV</span>
@@ -327,8 +354,14 @@ export function GeoTrackerPage({
         </div>
       </header>
 
-      <main className="relative overflow-hidden mx-auto max-w-[1320px] px-4 sm:px-6 py-7 space-y-6">
-        <PortfolioBackdrop variant="horizon-grid" className="opacity-55" />
+      <main
+        className={
+          embedded
+            ? 'space-y-6'
+            : 'relative overflow-hidden mx-auto max-w-[1320px] px-4 sm:px-6 py-7 space-y-6'
+        }
+      >
+        {!embedded && <PortfolioBackdrop variant="horizon-grid" className="opacity-55" />}
         {/* Live Metrics Strip */}
         <section className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-4">
           <RevealSection delay={0} className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#14161B] p-5">

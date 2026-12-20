@@ -8,6 +8,7 @@ import {
 import {
   ArrowDown,
   ArrowUp,
+  BarChart3,
   Briefcase,
   Check,
   Download,
@@ -17,6 +18,7 @@ import {
   FileText,
   FolderPlus,
   Globe,
+  Globe2,
   Image as ImageIcon,
   Inbox,
   Layers,
@@ -51,6 +53,8 @@ import {
   subscribeOwnerMemorySession,
 } from '../lib/ownerSession';
 import { UpworkTestimonialsCard } from './UpworkTestimonialsCard';
+import { AdminAnalyticsTab } from './AdminAnalyticsTab';
+import { GeoTrackerPage } from './geo/GeoTrackerPage';
 
 interface EnquiryRecord {
   id: number;
@@ -88,6 +92,8 @@ interface AdminDashboardPageProps {
 
 type AdminTab =
   | 'enquiries'
+  | 'analytics'
+  | 'geo'
   | 'profile'
   | 'projects'
   | 'services'
@@ -834,13 +840,59 @@ export function AdminDashboardPage({
       .filter((o) => o.label && o.value)
       .slice(0, 8);
 
+    const trimmedTitle = projectForm.title.trim();
+    const trimmedQuarter = projectForm.quarter.trim();
+    const trimmedTagline = projectForm.tagline.trim();
+    const trimmedClient = projectForm.client.trim();
+    const trimmedRole = projectForm.role.trim();
+    const trimmedSummary = projectForm.summary.trim();
+
+    if (
+      trimmedTitle.length < 2 ||
+      trimmedQuarter.length < 2 ||
+      trimmedTagline.length < 2 ||
+      trimmedClient.length < 2 ||
+      trimmedRole.length < 2
+    ) {
+      setAuthError('Title, tagline, timeline, client, and role must each be at least 2 characters.');
+      return;
+    }
+    if (trimmedSummary.length < 10) {
+      setAuthError('Executive summary must be at least 10 characters.');
+      return;
+    }
+
+    const sanitizedCaseStudyImages = projectForm.caseStudyImages
+      .filter((media) => typeof media.url === 'string' && media.url.trim().length > 0)
+      .slice(0, 40)
+      .map((media) => {
+        const clean: CaseStudyMediaItem = {
+          url: media.url.trim(),
+          caption: (media.caption || '').trim().slice(0, 240),
+        };
+        if (typeof media.width === 'number' && Number.isFinite(media.width) && media.width >= 0) {
+          clean.width = Math.round(media.width);
+        }
+        if (typeof media.height === 'number' && Number.isFinite(media.height) && media.height >= 0) {
+          clean.height = Math.round(media.height);
+        }
+        if (
+          typeof media.sizeBytes === 'number' &&
+          Number.isFinite(media.sizeBytes) &&
+          media.sizeBytes >= 0
+        ) {
+          clean.sizeBytes = Math.round(media.sizeBytes);
+        }
+        return clean;
+      });
+
     const payload = {
-      title: projectForm.title.trim(),
-      quarter: projectForm.quarter.trim(),
+      title: trimmedTitle,
+      quarter: trimmedQuarter,
       category: projectForm.category,
-      tagline: projectForm.tagline.trim(),
-      client: projectForm.client.trim(),
-      role: projectForm.role.trim(),
+      tagline: trimmedTagline,
+      client: trimmedClient,
+      role: trimmedRole,
       liveUrl: projectForm.liveUrl.trim(),
       icon: projectForm.icon.trim() || '🚀',
       accentColor: /^#[0-9A-Fa-f]{6}$/.test(projectForm.accentColor.trim())
@@ -848,7 +900,7 @@ export function AdminDashboardPage({
         : '#7DE917',
       fontName: projectForm.fontName.trim() || 'Plus Jakarta Sans',
       featured: projectForm.featured,
-      summary: projectForm.summary.trim(),
+      summary: trimmedSummary,
       headlineMockup: projectForm.headlineMockup.trim() || undefined,
       sublineMockup: projectForm.sublineMockup.trim() || undefined,
       deliverables,
@@ -860,7 +912,7 @@ export function AdminDashboardPage({
       resultsSummary: projectForm.resultsSummary.trim(),
       resultHighlights,
       coverImage: projectForm.coverImage.trim(),
-      caseStudyImages: projectForm.caseStudyImages,
+      caseStudyImages: sanitizedCaseStudyImages,
     };
 
     setSavingProject(true);
@@ -1319,6 +1371,8 @@ export function AdminDashboardPage({
       <div className="mt-6 flex flex-wrap gap-2">
         {[
           { id: 'enquiries' as const, label: `Enquiries (${enquiries.length})`, icon: Inbox },
+          { id: 'analytics' as const, label: 'Analytics', icon: BarChart3 },
+          { id: 'geo' as const, label: 'GEO & AEO', icon: Globe2 },
           { id: 'profile' as const, label: 'Full Site Control', icon: FileText },
           { id: 'projects' as const, label: `Projects (${projects.length})`, icon: FolderPlus },
           { id: 'services' as const, label: 'Services & Brands', icon: Briefcase },
@@ -2773,7 +2827,7 @@ export function AdminDashboardPage({
                   rows={2}
                   required
                   minLength={10}
-                  maxLength={800}
+                  maxLength={1200}
                   placeholder="Concise project overview and design outcome..."
                   value={projectForm.summary}
                   onChange={(e) =>
@@ -2790,7 +2844,7 @@ export function AdminDashboardPage({
                   </label>
                   <textarea
                     rows={3}
-                    maxLength={2000}
+                    maxLength={4000}
                     placeholder="What problem, friction, or goal did the client face?"
                     value={projectForm.challenge}
                     onChange={(e) =>
@@ -2805,7 +2859,7 @@ export function AdminDashboardPage({
                   </label>
                   <textarea
                     rows={3}
-                    maxLength={2000}
+                    maxLength={4000}
                     placeholder="How did you research, architect, and design the solution?"
                     value={projectForm.solution}
                     onChange={(e) =>
@@ -2875,7 +2929,7 @@ export function AdminDashboardPage({
                   </label>
                   <textarea
                     rows={3}
-                    maxLength={1500}
+                    maxLength={2500}
                     placeholder="High-level impact after launch..."
                     value={projectForm.resultsSummary}
                     onChange={(e) =>
@@ -3008,6 +3062,15 @@ export function AdminDashboardPage({
                 </div>
               </div>
             </div>
+
+            {authError && (
+              <div
+                role="alert"
+                className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-200"
+              >
+                {authError}
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <button
@@ -4211,6 +4274,17 @@ export function AdminDashboardPage({
             )}
           </div>
         </div>
+      )}
+
+      {activeTab === 'analytics' && (
+        <AdminAnalyticsTab
+          authorizedFetch={authorizedFetch}
+          onOpenGeoTab={() => setActiveTab('geo')}
+        />
+      )}
+
+      {activeTab === 'geo' && (
+        <GeoTrackerPage embedded onNavigatePortfolio={onNavigateHome} />
       )}
     </div>
   );
